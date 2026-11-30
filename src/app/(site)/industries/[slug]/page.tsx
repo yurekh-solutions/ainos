@@ -44,7 +44,7 @@ export default async function IndustryPage({ params }: Props) {
           '@type': 'Service',
           '@id': `${absoluteUrl(path)}#service`,
           name: `AINOS for ${industry.name}`,
-          serviceType: `Business management software for ${industry.name.toLowerCase()}`,
+          serviceType: `Agentic business suite for ${industry.name.toLowerCase()}`,
           description: industry.metaDescription,
           url: absoluteUrl(path),
           areaServed: { '@type': 'Country', name: 'India' },

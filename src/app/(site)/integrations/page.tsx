@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'What AINOS connects to: Tally and Excel import and export, GSTIN lookup, Razorpay plan billing, email through SMTP or Brevo, Cloudinary media and AI models.',
   path: '/integrations',
-  keywords: ['Tally integration', 'GST software integration', 'Razorpay billing integration', 'accounting software integrations India'],
+  keywords: ['Tally integration', 'GST software integration', 'Razorpay billing integration', 'accounting software integrations India', 'agentic business suite integrations'],
 });
 
 const GROUPS = [

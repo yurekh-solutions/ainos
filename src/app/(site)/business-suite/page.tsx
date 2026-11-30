@@ -30,19 +30,20 @@ const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.lengt
 const SUITE_COUNT = SEO_SUITES.length;
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Business Suite — All-in-One Business Software',
-  description: `AINOS Business Suite is an all-in-one business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI — on one login.`,
+  title: 'All-in-One Agentic Business Suite',
+  description: `AINOS Business Suite is an all-in-one agentic business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI agents — on one login.`,
   path: '/business-suite',
   keywords: [
+    'agentic business suite',
+    'agentic AI for business',
     'business suite',
     'all-in-one business suite',
-    'business suite software',
     'business management suite',
     'what is a business suite',
     'business suite for small business',
     'ERP alternative',
     'business suite India',
-    'global business suite software',
+    'global agentic business suite',
   ],
 });
 
@@ -200,6 +201,29 @@ const STAGES = [
   },
 ];
 
+const AGENTIC_CARDS = [
+  {
+    icon: ReceiptText,
+    title: 'Documents write themselves',
+    body: 'An invoice, quotation or challan is drafted from the customer’s GST details, past rates and open orders. You check the tax split and send.',
+  },
+  {
+    icon: Megaphone,
+    title: 'Follow-ups stop waiting',
+    body: 'Overdue invoices, quiet leads and open tickets surface with a drafted reminder, so collections depend on the system rather than on memory.',
+  },
+  {
+    icon: Calculator,
+    title: 'Books stay ready',
+    body: 'Expenses are categorised, GSTR-ready summaries are assembled each cycle, and the exceptions are listed first for review.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'People stay the approver',
+    body: 'Agents prepare the next step and show the records behind it. Sending, filing and payment decisions stay with your team.',
+  },
+];
+
 const FAQS: FaqItem[] = [
   {
     question: 'What is a business suite?',
@@ -207,7 +231,12 @@ const FAQS: FaqItem[] = [
   },
   {
     question: 'What is AINOS Business Suite?',
-    answer: `AINOS Business Suite is an all-in-one business suite from Yurekh Solutions, an Indian software company based in Mumbai. It bundles ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — finance, accounting, CRM, inventory, manufacturing, HR and payroll, support, projects, eCommerce, point of sale, operations and AI — behind one login.`,
+    answer: `AINOS Business Suite is an all-in-one agentic business suite from Yurekh Solutions, an Indian business technology company based in Mumbai. It bundles ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — finance, accounting, CRM, inventory, manufacturing, HR and payroll, support, projects, eCommerce, point of sale, operations and AI — behind one login, with AI agents handling the routine work inside each one.`,
+  },
+  {
+    question: 'What does agentic mean in AINOS?',
+    answer:
+      'Agentic means the suite prepares the work instead of waiting for every click. Inside each module, agents draft invoices and quotations from records that already exist, chase overdue payments, assemble GSTR-ready summaries, categorise expenses and suggest the next follow-up. A person approves what goes out, so the routine steps disappear without handing control of the business to a machine.',
   },
   {
     question: 'Is AINOS an ERP?',
@@ -356,13 +385,13 @@ export default function BusinessSuitePage() {
                 AI-assisted content. Every module reads the same customers, products, employees and documents.
               </p>
               <p>
-                Business suites are also described as business management software, business operating systems or
-                lightweight ERP platforms. The shared idea is the same: one place to run the company, with modules that
-                can be adopted in the order the business needs them.
+                Business suites are also described as business management platforms, business operating systems or
+                lightweight ERP platforms. The agentic version goes one step further: the system drafts the invoice,
+                chases the payment, flags the reorder and writes the monthly summary, and a person approves each one.
               </p>
             </div>
             <div className="mt-7 flex flex-wrap gap-2">
-              {['Business management suite', 'Business operating system', 'ERP alternative', 'All-in-one software'].map(
+              {['Business management suite', 'Agentic business suite', 'ERP alternative', 'All-in-one platform'].map(
                 (term) => (
                   <span
                     key={term}
@@ -402,6 +431,28 @@ export default function BusinessSuitePage() {
               </Link>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <SectionHeading
+          eyebrow="Agentic by default"
+          title="The suite prepares the work. You approve it."
+          description="Agentic is the difference between a form that waits for input and a system that brings the next step to you."
+        />
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {AGENTIC_CARDS.map((card) => (
+            <article
+              key={card.title}
+              className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-purple-200 hover:shadow-lg hover:shadow-purple-950/5"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
+                <card.icon className="h-5 w-5 text-[#5b21b6]" />
+              </span>
+              <h3 className="mt-5 text-base font-semibold text-gray-950">{card.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">{card.body}</p>
+            </article>
+          ))}
         </div>
       </section>
 

@@ -25,7 +25,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'How each business type and desk starts on AINOS: the modules switched on first for startups, agencies, retail, distribution, manufacturing and services.',
   path: '/solutions',
-  keywords: ['business software by industry', 'GST billing for retailers', 'CRM for agencies', 'inventory software India'],
+  keywords: ['agentic business suite by business type', 'business software by industry', 'GST billing for retailers', 'CRM for agencies', 'inventory software India'],
 });
 
 const AUDIENCES = [

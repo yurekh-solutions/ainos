@@ -3,9 +3,12 @@
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
-export default function ErrorPage() {
+// useSearchParams opts a page into client-side rendering. Without a Suspense
+// boundary the route cannot be prerendered, so the public pages around it would
+// be forced to render on every request too.
+function ErrorContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const error = searchParams.get('error');
@@ -90,5 +93,13 @@ export default function ErrorPage() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export default function ErrorPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <ErrorContent />
+    </Suspense>
   );
 }

@@ -10,13 +10,13 @@ const TOOL_COUNT = SEO_SUITES.reduce((n, s) => n + s.tools.length, 0);
 const ALL_TOOLS = SEO_SUITES.flatMap(suite => suite.tools.map(tool => ({ suite, tool })));
 
 /** The one-sentence answer this page is written to own: what AINOS actually contains. */
-const HUB_ANSWER = `AINOS Business Suite contains ${SEO_SUITES.length} suites and ${TOOL_COUNT} tools: GST invoicing and accounting, CRM with leads, deals and follow-ups, inventory and warehouses, manufacturing, HR and payroll, marketing with SEO and AI content, helpdesk, projects and approvals, online stores, point of sale, field operations and AI Studio. Every tool in this list shares one set of customers, products, employees and books, so a record entered once is used everywhere.`;
+const HUB_ANSWER = `AINOS Business Suite is an agentic business suite. It contains ${SEO_SUITES.length} suites and ${TOOL_COUNT} tools: GST invoicing and accounting, CRM with leads, deals and follow-ups, inventory and warehouses, manufacturing, HR and payroll, marketing with SEO and AI content, helpdesk, projects and approvals, online stores, point of sale, field operations and AI Studio. Every tool in this list shares one set of customers, products, employees and books, so a record entered once is used everywhere, and agents prepare the next step inside each one.`;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Features — Finance, CRM, HR, Inventory & AI',
   description: `Explore all ${SEO_SUITES.length} AINOS suites and ${TOOL_COUNT} business tools: GST invoicing, accounting, CRM, HR & payroll, inventory, POS, eCommerce, operations and AI.`,
   path: '/features',
-  keywords: ['business software features', 'all-in-one business suite', 'ERP features India'],
+  keywords: ['agentic business suite features', 'business software features', 'all-in-one business suite', 'ERP features India'],
 });
 
 export default function FeaturesHubPage() {

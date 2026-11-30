@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'AINOS pricing in INR: AINOS One at ₹3,999 per month, individual business apps from ₹799 per month and AI Studio at ₹1,499 per month. Start a 14-day trial.',
   path: '/pricing',
-  keywords: ['AINOS pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India'],
+  keywords: ['AINOS pricing', 'agentic business suite pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India'],
 });
 
 const ONE_PRICE = 3999;

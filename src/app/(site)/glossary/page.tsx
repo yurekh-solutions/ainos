@@ -6,7 +6,7 @@ import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Glossary — GST, Accounting, Software Terms',
+  title: 'Glossary — GST, Accounting, Agentic Terms',
   description:
     'Plain-English definitions of the terms behind a business suite: GST, CGST, SGST, IGST, HSN, GSTR-1, e-way bill, ledger, day book, SKU, BOM, CTC, PF and more.',
   path: '/glossary',
@@ -17,6 +17,7 @@ export const metadata: Metadata = pageMetadata({
     'HSN code meaning',
     'GSTR-1 definition',
     'business software terms',
+    'agentic business suite definition',
   ],
 });
 
@@ -245,9 +246,15 @@ const GROUPS: { id: string; title: string; intro: string; terms: Term[] }[] = [
   },
   {
     id: 'platform',
-    title: 'Software and platform terms',
-    intro: 'The words used to describe how a platform holds a company’s data.',
+    title: 'Agentic and platform terms',
+    intro: 'The words used to describe how a platform holds a company’s data and acts on it.',
     terms: [
+      {
+        term: 'Agentic business suite',
+        definition:
+          'A business suite where the platform prepares the work instead of waiting for input: it drafts documents from existing records, chases what is overdue and assembles reports, while a person approves what leaves the business.',
+        link: { label: 'How agentic works in AINOS', href: '/business-suite' },
+      },
       {
         term: 'Business suite',
         definition:

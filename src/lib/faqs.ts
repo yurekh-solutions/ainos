@@ -6,7 +6,13 @@ export interface FaqItem {
 const WHAT_IS_AINOS: FaqItem = {
   question: 'What is AINOS?',
   answer:
-    'AINOS is a business operating suite from Yurekh Solutions. It connects GST billing and accounting, CRM, inventory, HR and payroll, marketing, projects, helpdesk and AI tools in one workspace, so teams stop moving the same data between disconnected apps.',
+    'AINOS is an agentic business suite from Yurekh Solutions. It connects GST billing and accounting, CRM, inventory, HR and payroll, marketing, projects, helpdesk and AI tools in one workspace, so teams stop moving the same data between disconnected apps and agents prepare the next step.',
+};
+
+const WHAT_IS_AGENTIC: FaqItem = {
+  question: 'What does agentic mean in AINOS?',
+  answer:
+    'Agentic means the suite prepares the work instead of waiting for every click. It drafts invoices and quotations from records that already exist, drafts reminders for overdue payments, categorises expenses, assembles GSTR-ready summaries and suggests the next follow-up. A person approves what leaves the business.',
 };
 
 const WHICH_APPS: FaqItem = {
@@ -179,6 +185,7 @@ const PAYMENT_LINK: FaqItem = {
 
 export const HOME_FAQS: FaqItem[] = [
   WHAT_IS_AINOS,
+  WHAT_IS_AGENTIC,
   WHICH_APPS,
   TALLY_IMPORT,
   GST_SUPPORT,
@@ -191,7 +198,7 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
     id: 'product',
     title: 'Product and platform',
     intro: 'What AINOS is, who it fits and how the apps work together.',
-    items: [WHAT_IS_AINOS, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
+    items: [WHAT_IS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
   },
   {
     id: 'finance',

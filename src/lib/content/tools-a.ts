@@ -224,7 +224,7 @@ export const TOOL_CONTENT_A: Record<string, ToolPageContent> = {
 
   'finance/tally-export': {
     answer:
-      'Tally and Excel export takes invoices, customers and ledger entries over a chosen date range and produces files that a Tally-based accountant can import, or a spreadsheet for review. It is the bridge that lets the team bill in AINOS while the accountant keeps working in the software they know.',
+      'Tally and Excel export takes invoices, customers and ledger entries over a chosen date range and produces files that a Tally-based accountant can import, or a spreadsheet for review. It is the bridge that lets the team bill in AINOS while the accountant keeps working in Tally, the tool they already know.',
     bestFor: ['Businesses with an external accountant on Tally', 'Owners who need a spreadsheet audit trail'],
     steps: [
       { title: 'Choose the period', body: 'A date range selects the transactions that will leave the workspace.' },
@@ -236,7 +236,7 @@ export const TOOL_CONTENT_A: Record<string, ToolPageContent> = {
       {
         question: 'Does the export replace my accountant?',
         answer:
-          'No. It gives your accountant clean, dated ledger data in a format their software can read, so review and filing continue in Tally while the transaction record stays in AINOS.',
+          'No. It gives your accountant clean, dated ledger data in a format Tally can read, so review and filing continue there while the transaction record stays in AINOS.',
       },
       {
         question: 'Can I export only one month?',

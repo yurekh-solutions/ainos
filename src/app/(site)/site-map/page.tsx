@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
 
 const MAIN_PAGES = [
   { label: 'Home', href: '/', note: 'The product in one page' },
-  { label: 'AINOS Business Suite', href: '/business-suite', note: 'What a business suite is and what is inside this one' },
+  { label: 'AINOS Business Suite', href: '/business-suite', note: 'What an agentic business suite is and what is inside this one' },
   { label: 'Features', href: '/features', note: 'Every suite and tool' },
   { label: 'Solutions', href: '/solutions', note: 'Which modules each business type starts with' },
   { label: 'Industries', href: '/industries', note: 'Retail, wholesale, manufacturing, agencies, startups, field operations' },
@@ -28,8 +28,8 @@ const MAIN_PAGES = [
   { label: 'Security', href: '/security', note: 'Access control, hosting and data handling' },
   { label: 'Book a walkthrough', href: '/demo', note: 'A guided tour of the workspace' },
   { label: 'FAQ', href: '/faq', note: 'Direct answers by topic' },
-  { label: 'Glossary', href: '/glossary', note: 'GST, accounting and software definitions' },
-  { label: 'Blog', href: '/blog', note: 'Guides on GST, CRM and business software' },
+  { label: 'Glossary', href: '/glossary', note: 'GST, accounting and agentic definitions' },
+  { label: 'Blog', href: '/blog', note: 'Guides on GST, CRM and agentic business' },
   { label: 'About', href: '/about', note: 'The company behind AINOS' },
   { label: 'Partners', href: '/partners', note: 'CA firms, agencies and implementation partners' },
   { label: 'Careers', href: '/careers', note: 'Open roles at Yurekh Solutions' },

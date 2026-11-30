@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'See how retail, wholesale, manufacturing, professional services, startups and field operations teams use AINOS for GST billing, stock, projects and payroll.',
   path: '/industries',
-  keywords: ['business software by industry India', 'GST billing for retail', 'manufacturing software India', 'wholesale distribution software'],
+  keywords: ['agentic business suite by industry', 'GST billing for retail', 'manufacturing software India', 'wholesale distribution software'],
 });
 
 const SHARED_FOUNDATIONS = [
@@ -70,7 +70,7 @@ export default function IndustriesPage() {
 
       <PageHero
         eyebrow="Industries"
-        title="Software that matches how your industry actually earns."
+        title="An agentic suite that matches how your industry actually earns."
         description="A garment distributor, a fabrication unit and a design studio need different screens. AINOS keeps tax, customers and money common, and each business enables the workflows it runs."
         breadcrumbs={[
           { name: 'Home', href: '/' },

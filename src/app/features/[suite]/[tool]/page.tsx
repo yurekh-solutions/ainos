@@ -24,15 +24,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   const { suite, tool } = found;
   const suiteShort = suite.name.replace(/^AINOS /, '');
-  // The root template appends " | AINOS", so keep the page part short enough that
-  // the whole listing stays inside Google's ~60-character window.
-  const withSuite = `${tool.name} — ${suiteShort} Software`;
-  const title = withSuite.length <= 52 ? withSuite : `${tool.name} Software`;
+  // The category word is "agentic", not "software". Each title stays inside the
+  // ~52-character allowance so the "| AINOS" template fits Google's ~60 cutoff.
+  const withSuite = `${tool.name} — Agentic ${suiteShort}`;
+  const withAgentic = `${tool.name} — Agentic AI`;
+  const title = withSuite.length <= 52 ? withSuite : withAgentic.length <= 52 ? withAgentic : tool.name;
   return pageMetadata({
     title,
     description: metaDescription(tool.summary, tool.features.map(f => f.charAt(0).toLowerCase() + f.slice(1))),
     path: `/features/${suite.slug}/${tool.slug}`,
-    keywords: [...tool.keywords, ...suite.keywords.slice(0, 2)],
+    keywords: [`agentic ${tool.name.toLowerCase()}`, ...tool.keywords, ...suite.keywords.slice(0, 2)],
   });
 }
 

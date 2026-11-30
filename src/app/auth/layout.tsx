@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 
+// Account screens read query strings (callbackUrl, error code, reset token) and
+// session cookies, so they are rendered per request instead of prerendered.
+export const dynamic = 'force-dynamic';
+
 // Password-reset, error and other account screens are transactional and must
 // never appear in search; sign-in and register opt back in with their own layouts.
 export const metadata: Metadata = {

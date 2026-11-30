@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const suite = suiteBySlug((await params).suite);
   if (!suite) return {};
   return pageMetadata({
-    title: `${suite.name.replace(/^AINOS /, '')} Software for Indian Businesses`,
+    title: `${suite.name.replace(/^AINOS /, '')} — Agentic Suite for Indian Businesses`,
     description: metaDescription(suite.summary, suite.tools.map(t => t.name)),
     path: `/features/${suite.slug}`,
-    keywords: suite.keywords,
+    keywords: [`agentic ${suite.name.replace(/^AINOS /, '').toLowerCase()}`, ...suite.keywords],
   });
 }
 
@@ -65,7 +65,7 @@ export default async function SuitePage({ params }: Props) {
           '@id': `${url}#software`,
           name: suite.name,
           applicationCategory: 'BusinessApplication',
-          applicationSubCategory: 'Business suite module',
+          applicationSubCategory: 'Agentic business suite module',
           operatingSystem: 'Web',
           description: suite.summary,
           url,

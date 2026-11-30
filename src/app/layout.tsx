@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 // Kept under ~60 characters so Google shows it untruncated.
-const DEFAULT_TITLE = "AINOS Business Suite — GST, CRM, HR & AI in One";
+const DEFAULT_TITLE = "AINOS — Agentic Business Suite for GST, CRM & HR";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    "AINOS", "AINOS Business Suite", "business suite", "all-in-one business suite",
+    "AINOS", "AINOS Business Suite", "agentic business suite", "agentic AI for business",
+    "all-in-one business suite", "business suite India", "agentic GST billing",
     "business software India", "GST billing software", "CRM software", "HR and payroll software",
     "inventory management", "POS software India", "AI marketing tools", "Tally integration",
     "ERP for small business",
@@ -110,7 +111,8 @@ const ORG_JSON_LD = {
         { "@type": "Place", name: "Worldwide" },
       ],
       knowsAbout: [
-        "Business suite software",
+        "Agentic business suite",
+        "AI agents for business operations",
         "GST invoicing",
         "Accounting and bookkeeping",
         "Customer relationship management",
@@ -153,7 +155,7 @@ const ORG_JSON_LD = {
       alternateName: "AINOS",
       url: SITE_URL,
       applicationCategory: "BusinessApplication",
-      applicationSubCategory: "All-in-one business suite",
+      applicationSubCategory: "Agentic all-in-one business suite",
       operatingSystem: "Web",
       description: SITE_DESCRIPTION,
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -190,7 +192,12 @@ const ORG_JSON_LD = {
   ],
 };
 
-export const dynamic = 'force-dynamic';
+// No `dynamic = 'force-dynamic'` here on purpose. It used to sit in this file and
+// forced every route - including the ~150 public marketing, feature and industry
+// pages - to be rendered on the server on every single request, which is what
+// made navigation feel slow behind a single Render instance. Each route group now
+// declares what it needs: signed-in shells stay dynamic, public pages are
+// prerendered at build time and served as static HTML.
 
 export default function RootLayout({
   children,

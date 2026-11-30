@@ -24,6 +24,20 @@ const SECURITY_HEADERS = [
 const nextConfig = {
   // Leaks the exact Next.js version to every scanner that asks for it.
   poweredByHeader: false,
+  // Barrel-file imports of these packages pull in the whole library otherwise.
+  // Trimming them keeps the first public page load small on a slow connection.
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'recharts',
+      '@xyflow/react',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-tabs',
+      '@radix-ui/react-toast',
+    ],
+  },
   async redirects() {
     // ainossuite.com is the canonical origin. The Render app URL and the www
     // subdomain both serve the same HTML, so search engines were indexing the
@@ -61,6 +75,9 @@ const nextConfig = {
   },
   serverExternalPackages: ['mongoose'],
   images: {
+    // Optimised images are immutable content, so the browser and any proxy may
+    // hold them far longer than the 60-second default.
+    minimumCacheTTL: 2592000,
     // Remote SVGs stay allowed because blog artwork comes from arbitrary hosts,
     // but optimizer responses are forced to download and carry their own CSP,
     // which is what Next.js recommends for SVG-based script injection.

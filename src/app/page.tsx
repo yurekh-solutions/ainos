@@ -8,12 +8,13 @@ import LandingPage from '@/components/landing/LandingPage';
 // the interactive landing UI itself is a client component.
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'AINOS Business Suite — GST Billing, CRM, HR & AI',
+    title: 'AINOS Agentic Business Suite — GST, CRM & HR',
     description:
-      'AINOS Business Suite runs GST invoicing, CRM, HR and payroll, inventory, marketing and AI in one workspace. Built in India, used by teams worldwide.',
+      'AINOS is an agentic business suite: GST invoicing, CRM, HR and payroll, inventory, marketing and AI agents in one workspace. Built in India, used by teams worldwide.',
     path: '/',
     keywords: [
-      'business suite',
+      'agentic business suite',
+      'agentic AI for business',
       'all-in-one business suite',
       'business software India',
       'GST billing software',
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
     ],
   }),
   // The page title already carries the brand.
-  title: { absolute: 'AINOS Business Suite — GST Billing, CRM, HR & AI' },
+  title: { absolute: 'AINOS Agentic Business Suite — GST, CRM & HR' },
 };
 
 // FAQPage is the signal answer engines read to quote the home page directly.

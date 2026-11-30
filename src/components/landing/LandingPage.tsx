@@ -244,7 +244,7 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.2, duration: 0.5 }}
               className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 font-light leading-relaxed"
             >
-              CRM, Finance, HR, Inventory, Marketing and AI — unified in a single dashboard. Compliance-ready, built to scale worldwide.
+              The agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
             </motion.p>
 
             <motion.form

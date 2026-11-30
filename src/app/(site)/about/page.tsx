@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'AINOS is a unified business suite built in Mumbai by Yurekh Solutions: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
-  keywords: ['about AINOS', 'Yurekh Solutions', 'Indian business software company', 'business suite India'],
+  keywords: ['about AINOS', 'Yurekh Solutions', 'Indian agentic business suite company', 'business suite India'],
 });
 
 const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.length, 0);
@@ -129,7 +129,7 @@ export default function AboutPage() {
 
       <PageHero
         eyebrow="About AINOS"
-        title="Business software should feel like one system, not seven."
+        title="One agentic system should replace seven disconnected tools."
         description="AINOS is built in Mumbai by Yurekh Solutions. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
@@ -156,7 +156,7 @@ export default function AboutPage() {
                 ['Base', COMPANY.location],
                 ['Suites', String(SEO_SUITES.length)],
                 ['Tools', String(TOOL_COUNT)],
-                ['Model', 'Subscription business software'],
+                ['Model', 'Subscription agentic suite'],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-start justify-between gap-4 py-3">
                   <dt className="text-gray-500">{label}</dt>
@@ -195,7 +195,7 @@ export default function AboutPage() {
             <p>
               That is why the suite is modular without being fragmented. A team can begin with finance, add CRM as sales
               grows and bring in people or inventory later, while the workspace stays connected. The aim is not more
-              software. It is fewer places to look.
+              software to operate. It is fewer places to look, with agents carrying the routine work.
             </p>
           </div>
         </div>

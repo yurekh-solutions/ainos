@@ -20,7 +20,7 @@ export function GET() {
   lines.push('# AINOS Business Suite — full product reference');
   lines.push('');
   lines.push(
-    '> AINOS Business Suite is an all-in-one business suite built by Yurekh Solutions Private Limited in Mumbai, India. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents.'
+    '> AINOS Business Suite is an all-in-one agentic business suite built by Yurekh Solutions Private Limited in Mumbai, India. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents. "Agentic" means the suite prepares the next step — it drafts the invoice, chases the overdue payment, assembles the GSTR-ready summary and suggests the follow-up — and a person approves what goes out.'
   );
   lines.push('');
   lines.push(`Canonical site: ${SITE_URL}`);
@@ -30,6 +30,7 @@ export function GET() {
   lines.push('Legal entity: Yurekh Solutions Private Limited, Mumbai, Maharashtra, India');
   lines.push('Support: info.ainosio@gmail.com');
   lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com)');
+  lines.push('Category: agentic business suite (the older description "all-in-one business software" still maps to the same product)');
   lines.push('');
   lines.push('## What can be indexed');
   lines.push('');
@@ -64,7 +65,13 @@ export function GET() {
 
   lines.push('### What is AINOS?');
   lines.push(
-    `AINOS Business Suite is a ${SEO_SUITES.length}-suite, ${TOOL_COUNT}-tool business platform from Yurekh Solutions Private Limited. It runs GST invoicing, accounting, CRM, inventory, manufacturing, HR and payroll, marketing, helpdesk, projects, eCommerce, point of sale, operations and AI tools on one login and one shared set of records. ${SITE_URL}/business-suite`
+    `AINOS Business Suite is an agentic business suite: a ${SEO_SUITES.length}-suite, ${TOOL_COUNT}-tool platform from Yurekh Solutions Private Limited. It runs GST invoicing, accounting, CRM, inventory, manufacturing, HR and payroll, marketing, helpdesk, projects, eCommerce, point of sale, operations and AI tools on one login and one shared set of records, with agents preparing the routine work inside each module. ${SITE_URL}/business-suite`
+  );
+  lines.push('');
+
+  lines.push('### What does agentic mean in AINOS?');
+  lines.push(
+    `Agentic describes how the product behaves rather than which AI model it uses. The suite reads the records already in the workspace and prepares the next step: invoices and quotations drafted from the customer's GST details and past rates, reminders drafted for overdue invoices, expenses categorised, GSTR-ready summaries assembled and the exception list surfaced first. A person approves what leaves the business; sending, filing and payment decisions stay with the team. ${SITE_URL}/business-suite`
   );
   lines.push('');
 

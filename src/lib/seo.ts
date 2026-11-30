@@ -13,7 +13,7 @@ export const SITE_NAME = 'AINOS Business Suite';
 export const SITE_SHORT_NAME = 'AINOS';
 
 export const SITE_DESCRIPTION =
-  'AINOS Business Suite is an all-in-one business suite: GST invoicing, accounting, CRM, HR and payroll, inventory, POS, marketing and AI in one login.';
+  'AINOS Business Suite is an agentic business suite: GST invoicing, accounting, CRM, HR, inventory, POS, marketing and AI agents in one workspace.';
 
 /**
  * Terms every public page competes for. AINOS is an Indian brand selling
@@ -25,8 +25,12 @@ export const BRAND_KEYWORDS = [
   'AINOS',
   'AINOS Business Suite',
   'ainossuite',
+  'agentic business suite',
+  'agentic AI for business',
   'business suite',
   'all-in-one business suite',
+  // Kept for discovery: buyers still type the old category words into search,
+  // even though every page now describes the product as agentic.
   'business management software India',
 ];
 

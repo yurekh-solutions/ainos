@@ -181,7 +181,7 @@ export const INDUSTRIES: Industry[] = [
     summary:
       'Bills of materials, production orders and work centers stay connected to purchase, stock and invoices.',
     intro:
-      'Production often runs on paper while accounting runs on software. The gap surfaces as material shortages and jobs closing without a cost figure. AINOS ties the build order to the material issued and the invoice raised.',
+      'Production often runs on paper while accounting runs in a separate system. The gap surfaces as material shortages and jobs closing without a cost figure. AINOS ties the build order to the material issued and the invoice raised.',
     painPoints: [
       {
         title: 'Bill of materials in a file',

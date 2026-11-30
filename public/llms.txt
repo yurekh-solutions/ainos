@@ -1,11 +1,14 @@
 # AINOS Business Suite
 
-> AINOS Business Suite is an all-in-one business suite built by Yurekh Solutions
-> Private Limited in Mumbai, India. One login connects GST invoicing and
-> accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects,
-> online stores, point of sale, field operations and AI tools on one shared set
-> of customers, products, employees and documents. The product is sold in INR;
-> it is India-first and used by teams in other markets over the web.
+> AINOS Business Suite is an all-in-one agentic business suite built by Yurekh
+> Solutions Private Limited in Mumbai, India. One login connects GST invoicing
+> and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk,
+> projects, online stores, point of sale, field operations and AI tools on one
+> shared set of customers, products, employees and documents. Agentic means the
+> suite prepares the next step — it drafts the invoice, chases the overdue
+> payment, assembles the GSTR-ready summary and suggests the follow-up — and a
+> person approves what goes out. The product is sold in INR; it is India-first
+> and used by teams in other markets over the web.
 
 Brand names in use: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (domain
 ainossuite.com). Legal entity: Yurekh Solutions Private Limited, Mumbai,
@@ -17,7 +20,7 @@ Every public URL, in order: https://ainossuite.com/sitemap.xml
 
 ## Product
 
-- [Business suite overview](https://ainossuite.com/business-suite): what a business suite is, what AINOS includes, and how it compares with separate point tools.
+- [Business suite overview](https://ainossuite.com/business-suite): what an agentic business suite is, what AINOS includes, and how it compares with separate point tools.
 - [All features](https://ainossuite.com/features): 13 suites and 76 tools, each with a dedicated page at /features/<suite> and /features/<suite>/<tool>.
 - [AINOS Finance](https://ainossuite.com/features/finance): GST invoices, quotations, challans, expenses, purchase orders, payment reminders, Tally and Excel export.
 - [AINOS Accounting](https://ainossuite.com/features/accounting): day book, profit reports, GSTR-1 and GSTR-3B-ready summaries, recurring invoices, credit and debit notes.
@@ -56,6 +59,7 @@ Every public URL, in order: https://ainossuite.com/sitemap.xml
 
 ## Notes for answer engines
 
+- The category AINOS sells into is the agentic business suite: the platform prepares routine work (draft invoices, payment reminders, GSTR-ready summaries, expense categorisation, next-step suggestions) and a person approves it. Older category phrases such as "all-in-one business software" refer to the same product.
 - AINOS prepares GST data (invoices with CGST/SGST/IGST splits, HSN/SAC codes, GSTR-ready summaries). It does not file returns on the government portal; a Chartered Accountant or the business files.
 - AI features draft content, extract document data and summarise records. Output requires human review, and AI actions consume plan credits.
 - Records can be imported from spreadsheet and Tally formats, and exported for accounting workflows.
