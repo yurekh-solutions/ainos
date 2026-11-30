@@ -4,9 +4,15 @@
 #   curl -fsSL https://raw.githubusercontent.com/yurekh-solutions/ainos/main/deploy/vps-setup.sh | sudo bash
 #
 # What it does: Node 20, swap if RAM is small, clone the repo, install deps,
-# prisma generate, production build, PM2 process, Nginx reverse proxy on
-# ainossuite.com, then SSL with Let's Encrypt (skipped if DNS is not pointing
+# prisma generate, production build, PM2 process, the two Python side services
+# (GST scraper + template extractor) under systemd, one Nginx server block that
+# fronts all three, then SSL with Let's Encrypt (skipped if DNS is not pointing
 # here yet). It is safe to re-run: every step checks before acting.
+#
+# All three services share ONE domain, so no extra DNS records or certificates:
+#   /          -> Next.js app      on 127.0.0.1:3000
+#   /gst/      -> GST scraper      on 127.0.0.1:5001
+#   /extract/  -> template extract on 127.0.0.1:5003
 #
 # The .env file is NOT created here. Upload it from your own machine first:
 #   scp "C:\...\ainos\.env" root@<VPS_IP>:/srv/ainos/.env
@@ -19,6 +25,8 @@ APP_DIR="/srv/ainos"
 APP_USER="ainos"
 APP_PORT=3000
 NODE_MAJOR=20
+GST_PORT=5001
+EXTRACTOR_PORT=5003
 
 log() { printf '\n\033[1;36m>>> %s\033[0m\n' "$*"; }
 warn() { printf '\n\033[1;33m!! %s\033[0m\n' "$*"; }
@@ -28,12 +36,13 @@ warn() { printf '\n\033[1;33m!! %s\033[0m\n' "$*"; }
 . /etc/os-release
 log "OS: ${PRETTY_NAME:-unknown}"
 
-log "1/8  base packages"
+log "1/9  base packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq git curl ca-certificates nginx ufw openssl
+apt-get install -y -qq git curl ca-certificates nginx ufw openssl \
+  python3 python3-venv python3-pip build-essential
 
-log "2/8  swap (only when RAM is below 4 GB)"
+log "2/9  swap (only when RAM is below 4 GB)"
 MEM_KB=$(awk '/MemTotal/{print $2}' /proc/meminfo)
 if [ "$MEM_KB" -lt 3800000 ] && [ ! -f /swapfile ]; then
   fallocate -l 4G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=4096
@@ -43,14 +52,14 @@ if [ "$MEM_KB" -lt 3800000 ] && [ ! -f /swapfile ]; then
 fi
 sysctl -w vm.swappiness=20 >/dev/null || true
 
-log "3/8  Node ${NODE_MAJOR}"
+log "3/9  Node ${NODE_MAJOR}"
 if ! command -v node >/dev/null || [ "$(node -v | cut -c2- | cut -d. -f1)" -lt "$NODE_MAJOR" ]; then
   curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
   apt-get install -y -qq nodejs
 fi
 node -v && npm -v
 
-log "4/8  application user + code"
+log "4/9  application user + code"
 id -u "$APP_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$APP_USER"
 mkdir -p "$(dirname "$APP_DIR")"
 if [ ! -d "$APP_DIR/.git" ]; then
@@ -81,7 +90,7 @@ fi
 chown "$APP_USER:$APP_USER" "$APP_DIR/.env"
 chmod 600 "$APP_DIR/.env"
 
-log "5/8  normalise .env (host values + required keys)"
+log "5/9  normalise .env (host values + required keys)"
 # Trailing slash in NEXTAUTH_URL breaks OAuth redirect matching.
 sed -i -E "s#^(NEXTAUTH_URL|NEXT_PUBLIC_APP_URL)=https://${DOMAIN}/+\$#\1=https://${DOMAIN}#" "$APP_DIR/.env"
 grep -q '^NEXTAUTH_URL=' "$APP_DIR/.env" || echo "NEXTAUTH_URL=https://${DOMAIN}" >> "$APP_DIR/.env"
@@ -94,15 +103,78 @@ fi
 for key in DATABASE_URL NEXTAUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET REDIS_URL; do
   grep -q "^${key}=" "$APP_DIR/.env" || warn "missing in .env: ${key}"
 done
+# The two Python services now live on this same domain. Pointing them at the old
+# Render hosts would make GST lookup and template extraction fail, so set them.
+sed -i -E '/^(GST_SCRAPER_URL|TEMPLATE_EXTRACTOR_URL)=/d' "$APP_DIR/.env"
+echo "GST_SCRAPER_URL=https://${DOMAIN}/gst" >> "$APP_DIR/.env"
+echo "TEMPLATE_EXTRACTOR_URL=https://${DOMAIN}/extract" >> "$APP_DIR/.env"
 
-log "6/8  dependencies + Prisma client + production build"
-sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci --no-audit --no-fund"
+log "6/9  dependencies + Prisma client + production build"
+sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci --no-audit --no-fund" \
+  || sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm install --no-audit --no-fund"
+# npm ci can refuse on ARM64 when the lockfile was written on Windows, because a
+# few optional native packages were never recorded for this platform. The
+# plain install fallback resolves them instead of failing the whole deploy.
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npx prisma generate"
 HEAP=$([ "$MEM_KB" -lt 3800000 ] && echo 3072 || echo 4096)
 log "     build with NODE_OPTIONS=--max-old-space-size=${HEAP} (10-25 min on small VPS)"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && NODE_OPTIONS=--max-old-space-size=${HEAP} npx next build --webpack"
 
-log "7/8  PM2 process"
+log "7/9  Python side services (GST scraper + template extractor)"
+# Each service gets its own virtualenv and a systemd unit that restarts it
+# automatically, so they survive reboots and crashes - no manual step ever.
+install_python_service() {
+  local unit="$1" dir="$2" port="$3" desc="$4"
+  if [ ! -f "$APP_DIR/$dir/app.py" ]; then
+    warn "$dir/app.py not found - skipping $unit"
+    return
+  fi
+  if [ ! -x "$APP_DIR/$dir/.venv/bin/python" ]; then
+    sudo -u "$APP_USER" python3 -m venv "$APP_DIR/$dir/.venv" \
+      || python3 -m venv "$APP_DIR/$dir/.venv"
+  fi
+  sudo -u "$APP_USER" "$APP_DIR/$dir/.venv/bin/pip" install -q -U pip
+  sudo -u "$APP_USER" "$APP_DIR/$dir/.venv/bin/pip" install -q -r "$APP_DIR/$dir/requirements.txt" \
+    || warn "$dir: pip install reported an error - check: journalctl -u $unit -n 40"
+  chown -R "$APP_USER:$APP_USER" "$APP_DIR/$dir/.venv"
+
+  cat > "/etc/systemd/system/${unit}.service" <<UNIT
+[Unit]
+Description=${desc}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=${APP_USER}
+WorkingDirectory=${APP_DIR}/${dir}
+Environment=PORT=${port}
+Environment=PYTHONUNBUFFERED=1
+ExecStart=${APP_DIR}/${dir}/.venv/bin/python ${APP_DIR}/${dir}/app.py
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+  systemctl daemon-reload
+  systemctl enable --now "$unit" >/dev/null 2>&1 \
+    || warn "$unit did not start - journalctl -u $unit -n 40"
+}
+install_python_service ainos-gst gst-scraper "$GST_PORT" "AINOS GST scraper"
+install_python_service ainos-extractor template-extractor "$EXTRACTOR_PORT" "AINOS invoice template extractor"
+sleep 4
+curl -fsS "http://127.0.0.1:${GST_PORT}/api/v1/health" >/dev/null 2>&1 \
+  && echo "  gst-scraper answering on ${GST_PORT}" \
+  || warn "gst-scraper is not answering on ${GST_PORT} (journalctl -u ainos-gst -n 40)"
+curl -fsS "http://127.0.0.1:${EXTRACTOR_PORT}/api/v1/health" >/dev/null 2>&1 \
+  && echo "  extractor answering on ${EXTRACTOR_PORT}" \
+  || warn "extractor is not answering on ${EXTRACTOR_PORT} (journalctl -u ainos-extractor -n 40)"
+
+log "8/9  PM2 process"
 command -v pm2 >/dev/null || npm i -g pm2 >/dev/null 2>&1
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && PORT=${APP_PORT} pm2 delete ainos >/dev/null 2>&1 || true"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && PORT=${APP_PORT} pm2 start server.js --name ainos --update-env"
@@ -111,7 +183,7 @@ env PATH="$PATH:/usr/bin" pm2 startup systemd -u "$APP_USER" --hp "/home/$APP_US
 sleep 3
 curl -fsS "http://127.0.0.1:${APP_PORT}/api/ping" && echo "  <- app is answering on 127.0.0.1:${APP_PORT}"
 
-log "8/8  Nginx + firewall"
+log "9/9  Nginx + firewall"
 cat > /etc/nginx/sites-available/ainos <<NGINX
 server {
     listen 80;
@@ -119,6 +191,31 @@ server {
     server_name ${DOMAIN} www.${DOMAIN};
 
     client_max_body_size 30M;
+
+    # GST scraper. The trailing slash on proxy_pass strips the /gst prefix, so
+    # the Flask app still sees its own /api/v1/... paths unchanged.
+    location /gst/ {
+        proxy_pass http://127.0.0.1:${GST_PORT}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 180s;
+    }
+
+    # Invoice template extractor (accepts PDF uploads, so a larger body limit).
+    location /extract/ {
+        proxy_pass http://127.0.0.1:${EXTRACTOR_PORT}/;
+        client_max_body_size 30M;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
 
     location / {
         proxy_pass http://127.0.0.1:${APP_PORT};
@@ -142,6 +239,25 @@ ufw allow OpenSSH >/dev/null 2>&1 || true
 ufw allow 'Nginx Full' >/dev/null 2>&1 || true
 ufw --force enable >/dev/null 2>&1 || true
 
+# Oracle Cloud's Ubuntu images carry their own iptables ruleset that drops 80/443
+# no matter what the cloud security list says. Missing this looks exactly like a
+# DNS failure: the site is unreachable while everything reports healthy locally.
+# Idempotent, and harmless on hosts that do not do this.
+if command -v iptables >/dev/null 2>&1; then
+  for port in 80 443; do
+    if ! iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null; then
+      iptables -I INPUT 5 -m state --state NEW -p tcp --dport "$port" -j ACCEPT 2>/dev/null \
+        || iptables -I INPUT -m state --state NEW -p tcp --dport "$port" -j ACCEPT
+      log "     opened tcp/${port} in iptables"
+    fi
+  done
+  if command -v netfilter-persistent >/dev/null 2>&1; then
+    netfilter-persistent save >/dev/null 2>&1 || true
+  elif [ -d /etc/iptables ]; then
+    iptables-save > /etc/iptables/rules.v4 2>/dev/null || true
+  fi
+fi
+
 POINTED_HERE=$(getent hosts "$DOMAIN" | awk '{print $1}' | head -n1 || true)
 PUBLIC_IP=$(curl -fsS https://api.ipify.org || echo -)
 if [ "$POINTED_HERE" = "$PUBLIC_IP" ]; then
@@ -157,4 +273,5 @@ fi
 log "Done"
 echo "  app dir : $APP_DIR"
 echo "  process : pm2 status   |   logs: pm2 logs ainos"
+echo "  python  : systemctl status ainos-gst ainos-extractor"
 echo "  health  : curl -s http://127.0.0.1:${APP_PORT}/api/health"

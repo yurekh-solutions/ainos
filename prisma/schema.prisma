@@ -1,5 +1,9 @@
 generator client {
   provider = "prisma-client-js"
+  // Driver adapters let Prisma talk to Postgres through the host's own
+  // transport (Neon over port 443) instead of a direct 5432 socket, which
+  // locked-down hosts block. Preview in Prisma 6.0.
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
