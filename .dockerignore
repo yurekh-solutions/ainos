@@ -1,0 +1,22 @@
+# Keep the image small and the build fast: nothing here is needed at runtime.
+node_modules
+.next
+.git
+.github
+.vercel
+.vercel-tmp
+cloudflare
+_cdp2
+_cdp3
+_cdp4
+_cdp5
+_cdp6
+_shots
+_coverage
+*.log
+*.zip
+.env
+.env.local
+.env.example
+_DB_*.json
+tsconfig.tsbuildinfo
