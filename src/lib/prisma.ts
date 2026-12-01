@@ -82,6 +82,11 @@ function createClient(): PrismaClient {
     // A session-based pool is required, not Neon's HTTP driver: the app takes
     // interactive transactions and pg_advisory_xact_lock, and both need a
     // connection that stays open for the whole transaction.
+    //
+    // PrismaNeon's constructor is version-specific: 6.0.0 takes a Pool instance,
+    // and only later 6.x releases take a PoolConfig object. The adapter is pinned
+    // to an exact version in package.json for this reason — changing it without
+    // changing this call breaks the build on whichever side is not upgraded.
     const pool = new Pool({ connectionString: forNeonDriver(url), max: 5 })
     return new PrismaClient({ adapter: new PrismaNeon(pool) })
   }
