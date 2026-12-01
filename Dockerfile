@@ -43,6 +43,19 @@ RUN python3 -m venv /opt/extractenv \
 ENV NEXT_PUBLIC_APP_URL=https://ainossuite.com \
     NEXT_PUBLIC_SITE_URL=https://ainossuite.com
 
+# The build renders pages that read configuration (site metadata, auth URLs)
+# and, on some hosts, supplies these values as build arguments only when the
+# Dockerfile declares them. Declaring them keeps a fresh build identical to the
+# working native build, and changes nothing when they are absent.
+ARG DATABASE_URL
+ARG REDIS_URL
+ARG NEXTAUTH_SECRET
+ARG NEXTAUTH_URL=https://ainossuite.com
+ENV DATABASE_URL=${DATABASE_URL} \
+    REDIS_URL=${REDIS_URL} \
+    NEXTAUTH_SECRET=${NEXTAUTH_SECRET} \
+    NEXTAUTH_URL=${NEXTAUTH_URL}
+
 # The build needs its own heap; the running instance does not, which is why the
 # limit is set for this step only.
 RUN NODE_OPTIONS=--max-old-space-size=2048 npx next build --webpack
