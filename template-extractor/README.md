@@ -69,7 +69,7 @@ Response:
 
 Set environment variable in AINOS:
 ```
-TEMPLATE_EXTRACTOR_URL=https://ainos-template-extractor.onrender.com
+TEMPLATE_EXTRACTOR_URL=https://ainossuite.com/extract
 ```
 
 AINOS will call this service when users upload invoice templates.

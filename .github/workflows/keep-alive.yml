@@ -1,61 +1,20 @@
-name: Keep AINOS Server Alive
+name: AINOS Daily Crons
 
+# The server that runs AINOS stays up on its own, so there is no cold-start
+# warming in here any more. What remains is the work that must happen on a
+# schedule whether or not anyone visits: blog auto-publishing and the daily
+# billing / credits refresh. Both endpoints fail closed without CRON_SECRET,
+# which must exist as a repository secret with the same value as the app's
+# own .env entry.
 on:
   schedule:
-    # Secondary wake source only. GitHub's scheduler is slow to fire these
-    # '*/5' runs (see warm-loop.yml), so the continuous warming lives there;
-    # this short job stays as a cheap second opinion plus the daily crons below.
-    - cron: '*/5 * * * *'
     # Run daily at 9 AM UTC to auto-publish one blog per connected website
     - cron: '0 9 * * *'
     # Run daily at 3 AM UTC: refresh monthly credits + expire subscriptions/tool-subs
-    # (Phase 6 reliable cron — no paid Render instance required)
     - cron: '0 3 * * *'
   workflow_dispatch: # Allow manual trigger
 
 jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ping AINOS health endpoint
-        run: |
-          echo "Pinging AINOS server to prevent cold start (retry 3x, 90s each)..."
-          response=$(curl -s -o /dev/null -w "%{http_code}" \
-            --retry 3 --retry-all-errors --retry-delay 10 --max-time 90 \
-            https://ainossuite.com/api/ping)
-          echo "Response status: $response"
-          if [ "$response" = "200" ]; then
-            echo "✅ AINOS server is alive"
-          else
-            echo "⚠️ AINOS server returned $response"
-          fi
-
-      - name: Ping GST Scraper service
-        run: |
-          echo "Pinging GST Scraper health endpoint to prevent cold start (retry 3x, 90s each, no GSTN call)..."
-          response=$(curl -s -o /dev/null -w "%{http_code}" \
-            --retry 3 --retry-all-errors --retry-delay 10 --max-time 90 \
-            https://ainos-gst-scraper.onrender.com/api/v1/health)
-          echo "Response status: $response"
-          if [ "$response" = "200" ]; then
-            echo "✅ GST Scraper is alive"
-          else
-            echo "⚠️ GST Scraper returned $response"
-          fi
-      
-      - name: Ping Template Extractor service
-        run: |
-          echo "Pinging Template Extractor to prevent cold start (retry 3x, 90s each)..."
-          response=$(curl -s -o /dev/null -w "%{http_code}" \
-            --retry 3 --retry-all-errors --retry-delay 10 --max-time 90 \
-            https://ainos-template-extractor.onrender.com/api/v1/health)
-          echo "Response status: $response"
-          if [ "$response" = "200" ]; then
-            echo "✅ Template Extractor is alive"
-          else
-            echo "⚠️ Template Extractor returned $response"
-          fi
-
   auto-publish-blogs:
     runs-on: ubuntu-latest
     if: github.event.schedule == '0 9 * * *' || github.event_name == 'workflow_dispatch'
@@ -68,7 +27,7 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::error::Repository secret CRON_SECRET is not set. Add it in Settings > Secrets and variables > Actions, with the same value as CRON_SECRET on Render."
+            echo "::error::Repository secret CRON_SECRET is not set. Add it in Settings > Secrets and variables > Actions, with the same value as CRON_SECRET in the app's .env."
             exit 1
           fi
           echo "Triggering daily blog auto-publishing..."
@@ -92,7 +51,7 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::error::Repository secret CRON_SECRET is not set. Add it in Settings > Secrets and variables > Actions, with the same value as CRON_SECRET on Render."
+            echo "::error::Repository secret CRON_SECRET is not set. Add it in Settings > Secrets and variables > Actions, with the same value as CRON_SECRET in the app's .env."
             exit 1
           fi
           echo "Triggering /api/cron/refresh-credits (credit refill + subscription/tool-sub expiry)..."

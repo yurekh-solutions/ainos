@@ -8,8 +8,8 @@ const WARM_PATHS = [
 ];
 
 const SIDE_SERVICES = [
-  'https://ainos-gst-scraper.onrender.com/api/v1/health',
-  'https://ainos-template-extractor.onrender.com/api/v1/health',
+  `${ORIGIN_URL}/gst/api/v1/health`,
+  `${ORIGIN_URL}/extract/api/v1/health`,
 ];
 
 const RENDER_SPLASH_RE = /APPLICATION\s+LOADING|WAKING\s+UP|ALLOCATING\s+COMPUTE|WELCOME\s+TO\s+AINOSSAAS/i;

@@ -7,7 +7,7 @@
 // can be called from the DB-free ping route and from the top of the lookup
 // route without changing any response timing. Nothing here disables or gates the
 // GST feature: it only makes the existing portal path come up sooner.
-const FLASK_URL = process.env.GST_SCRAPER_URL || 'https://ainos-gst-scraper.onrender.com';
+const FLASK_URL = process.env.GST_SCRAPER_URL || 'http://127.0.0.1:5001';
 
 // Cold start measured at ~28s, so allow well over that before giving up.
 const WAKE_TIMEOUT_MS = 45_000;

@@ -4,9 +4,9 @@ import { throttle } from '@/lib/security';
 import { GST_STATE_CODES } from '@/lib/finance/gst';
 import { wakeGstScraper } from '@/lib/gst-warm';
 
-// GST Scraper - Self-hosted Flask server on Render
+// GST Scraper - self-hosted Flask service, reached at /gst/ on this same host
 // Flow: getCaptcha → user solves captcha → verifyGST → real data
-const FLASK_URL = process.env.GST_SCRAPER_URL || 'https://ainos-gst-scraper.onrender.com';
+const FLASK_URL = process.env.GST_SCRAPER_URL || 'http://127.0.0.1:5001';
 
 // How long a cached GST lookup stays usable before we prefer a fresh portal
 // hit. GST registration status can change (Active -> Cancelled), so this is a

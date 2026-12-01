@@ -241,8 +241,8 @@ that has nothing to do with GitHub remove that single point of failure.
 
    ```text
    https://ainossuite.com/api/ping
-   https://ainos-gst-scraper.onrender.com/api/v1/health
-   https://ainos-template-extractor.onrender.com/api/v1/health
+   https://ainossuite.com/gst/api/v1/health
+   https://ainossuite.com/extract/api/v1/health
    ```
 
 3. Optional second watcher: <https://uptimerobot.com> → Add New Monitor →

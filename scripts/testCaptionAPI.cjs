@@ -1,5 +1,5 @@
 // Test Caption Generation API
-const API_URL = 'https://ainos-ywu0.onrender.com/api/social-caption';
+const API_URL = 'https://ainossuite.com/api/social-caption';
 
 async function testCaptionGeneration() {
   console.log('=== Testing Caption Generation ===\n');
