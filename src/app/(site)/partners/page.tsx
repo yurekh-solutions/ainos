@@ -115,7 +115,7 @@ export default function PartnersPage() {
             <ul className="mt-5 space-y-4 text-sm leading-relaxed text-gray-600">
               <li className="flex gap-3">
                 <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]" />
-                Accounting and tax practices with clients on spreadsheets or legacy billing software.
+                Accounting and tax practices with clients on spreadsheets or an older billing tool.
               </li>
               <li className="flex gap-3">
                 <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]" />

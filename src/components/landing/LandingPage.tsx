@@ -234,7 +234,7 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.1, duration: 0.6 }}
               className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[44px] xl:text-[52px] leading-[1.2] font-semibold lg:font-bold max-w-[610px] mt-5 tracking-tight text-balance"
             >
-              One platform to run your{' '}
+              One agentic workspace to run your{' '}
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
             </motion.h1>
 

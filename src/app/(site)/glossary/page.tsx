@@ -73,7 +73,7 @@ const GROUPS: { id: string; title: string; intro: string; terms: Term[] }[] = [
       {
         term: 'e-invoice',
         definition:
-          'An invoice registered with the government portal and issued with a unique reference, required above turnover thresholds set by the GST Council. The document itself still comes from your billing software.',
+          'An invoice registered with the government portal and issued with a unique reference, required above turnover thresholds set by the GST Council. The document itself still comes from your billing app.',
       },
       {
         term: 'e-way bill',
@@ -264,7 +264,7 @@ const GROUPS: { id: string; title: string; intro: string; terms: Term[] }[] = [
       {
         term: 'ERP',
         definition:
-          'Enterprise Resource Planning: software that plans resources — material, capacity, money, people — across a business. A suite covers the same ground at a lighter implementation weight.',
+          'Enterprise Resource Planning: a system that plans resources — material, capacity, money, people — across a business. A suite covers the same ground at a lighter implementation weight.',
       },
       {
         term: 'Workspace',
@@ -305,7 +305,7 @@ export default function GlossaryPage() {
           '@id': absoluteUrl('/glossary'),
           name: 'AINOS business glossary',
           description:
-            'Plain-English definitions of the GST, accounting, sales, inventory, payroll and software terms used across AINOS Business Suite.',
+            'Plain-English definitions of the GST, accounting, sales, inventory, payroll and platform terms used across AINOS Business Suite.',
           url: absoluteUrl('/glossary'),
           inLanguage: 'en-IN',
           hasDefinedTerm: DEFINED_TERMS.map((entry) => ({
@@ -325,7 +325,7 @@ export default function GlossaryPage() {
 
       <PageHero
         eyebrow="Glossary"
-        title="The business, tax and software terms, defined without jargon."
+        title="The business, tax and platform terms, defined without jargon."
         description={`${DEFINED_TERMS.length} terms that come up when a team moves onto a business suite — GST documents, accounting records, sales stages, inventory, payroll and platform concepts.`}
         breadcrumbs={[
           { name: 'Home', href: '/' },
@@ -367,7 +367,7 @@ export default function GlossaryPage() {
           <div>
             <h2 className="text-base font-semibold text-gray-950">Why a glossary belongs on a product site</h2>
             <p className="mt-2 text-sm leading-relaxed text-gray-600">
-              Most software decisions stall on vocabulary, not features. A team that agrees on what a day book, a
+              Most platform decisions stall on vocabulary, not features. A team that agrees on what a day book, a
               challan or a reorder level means can compare tools on substance. These definitions use the same words the
               AINOS workspace uses on screen, so the documentation and the product describe the same thing.
             </p>

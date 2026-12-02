@@ -194,8 +194,8 @@ export default function AboutPage() {
             </p>
             <p>
               That is why the suite is modular without being fragmented. A team can begin with finance, add CRM as sales
-              grows and bring in people or inventory later, while the workspace stays connected. The aim is not more
-              software to operate. It is fewer places to look, with agents carrying the routine work.
+              grows and bring in people or inventory later, while the workspace stays connected. The aim is not another
+              dashboard to operate. It is fewer places to look, with agents carrying the routine work.
             </p>
           </div>
         </div>
@@ -363,7 +363,7 @@ export default function AboutPage() {
       </section>
 
       <CtaBand
-        eyebrow="Next step"
+        eyebrow="From story to screen"
         title="Run one real workflow before you decide."
         description="A 14-day trial gives the team the full app set: raise a GST invoice, add the lead it came from and check the stock position in the same workspace."
         actions={[

@@ -225,7 +225,7 @@ export default function SiteMapPage() {
       </section>
 
       <CtaBand
-        eyebrow="AINOS Business Suite"
+        eyebrow="Navigate the suite"
         title="The shortest path is the trial."
         description="Create a company, add your GST details and open the workflows you already pay for elsewhere. Fourteen days, no card conversation needed."
         actions={[

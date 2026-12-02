@@ -154,7 +154,7 @@ export default function ComparePage() {
       </section>
 
       <CtaBand
-        eyebrow="AINOS Business Suite"
+        eyebrow="Compare on your own books"
         title="Run the comparison against your own month of work."
         description="Open a trial, load a few real items and customers, and put one week of actual invoices through it. That answers more than any table."
         actions={[

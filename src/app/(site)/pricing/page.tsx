@@ -369,7 +369,7 @@ export default function PricingPage() {
       <CtaBand
         eyebrow="Start with the full picture"
         title="Use the trial to test the connected workflow."
-        description="A 14-day trial gives the team the full app set, so the decision rests on how the connected workflow feels."
+        description="Line up the tools you already pay for next to the plan, then test the workflow that decides it."
         actions={[
           { label: 'Start 14-day trial', href: '/auth/register' },
           { label: 'Ask a question', href: '/contact', variant: 'secondary' },

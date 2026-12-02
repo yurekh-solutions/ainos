@@ -340,9 +340,9 @@ export default function SolutionsPage() {
       </section>
 
       <CtaBand
-        eyebrow="Next step"
+        eyebrow="Pick the first desk"
         title="Start with the process that costs you the most time."
-        description="Open a trial, bring a sample of real data and test the workflow you are evaluating."
+        description="Choose the desk that loses the most hours, open it, and let the connected records carry the rest of the week."
         actions={[
           { label: 'Start 14-day trial', href: '/auth/register' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },

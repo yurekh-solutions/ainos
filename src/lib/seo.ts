@@ -62,10 +62,15 @@ export function metaDescription(base: string, extras: string[] = [], max = 155):
   return out.length > max ? `${out.slice(0, out.lastIndexOf(' ', max - 1))}…` : out;
 }
 
+// The root layout appends "| AINOS" to every page title. Pages that already
+// name the brand in their own title would render it twice ("About AINOS |
+// AINOS"), so those keep their title verbatim and skip the template.
+const BRAND_IN_TITLE = /\bAINOS\b/i;
+
 /**
  * Per-page metadata with a self-referencing canonical and matching Open Graph /
  * Twitter cards. `title` is the page-specific part; the root layout's template
- * appends the brand.
+ * appends the brand unless the title already carries it.
  */
 export function pageMetadata(opts: {
   title: string;
@@ -76,7 +81,7 @@ export function pageMetadata(opts: {
 }): Metadata {
   const { title, description, path, keywords, noindex } = opts;
   return {
-    title,
+    title: BRAND_IN_TITLE.test(title) ? { absolute: title } : title,
     description,
     keywords: withBrandKeywords(keywords),
     // One canonical URL, plus hreflang entries so the single English edition

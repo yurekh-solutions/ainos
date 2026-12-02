@@ -711,8 +711,8 @@ export default function BusinessSuitePage() {
       </section>
 
       <CtaBand
-        eyebrow="AINOS Business Suite"
-        title="Run the whole company from one login."
+        eyebrow="The whole suite"
+        title="Start with one suite. Add the next when it earns its place."
         description="Start the 14-day AINOS One trial, invite the team, and switch on the first workflow today. Modules can be added as the business grows."
         actions={[
           { label: 'Start 14-day trial', href: '/auth/register' },
