@@ -1,9 +1,17 @@
 import {
   Building2,
+  Car,
+  Code2,
   Factory,
+  GraduationCap,
+  HardHat,
+  Pill,
+  Printer,
   Rocket,
   ShoppingBag,
+  Sprout,
   Truck,
+  UtensilsCrossed,
   Wrench,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -432,6 +440,542 @@ export const INDUSTRIES: Industry[] = [
         question: 'Can technicians use it on a phone?',
         answer:
           'AINOS is a responsive web app, so job and maintenance screens work in a mobile browser without a separate install.',
+      },
+    ],
+  },
+  {
+    slug: 'restaurants-and-cafes',
+    name: 'Restaurants and cafés',
+    shortName: 'Restaurants and cafés',
+    icon: UtensilsCrossed,
+    metaTitle: 'AINOS for Restaurants — Billing and Food Cost',
+    metaDescription:
+      'Counter billing, ingredient stock, supplier bills and GST invoices for restaurants and cafés. AINOS keeps the day sales and the food cost in one record.',
+    keywords: ['restaurant billing software India', 'cafe POS and stock', 'food cost tracking software', 'GST billing for restaurants'],
+    eyebrow: 'Industry',
+    headline: 'Counter bills, ingredient stock and food cost in one record.',
+    summary:
+      'Bill at the counter, track what the kitchen consumes, and close the month with GST invoices that match the till.',
+    intro:
+      'A restaurant runs on a till, a store and a supplier file. When those live in three places, the daily sales figure and the stock figure disagree by the end of the week, and nobody can say which one is wrong.',
+    painPoints: [
+      {
+        title: 'Sales that never meet the stock',
+        body: 'The till knows what was sold and the store knows what was issued, so the two are reconciled from memory at month end.',
+      },
+      {
+        title: 'Supplier bills filed late',
+        body: 'Delivery challans and vendor invoices arrive separately, so the purchase cost for the week is estimated rather than recorded.',
+      },
+      {
+        title: 'Slips instead of tax invoices',
+        body: 'Counter slips are not GST invoices, so the accountant rebuilds the month from a pile of printed receipts.',
+      },
+    ],
+    modules: [
+      { label: 'Point of Sale', href: '/features/point-of-sale', note: 'Register sessions, counter bills and a daily summary by payment mode.' },
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Ingredient and packaging stock, purchase orders and vendor records.' },
+      { label: 'Finance', href: '/features/finance', note: 'GST invoices, expenses and supplier payments.' },
+      { label: 'People', href: '/features/people', note: 'Staff attendance, shift records and payroll.' },
+    ],
+    workflow: [
+      {
+        title: 'Put the menu and its components in one list',
+        body: 'Each item carries its price and tax rate, and the components the kitchen draws from stock.',
+      },
+      {
+        title: 'Bill and issue together',
+        body: 'A counter sale writes the invoice and moves the stock in the same action, so the quantity has one explanation.',
+      },
+      {
+        title: 'Close with the supplier file complete',
+        body: 'Purchase orders, delivery challans and vendor bills land in the same workspace the sales did.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can two counters bill from the same stock?',
+        answer:
+          'Yes. Point of Sale runs a register session per counter and reads the same product and stock records, so a sale at either counter reduces one quantity.',
+      },
+      {
+        question: 'Does AINOS issue GST invoices, not only counter slips?',
+        answer:
+          'Yes. Finance issues GST invoices with CGST, SGST or IGST splits and HSN codes, and the same documents feed the GST-ready reports in Accounting.',
+      },
+      {
+        question: 'Can I see food cost without buying another tool?',
+        answer:
+          'Stock issues and purchase records sit beside the sales figures, so the cost of what the kitchen consumed is visible for the same period as the sales.',
+      },
+    ],
+  },
+  {
+    slug: 'pharmacies-and-medical-stores',
+    name: 'Pharmacies and medical stores',
+    shortName: 'Pharmacies',
+    icon: Pill,
+    metaTitle: 'AINOS for Pharmacies — GST Billing and Stock',
+    metaDescription:
+      'GST billing, stock across counters, supplier records and returns for pharmacies and medical stores. One workspace for the till, the shelf and the books.',
+    keywords: ['pharmacy billing software India', 'medical store GST billing', 'pharmacy stock management', 'medicine supplier records'],
+    eyebrow: 'Industry',
+    headline: 'One stock figure across every counter.',
+    summary:
+      'Bill from any counter, keep a single stock position, and send unsold stock back to the supplier with the paperwork attached.',
+    intro:
+      'A pharmacy sells in small quantities from several counters and returns stock to suppliers regularly. When each of those lives in a separate register, the shelf count and the system count stop agreeing.',
+    painPoints: [
+      {
+        title: 'Stock counted twice, agreed never',
+        body: 'Counter sales and back-room issues write to different lists, so the reorder decision rests on a physical count that is already out of date.',
+      },
+      {
+        title: 'Returns without a trail',
+        body: 'Stock sent back to a supplier moves without a credit note, so the purchase cost stays on the books.',
+      },
+      {
+        title: 'Bills that are not tax invoices',
+        body: 'Handwritten or slip-only billing leaves the accountant rebuilding GST output from the day book.',
+      },
+    ],
+    modules: [
+      { label: 'Point of Sale', href: '/features/point-of-sale', note: 'Fast counter billing with register sessions per till.' },
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Stock across stores, purchase orders and supplier records.' },
+      { label: 'Finance', href: '/features/finance', note: 'GST invoices, credit and debit notes for returns.' },
+      { label: 'Accounting', href: '/features/accounting', note: 'Credit notes, GST reports and the day book.' },
+    ],
+    workflow: [
+      {
+        title: 'One product list with tax rates',
+        body: 'Each item carries its HSN code, tax rate and price, so every counter bills the same way.',
+      },
+      {
+        title: 'Bill from any counter',
+        body: 'Every till draws from the same stock records, so the quantity does not depend on which counter sold it.',
+      },
+      {
+        title: 'Pair every return with a document',
+        body: 'A return to the supplier is recorded against the original purchase, keeping cost and tax aligned.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can several counters share one stock list?',
+        answer:
+          'Yes. Each counter keeps its own register session while reading the same product and inventory records, so one sale reduces one shared quantity.',
+      },
+      {
+        question: 'How are supplier returns handled?',
+        answer:
+          'Debit notes and credit notes are both available. A return to a supplier is recorded against the original purchase, so the cost and the input tax move together.',
+      },
+      {
+        question: 'Does billing include GST splits?',
+        answer:
+          'Yes. Invoices carry CGST, SGST or IGST based on the place of supply, and the same data feeds the GST reports and the day book.',
+      },
+    ],
+  },
+  {
+    slug: 'construction-and-contracting',
+    name: 'Construction and contracting',
+    shortName: 'Contracting',
+    icon: HardHat,
+    metaTitle: 'AINOS for Contractors — Projects and Billing',
+    metaDescription:
+      'Track site purchases, project costs, quotations and running bills in one workspace. AINOS connects projects, purchase orders and GST invoices.',
+    keywords: ['contractor billing software', 'construction project costing India', 'site purchase orders', 'contractor GST invoices'],
+    eyebrow: 'Industry',
+    headline: 'Site purchases and client bills in the same record.',
+    summary:
+      'Every site carries purchases, labour and a bill at completion. AINOS keeps all three attached to the project they belong to.',
+    intro:
+      'A contracting business is a set of projects sharing one set of suppliers, one workforce and one bank account. When each site is tracked in its own file, the profit on a project is discovered after it closes.',
+    painPoints: [
+      {
+        title: 'Cost per site known too late',
+        body: 'Material and labour are collected in different places, so the margin on a project is reconstructed at the end instead of watched during it.',
+      },
+      {
+        title: 'Purchases billed to the wrong project',
+        body: 'A single supplier bill covers three sites, and the split is estimated when the accounts are closed.',
+      },
+      {
+        title: 'Client bills rebuilt from measurements',
+        body: 'Progress billing is assembled from site notes, which is both slow and hard to defend when a client queries a line.',
+      },
+    ],
+    modules: [
+      { label: 'Workspace', href: '/features/workspace', note: 'Projects, tasks and the team calendar in one place.' },
+      { label: 'Finance', href: '/features/finance', note: 'Quotations, purchase orders, delivery challans and GST invoices.' },
+      { label: 'Operations', href: '/features/operations', note: 'Field service jobs, maintenance schedules and fleet records.' },
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Material stock, vendor records and purchase orders.' },
+    ],
+    workflow: [
+      {
+        title: 'Open the project before the first purchase',
+        body: 'A project record becomes the container that material, labour and client billing are filed against.',
+      },
+      {
+        title: 'Raise purchase orders per site',
+        body: 'Each order names the project it serves, so a supplier bill that spans sites can still be split correctly.',
+      },
+      {
+        title: 'Bill from the same records',
+        body: 'Quotations, challans and invoices are built from the documents already filed against the project.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can purchases be tracked per site?',
+        answer:
+          'Yes. Purchase orders and expenses are recorded against a project, so cost per site is visible while the work is running rather than after it closes.',
+      },
+      {
+        question: 'Does it support delivery challans and running bills?',
+        answer:
+          'Finance includes quotations, purchase orders, delivery challans and invoices, each with GST applied per line based on the place of supply.',
+      },
+      {
+        question: 'What about site staff and labour records?',
+        answer:
+          'People covers attendance, time off and payroll, while Workspace holds the team and the tasks allocated to the project.',
+      },
+    ],
+  },
+  {
+    slug: 'education-and-coaching',
+    name: 'Education and coaching',
+    shortName: 'Coaching centres',
+    icon: GraduationCap,
+    metaTitle: 'AINOS for Coaching — Fees, Leads and Staff',
+    metaDescription:
+      'Fee invoices, payment follow-up, enquiry pipelines and staff payroll for coaching centres. One workspace for admissions and accounts.',
+    keywords: ['coaching institute software India', 'fee management software', 'admission enquiry tracking', 'institute billing software'],
+    eyebrow: 'Industry',
+    headline: 'Admissions, fee follow-up and staff costs in one place.',
+    summary:
+      'Move enquiries to enrolment, bill fees on schedule, and keep staff costs beside the collections they support.',
+    intro:
+      'A coaching centre runs on two calendars: the batch calendar and the fee calendar. When enquiries, admissions and reminders live in a notebook, follow-up depends on who remembers rather than on a process.',
+    painPoints: [
+      {
+        title: 'Enquiries that go cold',
+        body: 'A parent asks about a batch, and the follow-up happens only if the same counsellor remembers to call back.',
+      },
+      {
+        title: 'Fees chased from memory',
+        body: 'Instalment dates are tracked in a diary, so reminders go out late and collections slip a month.',
+      },
+      {
+        title: 'Staff costs separate from collections',
+        body: 'Tutor pay and fee income are recorded in different files, so the cost of running a batch is not visible against its revenue.',
+      },
+    ],
+    modules: [
+      { label: 'CRM', href: '/features/crm', note: 'Enquiries, follow-ups and the pipeline from enquiry to admission.' },
+      { label: 'Finance', href: '/features/finance', note: 'Fee invoices, quotations and payment reminders.' },
+      { label: 'People', href: '/features/people', note: 'Staff attendance, time off and payroll.' },
+      { label: 'Support', href: '/features/support', note: 'Helpdesk and knowledge base for parents and staff.' },
+    ],
+    workflow: [
+      {
+        title: 'Capture every enquiry',
+        body: 'Each enquiry becomes a lead with a follow-up date, so no conversation depends on a personal reminder.',
+      },
+      {
+        title: 'Bill fees on a schedule',
+        body: 'Fee invoices and instalment reminders come from the same record, so collections are chased before they are late.',
+      },
+      {
+        title: 'Track staff cost against the term',
+        body: 'Payroll and attendance sit beside the fee records, so the term’s cost and income are reported together.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can AINOS follow up admission enquiries?',
+        answer:
+          'CRM records each lead with follow-up dates, and outstanding follow-ups appear as a list, so the next call does not depend on memory.',
+      },
+      {
+        question: 'Does fee billing include GST?',
+        answer:
+          'Invoices apply the tax rates you set per line, which matters where a service is taxable. Education services that are exempt can be billed with a nil rate.',
+      },
+      {
+        question: 'Can I see staff cost per batch?',
+        answer:
+          'Payroll and attendance are recorded per employee, and expenses can be tagged to a project or batch so staff cost can be compared with collections.',
+      },
+    ],
+  },
+  {
+    slug: 'printing-and-packaging',
+    name: 'Printing and packaging',
+    shortName: 'Print units',
+    icon: Printer,
+    metaTitle: 'AINOS for Printers — Jobs, Material, Billing',
+    metaDescription:
+      'Job quotations, material stock, production orders and GST invoices for printing and packaging units. Each job stays linked to its material and its bill.',
+    keywords: ['printing press software India', 'packaging unit billing software', 'job work GST invoice', 'print job costing'],
+    eyebrow: 'Industry',
+    headline: 'Each job linked to its material and its invoice.',
+    summary:
+      'Quote a job, draw the material it needs, and bill it once it ships, with the cost visible on the same record.',
+    intro:
+      'Print and packaging work is job work: a price agreed up front, material consumed in between, and a delivery date that decides whether the job made money.',
+    painPoints: [
+      {
+        title: 'Price agreed before the material is costed',
+        body: 'A quotation is given from experience, and the actual material drawn for the job is only compared with it at month end.',
+      },
+      {
+        title: 'Wastage nobody records',
+        body: 'Setup sheets, overruns and rejects leave stock without a matching sale, so the loss appears as a stock shortfall.',
+      },
+      {
+        title: 'Job work paperwork in two places',
+        body: 'Challans travel with the goods while the invoice is raised later, and the two are matched by hand.',
+      },
+    ],
+    modules: [
+      { label: 'Manufacturing', href: '/features/manufacturing', note: 'Bills of materials, production orders, work centres and scrap.' },
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Paper, board and consumable stock with purchase orders.' },
+      { label: 'Finance', href: '/features/finance', note: 'Quotations, delivery challans and GST invoices per job.' },
+      { label: 'Accounting', href: '/features/accounting', note: 'Day book, expense records and GST reports.' },
+    ],
+    workflow: [
+      {
+        title: 'Quote from the material list',
+        body: 'The quotation is built from the same material records the production order will draw from.',
+      },
+      {
+        title: 'Run the job against a production order',
+        body: 'The order names the material and the work centre, so consumption and scrap are recorded where the job is.',
+      },
+      {
+        title: 'Bill on despatch',
+        body: 'The challan and the invoice come from the same job, so the paperwork matches the goods that left.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can a job be costed against its material?',
+        answer:
+          'Yes. A production order consumes stock through a bill of materials, so the material drawn for a job is recorded against it rather than inferred from the month total.',
+      },
+      {
+        question: 'Does it handle delivery challans for job work?',
+        answer:
+          'Finance includes delivery challans alongside invoices, so goods can be despatched against a document and billed separately.',
+      },
+      {
+        question: 'Are work centres and scrap tracked?',
+        answer:
+          'Manufacturing records work centres, manufacturing orders, quality checks and scrap, so wastage is a recorded figure rather than a stock difference.',
+      },
+    ],
+  },
+  {
+    slug: 'automobile-service-and-repair',
+    name: 'Automobile service and repair',
+    shortName: 'Workshops',
+    icon: Car,
+    metaTitle: 'AINOS for Workshops — Repairs and Billing',
+    metaDescription:
+      'Repair jobs, parts consumption, service estimates and GST invoices for garages and service centres. AINOS connects the work, the stock and the bill.',
+    keywords: ['garage management software India', 'workshop billing software', 'vehicle service invoicing', 'spare parts inventory software'],
+    eyebrow: 'Industry',
+    headline: 'One record from estimate to invoice.',
+    summary:
+      'Take the job in, record the parts used, and bill it from the same record that tracked the work.',
+    intro:
+      'A workshop fills its day with small jobs. When the estimate, the parts issued and the invoice each live on a separate slip, the margin on a job is decided by whichever slip survived.',
+    painPoints: [
+      {
+        title: 'Parts issued without a job',
+        body: 'A fitter draws a part from the store, and the charge is added to the invoice from memory at billing.',
+      },
+      {
+        title: 'Estimates that do not become bills',
+        body: 'The customer approves a figure verbally, and the final invoice differs without a record of what changed.',
+      },
+      {
+        title: 'Service reminders nobody sends',
+        body: 'Repeat business depends on the customer remembering their next service date rather than the workshop following up.',
+      },
+    ],
+    modules: [
+      { label: 'Operations', href: '/features/operations', note: 'Repair jobs, field service visits and maintenance schedules.' },
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Spare parts stock, purchase orders and vendor records.' },
+      { label: 'Finance', href: '/features/finance', note: 'Estimates as quotations, parts billed on a GST invoice.' },
+      { label: 'CRM', href: '/features/crm', note: 'Vehicle owner records and follow-up dates.' },
+    ],
+    workflow: [
+      {
+        title: 'Open the job with the estimate',
+        body: 'The quotation records what was approved, so the final invoice can be compared with it rather than argued about.',
+      },
+      {
+        title: 'Issue parts against the job',
+        body: 'Stock moves out of the store against the repair record, so the material cost belongs to the job that used it.',
+      },
+      {
+        title: 'Bill and set the next follow-up',
+        body: 'The invoice closes the job and the customer record keeps the date for the next service.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can parts be charged to the right job?',
+        answer:
+          'Yes. Stock issued for a repair is recorded against that job, so the parts cost and the invoice reference the same work.',
+      },
+      {
+        question: 'Do estimates convert into invoices?',
+        answer:
+          'Quotations can be raised first and billed later from the same lines, so the approved figure and the final invoice stay comparable.',
+      },
+      {
+        question: 'Can field visits be handled as well as workshop jobs?',
+        answer:
+          'Operations includes field service jobs alongside repair records, so a breakdown visit and a workshop job are tracked in the same module.',
+      },
+    ],
+  },
+  {
+    slug: 'agri-input-dealers',
+    name: 'Agriculture and agri-input dealers',
+    shortName: 'Agri dealers',
+    icon: Sprout,
+    metaTitle: 'AINOS for Agri Dealers — Stock and Credit',
+    metaDescription:
+      'Season stock, supplier purchase orders, credit sales and GST invoices for seed, fertiliser and agri-input dealers. One ledger for the season.',
+    keywords: ['agri input dealer software', 'fertiliser dealer billing software', 'seed dealership inventory', 'season credit sales tracking'],
+    eyebrow: 'Industry',
+    headline: 'Season stock, credit sales and one ledger.',
+    summary:
+      'Buy before the season, sell on credit through it, and collect afterwards, with stock and receivables in the same record.',
+    intro:
+      'An agri-input dealer works to a season, not a month. Stock is bought ahead of demand, sold largely on credit, and collected over the weeks that follow. When the stock register and the credit ledger are separate, neither tells the whole story.',
+    painPoints: [
+      {
+        title: 'Season stock bought blind',
+        body: 'Reorder decisions come from the previous year’s memory rather than what is already on hand and what has been booked.',
+      },
+      {
+        title: 'Credit sales without a ledger',
+        body: 'Sales on account are written in a book, so outstanding balances are reconciled at the end of the season rather than tracked.',
+      },
+      {
+        title: 'Rate and tax changes mid-season',
+        body: 'A rate revision part-way through means earlier invoices have to be checked by hand before the return is filed.',
+      },
+    ],
+    modules: [
+      { label: 'Supply Chain', href: '/features/supply-chain', note: 'Stock by location, purchase orders and supplier records.' },
+      { label: 'Finance', href: '/features/finance', note: 'GST invoices, quotations and payment reminders.' },
+      { label: 'Accounting', href: '/features/accounting', note: 'Day book, GST reports and outstanding balances.' },
+      { label: 'CRM', href: '/features/crm', note: 'Farmer and retailer records with follow-up dates.' },
+    ],
+    workflow: [
+      {
+        title: 'Take stock in before demand',
+        body: 'Purchase orders and goods receipt put the season stock on record before the first sale.',
+      },
+      {
+        title: 'Sell with the ledger open',
+        body: 'Every credit sale writes an invoice and an outstanding balance, so the ledger is current rather than reconstructed.',
+      },
+      {
+        title: 'Collect against named balances',
+        body: 'Payment reminders follow the same invoices, so a follow-up call starts from a figure the customer can check.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can credit sales be tracked per customer?',
+        answer:
+          'Yes. Invoices record the customer and the amount outstanding, and payment reminders are raised against those same invoices.',
+      },
+      {
+        question: 'Does stock work across more than one godown?',
+        answer:
+          'Supply Chain keeps stock per warehouse, so a second location is a separate quantity rather than a note in a book.',
+      },
+      {
+        question: 'Are GST reports produced from the invoices?',
+        answer:
+          'Accounting builds the GST reports from the same invoices and credit notes, so a return is not assembled from a second set of records.',
+      },
+    ],
+  },
+  {
+    slug: 'it-and-software-companies',
+    name: 'IT and software companies',
+    shortName: 'Software teams',
+    icon: Code2,
+    metaTitle: 'AINOS for IT Companies — Time and Billing',
+    metaDescription:
+      'Project time, client invoices and team payroll for software and IT services companies. AINOS connects timesheets, projects and GST invoices.',
+    keywords: ['IT company billing software India', 'project timesheet invoicing', 'retainer invoice software', 'software agency GST billing'],
+    eyebrow: 'Industry',
+    headline: 'Billable time that becomes an invoice.',
+    summary:
+      'Record time against the project, bill it once it is approved, and keep the delivery team’s cost beside it.',
+    intro:
+      'A software company sells time and ships projects. When timesheets live in one tool and invoices in another, the billable hours are recovered at the end of the month by asking people what they did.',
+    painPoints: [
+      {
+        title: 'Hours recorded after the fact',
+        body: 'Timesheets are filled in at month end from memory, so the invoice reflects recollection rather than record.',
+      },
+      {
+        title: 'Retainers billed from a spreadsheet',
+        body: 'Recurring monthly work is tracked outside the billing system, so a missed renewal is discovered when the revenue does not arrive.',
+      },
+      {
+        title: 'Delivery cost invisible against revenue',
+        body: 'Team payroll and project revenue live in separate files, so the margin on an engagement is estimated.',
+      },
+    ],
+    modules: [
+      { label: 'Workspace', href: '/features/workspace', note: 'Projects, tasks, team calendar and approvals.' },
+      { label: 'People', href: '/features/people', note: 'Timesheets, attendance and payroll.' },
+      { label: 'Finance', href: '/features/finance', note: 'Invoices, recurring invoices and payment follow-up.' },
+      { label: 'CRM', href: '/features/crm', note: 'Leads, deals and client follow-ups.' },
+    ],
+    workflow: [
+      {
+        title: 'Open the project and the hours',
+        body: 'Each project carries its tasks and timesheets, so the record of what was built sits beside the record of who built it.',
+      },
+      {
+        title: 'Approve before billing',
+        body: 'Approvals record what the client or the lead signed off, so the invoice does not need a separate reconciliation.',
+      },
+      {
+        title: 'Bill monthly work on schedule',
+        body: 'Recurring invoices raise the retainer on the same day each month, and reminders chase the ones that go unpaid.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can timesheets drive the invoice?',
+        answer:
+          'Timesheets are recorded per employee against a project, so the billable hours for a period come from the same workspace the work was tracked in.',
+      },
+      {
+        question: 'Does it handle monthly retainers?',
+        answer:
+          'Yes. Recurring invoices raise a client invoice on a fixed schedule, so a retainer is billed without a manual reminder.',
+      },
+      {
+        question: 'Is client sign-off recorded anywhere?',
+        answer:
+          'Approvals hold the requests and the decisions taken on them, so what was agreed with a client is a record rather than an email thread.',
       },
     ],
   },
