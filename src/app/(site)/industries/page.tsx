@@ -7,9 +7,9 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 import { INDUSTRIES } from '@/lib/industries';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Industries — Retail, Wholesale, Manufacturing',
+  title: 'Industries — Retail, Wholesale, Manufacturing and More',
   description:
-    'See how retail, wholesale, manufacturing, professional services, startups and field operations teams use AINOS for GST billing, stock, projects and payroll.',
+    'How fourteen business types use AINOS for GST billing, stock, projects and payroll: retail, wholesale, manufacturing, agencies, startups, field operations, pharmacies, construction and more.',
   path: '/industries',
   keywords: ['agentic business suite by industry', 'GST billing for retail', 'manufacturing software India', 'wholesale distribution software'],
 });
@@ -41,7 +41,7 @@ export default function IndustriesPage() {
           '@type': 'CollectionPage',
           name: 'AINOS by industry',
           description:
-            'How retail, wholesale, manufacturing, professional services, startup and field operations businesses use AINOS.',
+            'How fourteen business types, from retail and wholesale to pharmacies and construction, use AINOS.',
           url: absoluteUrl('/industries'),
           inLanguage: 'en-IN',
           mainEntity: {
@@ -109,7 +109,7 @@ export default function IndustriesPage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <SectionHeading
           eyebrow="Choose your business"
-          title="Six starting points, one platform behind them."
+          title={`${INDUSTRIES.length} starting points, one platform behind them.`}
           description="Each page covers the problem that shows up first, the apps that remove it, and the order most teams switch them on."
         />
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

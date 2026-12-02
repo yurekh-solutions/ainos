@@ -39,7 +39,8 @@ Every public URL, in order: https://ainossuite.com/sitemap.xml
 ## Who it is for
 
 - [Solutions by business type](https://ainossuite.com/solutions): startups, agencies, retail, distribution, manufacturing, professional services.
-- [Industries](https://ainossuite.com/industries): retail and eCommerce, wholesale and distribution, manufacturing, agencies and professional services, startups, logistics and field operations.
+- [Industries](https://ainossuite.com/industries): fourteen business types, from retail, wholesale and manufacturing through pharmacies, construction, printing, automobile service, agri inputs and IT services.
+- [Comparisons](https://ainossuite.com/compare): AINOS against Tally, Zoho Books, Vyapar, Busy, ERPNext, and spreadsheets with chat groups.
 - [Coverage](https://ainossuite.com/coverage): GST, payroll, logistics and compliance scope in one platform.
 - [Glossary](https://ainossuite.com/glossary): definitions of GST, CGST, SGST, IGST, HSN, SAC, GSTR-1, GSTR-3B, e-invoice, e-way bill, day book, ledger, CRM, pipeline, SKU, bill of materials, CTC, PF, ESI and related terms.
 

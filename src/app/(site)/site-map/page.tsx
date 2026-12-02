@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { INDUSTRIES } from '@/lib/industries';
+import { COMPARISONS } from '@/lib/comparisons';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
@@ -11,7 +12,7 @@ const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.lengt
 
 export const metadata: Metadata = pageMetadata({
   title: 'Site Map — Every AINOS Business Suite Page',
-  description: `Every public page on ainossuite.com in one list: ${SEO_SUITES.length} suites, ${TOOL_COUNT} tools, ${INDUSTRIES.length} industries, pricing, integrations, glossary and company pages.`,
+  description: `Every public page on ainossuite.com in one list: ${SEO_SUITES.length} suites, ${TOOL_COUNT} tools, ${INDUSTRIES.length} industries, ${COMPARISONS.length} comparisons, pricing, integrations, glossary and company pages.`,
   path: '/site-map',
   keywords: ['AINOS site map', 'ainossuite pages', 'business suite page index'],
 });
@@ -21,7 +22,8 @@ const MAIN_PAGES = [
   { label: 'AINOS Business Suite', href: '/business-suite', note: 'What an agentic business suite is and what is inside this one' },
   { label: 'Features', href: '/features', note: 'Every suite and tool' },
   { label: 'Solutions', href: '/solutions', note: 'Which modules each business type starts with' },
-  { label: 'Industries', href: '/industries', note: 'Retail, wholesale, manufacturing, agencies, startups, field operations' },
+  { label: 'Industries', href: '/industries', note: 'Retail, wholesale, manufacturing, services, field operations and more' },
+  { label: 'Compare', href: '/compare', note: 'AINOS against Tally, Zoho Books, Vyapar, Busy, ERPNext and spreadsheets' },
   { label: 'Coverage', href: '/coverage', note: 'GST, payroll, logistics and compliance scope' },
   { label: 'Pricing', href: '/pricing', note: 'AINOS One, individual apps and AI Studio' },
   { label: 'Integrations', href: '/integrations', note: 'Tally, payments, GST lookup and email' },
@@ -78,7 +80,7 @@ export default function SiteMapPage() {
       <PageHero
         eyebrow="Site map"
         title="Every page on ainossuite.com, in one list."
-        description={`${SEO_SUITES.length} suites, ${TOOL_COUNT} tools, ${INDUSTRIES.length} industry pages and every company page — linked directly, so nothing on the site is more than one click away.`}
+        description={`${SEO_SUITES.length} suites, ${TOOL_COUNT} tools, ${INDUSTRIES.length} industry pages, ${COMPARISONS.length} comparisons and every company page — linked directly, so nothing on the site is more than one click away.`}
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'Site map', href: '/site-map' },
@@ -147,7 +149,7 @@ export default function SiteMapPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid gap-8 lg:grid-cols-3 lg:gap-12">
           <div>
             <SectionHeading
               eyebrow="Industries"
@@ -162,6 +164,26 @@ export default function SiteMapPage() {
                     className="flex items-center justify-between rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm font-medium text-gray-800 transition-colors hover:border-purple-200 hover:text-[#4c1d95]"
                   >
                     {industry.name}
+                    <ArrowUpRight className="h-3.5 w-3.5 text-gray-300" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <SectionHeading
+              eyebrow="Comparisons"
+              title="Against other tools."
+              description="Each page states where the other product is the better choice."
+            />
+            <ul className="mt-8 space-y-2">
+              {COMPARISONS.map((comparison) => (
+                <li key={comparison.slug}>
+                  <Link
+                    href={`/compare/${comparison.slug}`}
+                    className="flex items-center justify-between rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm font-medium text-gray-800 transition-colors hover:border-purple-200 hover:text-[#4c1d95]"
+                  >
+                    vs {comparison.name}
                     <ArrowUpRight className="h-3.5 w-3.5 text-gray-300" />
                   </Link>
                 </li>

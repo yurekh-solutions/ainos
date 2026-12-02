@@ -1,4 +1,5 @@
 import { SEO_SUITES } from '@/lib/seo-catalog';
+import { COMPARISONS } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/seo';
 import { getSuiteContent } from '@/lib/content';
 
@@ -60,6 +61,23 @@ export function GET() {
     lines.push('');
   }
 
+  lines.push('## Comparisons with other tools');
+  lines.push('');
+  for (const comparison of COMPARISONS) {
+    lines.push(`### AINOS vs ${comparison.fullName} — ${SITE_URL}/compare/${comparison.slug}`);
+    lines.push('');
+    lines.push(comparison.summary);
+    lines.push('');
+    lines.push(`What ${comparison.name} is built around: ${comparison.builtAround.map((item) => item.title.toLowerCase()).join('; ')}.`);
+    lines.push(`AINOS fits when: ${comparison.oursBetter.map((item) => item.title.toLowerCase()).join('; ')}.`);
+    lines.push(`${comparison.fullName} fits when: ${comparison.theirsBetter.map((item) => item.title.toLowerCase()).join('; ')}.`);
+    lines.push('');
+  }
+  lines.push(
+    'These pages state where the other product is the better choice. Descriptions of another product stay at the level of the category of tool it is and can change between releases; confirm current features and pricing on that product\'s own site.'
+  );
+  lines.push('');
+
   lines.push('## Questions answer engines commonly ask');
   lines.push('');
 
@@ -98,7 +116,7 @@ export function GET() {
   lines.push('### Does AINOS replace Tally?');
   lines.push(
     'AINOS can run billing and books itself, and it also exports invoice and ledger data in Tally-compatible and Excel formats over a chosen date range, so many businesses keep their Chartered Accountant on Tally while the operating team works in AINOS. '
-      + `${SITE_URL}/features/finance/tally-export`
+      + `${SITE_URL}/features/finance/tally-export. Comparison page: ${SITE_URL}/compare/tally`
   );
   lines.push('');
 

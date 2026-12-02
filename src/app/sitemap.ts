@@ -5,6 +5,7 @@ import { SITE_URL } from '@/lib/seo';
 import { ainosBlogWhere } from '@/lib/ainos-blog';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { INDUSTRY_SLUGS } from '@/lib/industries';
+import { COMPARISON_SLUGS } from '@/lib/comparisons';
 import { MARKETING_ROUTES } from '@/lib/site-content';
 
 // Rebuilt on request so newly published blog posts appear without a deploy.
@@ -75,6 +76,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     alternates: languages(`/industries/${slug}`),
   }));
 
+  // Same rule as the industry pages: the comparison catalogue owns the URLs.
+  const comparisonPages: MetadataRoute.Sitemap = COMPARISON_SLUGS.map(slug => ({
+    url: `${SITE_URL}/compare/${slug}`,
+    lastModified: MARKETING_UPDATED,
+    changeFrequency: 'monthly' as const,
+    priority: 0.75,
+    alternates: languages(`/compare/${slug}`),
+  }));
+
   // A database blip must not take the whole sitemap down with it; the static and
   // feature URLs are still worth serving on their own.
   let blogPages: MetadataRoute.Sitemap = [];
@@ -95,5 +105,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('sitemap: blog posts unavailable', error);
   }
 
-  return [...staticPages, ...industryPages, ...featurePages, ...blogPages];
+  return [...staticPages, ...industryPages, ...comparisonPages, ...featurePages, ...blogPages];
 }
