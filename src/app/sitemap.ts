@@ -17,10 +17,12 @@ const LEGAL_UPDATED = new Date('2026-11-20');
 /**
  * One English edition serves every market, so each URL declares itself as the
  * en-IN, en and x-default version instead of competing with a duplicate.
+ * Sitemap hreflang hrefs must be fully qualified; relative values are ignored.
  */
-const languages = (path: string) => ({
-  languages: { 'en-IN': path, en: path, 'x-default': path },
-});
+const languages = (path: string) => {
+  const url = `${SITE_URL}${path}`;
+  return { languages: { 'en-IN': url, en: url, 'x-default': url } };
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
