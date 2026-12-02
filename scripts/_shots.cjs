@@ -26,6 +26,9 @@ const routes = argv.filter((arg) => !arg.startsWith('--'));
 const width = Number(flags.widths || flags.width || 390);
 const height = Number(flags.height || 844);
 const cookieFile = flags.cookie;
+// --full captures the entire scrollable page, not just the 844px viewport.
+// Bare "--full" arrives as an empty string, so presence (not truthiness) decides.
+const full = flags.full !== undefined;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -145,11 +148,12 @@ async function main() {
 
       const shot = await cdp.send(
         'Page.captureScreenshot',
-        { format: 'png', captureBeyondViewport: false },
+        { format: 'png', captureBeyondViewport: full },
         sessionId,
       );
 
-      const name = (route === '/' ? 'home' : route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')) + '.png';
+      // Width goes in the filename so two runs at different sizes never overwrite each other.
+      const name = (route === '/' ? 'home' : route.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-')) + `-${width}` + (full ? '-full' : '') + '.png';
       fs.writeFileSync(path.join(outDir, name), Buffer.from(shot.data, 'base64'));
       console.log('shot', name);
     }
