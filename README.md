@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AINOS — Agentic Business Suite
 
-## Getting Started
+Live: **https://ainossuite.com**
 
-First, run the development server:
+AINOS is a multi-tenant business platform that puts one login in front of every
+business workspace: GST invoicing and accounting, CRM, HR and payroll, inventory,
+POS, manufacturing, eCommerce, projects, field service, marketing automation and
+AI agents. Built for Indian compliance (GST, e-invoice, e-way bill) and usable
+worldwide.
+
+## Stack
+
+- **Next.js 16** (App Router) + React 19, TypeScript, Tailwind CSS
+- **Prisma + PostgreSQL** (Aiven) and **Upstash Redis** for cache and rate limits
+- **NextAuth** for Google and email/password sign-in, tenant isolation per company
+- Two Python side services, both reverse-proxied through nginx:
+  - `gst-scraper` (Flask, `:5001`) — GSTIN lookup and auto-fill, served at `/gst/`
+  - `template-extractor` (Flask, `:5003`) — invoice template OCR, served at `/extract/`
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env      # then fill DATABASE_URL, REDIS_URL, NEXTAUTH_SECRET, ...
+npx prisma generate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server runs on http://localhost:3000 with the webpack pipeline
+(`next dev --webpack`); Turbopack stays enabled for production builds.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A custom [`server.js`](server.js) serves the production build under PM2 behind
+nginx with a Let's Encrypt certificate. `deploy/vps-setup.sh` provisions a fresh
+Ubuntu host end to end (Node 20, swap, deps, Prisma, build, PM2, the two Python
+services under systemd, nginx vhost, SSL).
 
-## Learn More
+Build on a normal machine, not on the smallest cloud shape: a 1 GB / 1-vCPU
+instance thrashes swap and a full build never finishes. Ship the result instead:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build:win
+tar -czf - -C . .next --exclude ".next/cache*" | ssh <host> "tar -xzf - -C /srv/ainos"
+ssh <host> "cd /srv/ainos && NODE_ENV=production PORT=3000 pm2 restart ainos --update-env"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## SEO and answer-engine readiness
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `robots.txt`, a 134-URL `sitemap.xml`, canonical URLs and hreflang (`en-IN`, `en`)
+- JSON-LD for `Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`
+- `llms.txt` / `llms-full.txt` for AI answer engines
+- IndexNow submission for Bing, Yandex, Naver and Seznam: `node scripts/submit-indexnow.cjs`
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Google indexing is driven from Search Console only — it does not accept IndexNow.
