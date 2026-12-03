@@ -741,7 +741,17 @@ export default function RegisterPage() {
   const submit = async () => {
     setError(null);
 
-    if (!emailProof) { setError('Email verification expired — please verify again'); setFieldErrors({}); setStep(2); return; }
+    if (!emailProof) {
+      // Clear the stale "verified" flag so the Verify step actually re-runs
+      // instead of bouncing between Next and Submit. Every filled field and the
+      // saved draft stay intact — only the email check is repeated.
+      setEmailVerified(false);
+      setEmailProof('');
+      setError('Your email verification expired. Your details are saved — verify your email again (takes a minute) and submit.');
+      setFieldErrors({});
+      setStep(2);
+      return;
+    }
 
     // Any single document from the type's list is enough to file the
     // application — the admin reviews authenticity, not the count.
@@ -775,8 +785,17 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (data?.code === 'EMAIL_NOT_VERIFIED') { setFieldErrors({}); setStep(2); }
-        setError(data.error || 'Registration failed');
+        if (data?.code === 'EMAIL_NOT_VERIFIED') {
+          // Same recovery as the missing-proof path above: re-arm verification
+          // without losing any of the applicant's data.
+          setEmailVerified(false);
+          setEmailProof('');
+          setError('Your email verification expired. Your details are saved — verify your email again (takes a minute) and submit.');
+          setFieldErrors({});
+          setStep(2);
+        } else {
+          setError(data.error || 'Registration failed');
+        }
         setLoading(false);
         return;
       }

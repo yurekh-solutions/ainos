@@ -10,7 +10,12 @@ const RESEND_COOLDOWN_MS = 45 * 1000;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const MAX_ATTEMPTS = 5;
-const PROOF_TTL_MS = 30 * 60 * 1000;
+// How long an "email verified" proof stays valid after the OTP check. A real
+// applicant gathers company details, GST and documents across sessions, so the
+// proof holds for a full day — only the 6-digit code itself stays a 10-minute
+// secret. When a proof does expire, the applicant re-verifies and the saved
+// draft keeps every filled field; nothing is retyped.
+const PROOF_TTL_MS = 24 * 60 * 60 * 1000;
 
 function secret(): string {
   // Same resolver as the session signer: when OTP_SECRET is absent the code
