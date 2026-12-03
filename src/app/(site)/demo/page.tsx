@@ -4,6 +4,7 @@ import { ArrowRight, CalendarCheck, ClipboardCheck, ListChecks, Mail, Users } fr
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 import { COMPANY } from '@/lib/site-content';
 import type { FaqItem } from '@/lib/faqs';
 
@@ -96,6 +97,8 @@ export default function DemoPage() {
       />
 
       <PageHero
+        image="/marketing/demo-room.png"
+        imageAlt="A walkthrough session in a small meeting room with a large dashboard screen"
         eyebrow="Walkthrough"
         title="Bring one real workflow. Leave knowing if it fits."
         description="A walkthrough is a working session. We run the process you care about in a sandbox, then say where the platform fits and where it does not."
@@ -230,6 +233,30 @@ export default function DemoPage() {
               <p>Slots are confirmed over email, so the thread itself holds the date, attendees and agenda.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="What a walkthrough covers"
+            title="Your workflow first, feature list second."
+            image="/marketing/demo-screen.png"
+            imageAlt="A close-up of a monitor showing the AINOS dashboard ready to explore"
+            reverse
+            href="/contact"
+            linkLabel="Request a walkthrough"
+          >
+            <p>
+              A walkthrough follows the path your paperwork takes today — enquiry to quotation to invoice to books —
+              inside a real AINOS workspace, so the team can judge the fit on their own workflow rather than a
+              prepared script.
+            </p>
+            <p>
+              Include the business type and the two or three records that matter most when you write in, and the
+              session starts there.
+            </p>
+          </SplitShowcase>
         </div>
       </section>
 

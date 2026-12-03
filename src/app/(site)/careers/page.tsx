@@ -4,6 +4,7 @@ import { ArrowRight, Code2, Compass, HeartHandshake, LifeBuoy, Mail, PenTool, Sc
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 import { COMPANY } from '@/lib/site-content';
 
 export const metadata: Metadata = pageMetadata({
@@ -102,6 +103,8 @@ export default function CareersPage() {
       />
 
       <PageHero
+        image="/marketing/careers.png"
+        imageAlt="A team collaborating in a bright modern Mumbai office with laptops"
         eyebrow="Careers"
         title="Build the system a business runs on, not another dashboard."
         description="AINOS is built by a small team in Mumbai. Every module touches money, tax or payroll for a real company, which sets the standard."
@@ -216,6 +219,29 @@ export default function CareersPage() {
               ))}
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="Life at AINOS"
+            title="One team designs, builds and supports the suite."
+            image="/marketing/team-whiteboard.png"
+            imageAlt="The AINOS team sketching plans on a glass whiteboard in the Mumbai office"
+            reverse
+            href="/about"
+            linkLabel="Meet the company"
+          >
+            <p>
+              AINOS is built by AINOS Private Limited in Mumbai. The people who answer the support inbox are the same
+              people shipping the product, which keeps feedback fast and honest.
+            </p>
+            <p>
+              The work spans GST-native finance, inventory, people workflows, marketing tools and the agents that
+              connect them — product, design and engineering decisions land in the same room.
+            </p>
+          </SplitShowcase>
         </div>
       </section>
 

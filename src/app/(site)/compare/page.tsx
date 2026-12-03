@@ -65,6 +65,8 @@ export default function ComparePage() {
       />
 
       <PageHero
+        image="/marketing/compare-tablets.png"
+        imageAlt="Two tablets side by side on a desk for a direct comparison"
         eyebrow="Compare"
         title="Judge the fit, not the feature list."
         description="Most businesses already run something: an accounting file, a billing app, a sheet, a chat thread. These pages compare AINOS with those tools openly, including where the other one is the better answer."

@@ -85,6 +85,8 @@ export default async function IndustryPage({ params }: Props) {
       />
 
       <PageHero
+        image="/marketing/industries.png"
+        imageAlt="A business owner in this industry working with the AINOS suite on a tablet"
         eyebrow={industry.eyebrow}
         title={industry.headline}
         description={industry.intro}

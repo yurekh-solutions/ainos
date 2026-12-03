@@ -4,6 +4,7 @@ import { ArrowRight, Briefcase, Calculator, GraduationCap, Handshake, Mail, Rock
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 import { COMPANY } from '@/lib/site-content';
 
 export const metadata: Metadata = pageMetadata({
@@ -98,6 +99,8 @@ export default function PartnersPage() {
       />
 
       <PageHero
+        image="/marketing/partners.png"
+        imageAlt="Two partners shaking hands in a bright modern office with dashboards open on their laptops"
         eyebrow="Partners"
         title="Put your clients on one workspace, not five tools."
         description="AINOS works with firms that already manage another business's books, projects or systems. Their clients stop paying for manual coordination."
@@ -216,6 +219,29 @@ export default function PartnersPage() {
               ))}
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="Partner with the product"
+            title="Bring AINOS into the businesses you already serve."
+            image="/marketing/advisors-meeting.png"
+            imageAlt="Two advisors reviewing the AINOS workspace together on a laptop"
+            href="/contact"
+            linkLabel="Talk to the team"
+          >
+            <p>
+              Accountants, consultants and technology teams can introduce AINOS to their clients with the confidence
+              that the records stay exportable — GST-ready invoices and Tally-compatible outputs keep the books in a
+              format your practice already reads.
+            </p>
+            <p>
+              The team scopes each workspace directly with the partner: which apps, which access model and which
+              rollout order fits the client.
+            </p>
+          </SplitShowcase>
         </div>
       </section>
 

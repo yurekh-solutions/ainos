@@ -4,7 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { PageHero } from '@/components/marketing/PageHero';
+import { PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { ImageBand } from '@/components/marketing/PageBlocks';
 
 const TOOL_COUNT = SEO_SUITES.reduce((n, s) => n + s.tools.length, 0);
 const ALL_TOOLS = SEO_SUITES.flatMap(suite => suite.tools.map(tool => ({ suite, tool })));
@@ -71,6 +72,8 @@ export default function FeaturesHubPage() {
       />
 
       <PageHero
+        image="/marketing/tool-console.png"
+        imageAlt="A minimal desk with a wide monitor showing the tool directory as a grid of app tiles"
         eyebrow="AINOS Features"
         title="Every tool your business runs on, in one platform"
         description={`${SEO_SUITES.length} suites and ${TOOL_COUNT} tools — from GST invoicing and payroll to inventory, POS and AI — sharing one set of customers, products and books.`}
@@ -158,6 +161,24 @@ export default function FeaturesHubPage() {
                 </div>
               ))}
             </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="From directory to workspace"
+            title="Pick a suite here, meet it in the workspace."
+            description="Each suite page describes where the work happens and which records it touches — the same records appear in the app the moment you switch it on. Start with the busiest part of the week and grow from there."
+          />
+          <div className="mt-8">
+            <ImageBand
+              src="/marketing/apps-screen.png"
+              alt="A laptop screen showing the suite as a clean grid of app tiles"
+              caption="One workspace: the directory on this site maps directly to the apps inside AINOS."
+            />
           </div>
         </div>
       </section>

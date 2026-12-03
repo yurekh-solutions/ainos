@@ -24,6 +24,7 @@ import { SEO_SUITES } from '@/lib/seo-catalog';
 import { pageMetadata, absoluteUrl, SITE_URL, SITE_NAME } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 import type { FaqItem } from '@/lib/faqs';
 
 const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.length, 0);
@@ -329,6 +330,8 @@ export default function BusinessSuitePage() {
       />
 
       <PageHero
+        image="/marketing/workspace-desk.png"
+        imageAlt="A tidy top-down desk with a laptop, phone and notebook ready for the workday"
         eyebrow="Business Suite"
         title="One business suite for the whole company, not one login per department."
         description="AINOS Business Suite connects billing, accounting, sales, stock, people, support and marketing on one set of records — so the same customer, product and invoice stay consistent everywhere."
@@ -708,6 +711,29 @@ export default function BusinessSuitePage() {
           </Link>
           .
         </p>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="One connected workspace"
+            title="The apps are separate. The records never are."
+            image="/marketing/module-flow.png"
+            imageAlt="A laptop with floating module cards showing the connected suite"
+            href="/features"
+            linkLabel="Explore every suite and tool"
+          >
+            <p>
+              Add a deal in CRM and the invoice drafts from it. Raise the invoice and the stock position, receivables
+              and the day book move together. The shared record set is what makes this one suite rather than eight
+              logins.
+            </p>
+            <p>
+              Agents carry the routine steps between the apps — preparing the next document, chasing the reminder,
+              assembling the summary — while approvals stay with the team.
+            </p>
+          </SplitShowcase>
+        </div>
       </section>
 
       <CtaBand

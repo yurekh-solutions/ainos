@@ -20,8 +20,8 @@ const MODULES = [
   {
     icon: Wallet,
     title: 'Finance & Billing',
-    desc: 'GST-compliant invoicing, quotations and expense tracking.',
-    points: ['GST invoices & quotations', 'CGST/SGST/IGST tax split', 'Tally import & export', 'Delivery challans & barcodes'],
+    desc: 'Invoicing, quotations and expense tracking — tax-ready.',
+    points: ['Invoices & quotations', 'CGST/SGST/IGST tax split', 'Tally import & export', 'Delivery challans & barcodes'],
   },
   {
     icon: Contact2,
@@ -177,7 +177,7 @@ const GROWTH_POINTS = [
   {
     step: '01',
     title: 'Set the company up once',
-    body: 'GSTIN, place of supply, document series and bank details sit in the company profile, and every app reads them.',
+    body: 'Tax registration, document series and bank details sit in the company profile, and every app reads them.',
   },
   {
     step: '02',
@@ -192,7 +192,7 @@ const GROWTH_POINTS = [
 ];
 
 const MANUAL_WORK = [
-  { label: 'GST returns', body: 'Reports built from the invoices already raised.' },
+  { label: 'Tax filings', body: 'Reports built from the invoices already raised.' },
   { label: 'Expense records', body: 'Receipts and scanned business cards filed against the right customer.' },
   { label: 'Payroll', body: 'PF, ESI and professional tax configured once, then applied monthly.' },
 ];
@@ -204,7 +204,7 @@ export default function AinosLandingPage() {
   const router = useRouter();
 
   const [activeStep, setActiveStep] = React.useState(0);
-  const [openFaq, setOpenFaq] = React.useState<number | null>(null);
+  const [openFaq, setOpenFaq] = React.useState<number>(0);
 
   // Auto-rotate the four-step walkthrough every 5s
   React.useEffect(() => {
@@ -217,13 +217,13 @@ export default function AinosLandingPage() {
       <SiteHeader />
 
       {/* ─── HERO SECTION ────────────────────────────────────────── */}
-      <section id="main-content" className="relative w-full overflow-hidden pb-10 pt-16 md:pt-12">
+      <section id="main-content" className="relative w-full overflow-hidden pb-8 pt-12 md:pt-10">
         {/* Background — subtle dot grid + soft purple glows (self-contained) */}
         <div className="absolute inset-0 bg-[radial-gradient(#e9e4f5_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,black,transparent)]" />
         <div className="absolute -top-32 -right-24 w-[440px] h-[440px] rounded-full bg-purple-200/50 blur-3xl" />
         <div className="absolute top-48 -left-28 w-[360px] h-[360px] rounded-full bg-indigo-200/40 blur-3xl" />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 py-8 md:py-10 lg:flex-row lg:gap-14 lg:pb-16 lg:pt-[72px] px-4 sm:px-6 lg:px-12">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 py-6 md:py-8 lg:flex-row lg:gap-14 lg:pb-12 lg:pt-[72px] px-4 sm:px-6 lg:px-12">
           {/* Left */}
           <div className="flex flex-col items-center lg:items-start max-w-xl xl:max-w-[640px] w-full lg:w-auto lg:flex-1 lg:min-w-0">
             <Link href="/auth/register" className="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-full px-4 py-1.5 text-sm hover:bg-purple-100 transition-colors">
@@ -412,11 +412,11 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─── MARQUEE STRIP ───────────────────────────────────────── */}
-      <section className="border-y border-purple-100/80 bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 py-5 overflow-hidden">
+      <section className="border-y border-purple-100/80 bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 py-4 overflow-hidden">
         <div className="animate-[ainos-marquee_30s_linear_infinite] flex w-max items-center gap-10 whitespace-nowrap">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-10" aria-hidden={dup === 1}>
-              {['GST Invoicing', 'CRM & Sales', 'HR & Payroll', 'Inventory', 'AI Assistant', 'Marketing Suite', 'Legal Ops', 'Analytics', 'Tally Import', 'Bookings'].map((t) => (
+              {['CRM & Sales', 'Finance & Billing', 'HR & Payroll', 'Inventory', 'AI Assistant', 'Marketing Suite', 'Legal Ops', 'Analytics', 'eCommerce', 'Bookings'].map((t) => (
                 <span key={t} className="flex items-center gap-10 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-purple-900/50">
                   {t}
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-300 flex-shrink-0" />
@@ -428,13 +428,16 @@ export default function AinosLandingPage() {
         <style>{`@keyframes ainos-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       </section>
 
+      {/* ─── COMPANY — who builds AINOS, stated as facts ─────────── */}
+      <HomeCompany />
+
       {/* ─── AUTOMATION — the product is the prepared next step ──── */}
       <HomeAutomation />
 
       {/* ─── HOW IT WORKS — FOUR STEPS ───────────────────────────── */}
-      <section id="how" className="py-14 sm:py-20 scroll-mt-20">
+      <section id="how" className="py-12 sm:py-14 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl sm:mb-12">
+          <div className="mb-8 max-w-3xl sm:mb-10">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Rocket className="h-3.5 w-3.5" /> How it works
             </span>
@@ -658,12 +661,12 @@ export default function AinosLandingPage() {
       {/* ─── MODULES — FLIP CARDS ────────────────────────────────── */}
       <section
         id="modules"
-        className="relative overflow-hidden bg-gradient-to-b from-[#fbfaff] via-white to-white py-14 sm:py-20 scroll-mt-20"
+        className="relative overflow-hidden bg-[#fbfaff] py-12 sm:py-14 scroll-mt-20"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(109,40,217,0.06),transparent_72%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 h-80 w-80 rounded-full bg-purple-200/30 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl sm:mb-12">
+          <div className="mb-8 max-w-3xl sm:mb-10">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Layers className="h-3.5 w-3.5" /> Modules
             </span>
@@ -717,7 +720,7 @@ export default function AinosLandingPage() {
       <HomeIntegrations />
 
       {/* ─── COVERAGE — POINTS TO THE DEDICATED PAGE ─────────────── */}
-      <section id="coverage" className="py-14 sm:py-20 scroll-mt-20">
+      <section id="coverage" className="py-12 sm:py-14 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 rounded-3xl bg-white p-7 ring-1 ring-purple-100 shadow-[0_24px_60px_-40px_rgba(76,29,149,0.3)] sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
@@ -728,8 +731,8 @@ export default function AinosLandingPage() {
                 Twelve areas of the business, listed one by one.
               </h2>
               <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-                GST invoicing, payment links, payroll, dispatch and the compliance calendar — with the boundaries
-                stated next to them.
+                Invoicing, payments, payroll, inventory, dispatch and reporting — every area listed with what is
+                automated and what stays a manual step.
               </p>
             </div>
             <Link
@@ -743,7 +746,7 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─── GROWTH — FIRST INVOICE TO MANY BRANCHES ─────────────── */}
-      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
@@ -757,7 +760,7 @@ export default function AinosLandingPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
             {GROWTH_POINTS.map((point) => (
               <div key={point.step} className="rounded-2xl bg-white p-6 ring-1 ring-purple-100 transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-50 text-xs font-bold text-purple-700">
@@ -784,7 +787,7 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─── ABOUT — MAGNIFIC-STYLE BENTO ────────────────────────── */}
-      <section id="about" className="bg-gray-50/60 py-14 sm:py-20 scroll-mt-20">
+      <section id="about" className="bg-gray-50/60 py-12 sm:py-14 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header — heading left, CTA right */}
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
@@ -794,13 +797,13 @@ export default function AinosLandingPage() {
               viewport={{ once: true }}
               className="max-w-2xl"
             >
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-purple-100 text-xs font-semibold uppercase tracking-[0.16em] text-purple-700 mb-5 shadow-sm">
-                <Building2 className="w-3.5 h-3.5" /> About AINOS
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
+                <Building2 className="h-3.5 w-3.5" /> Get started
               </span>
-              <h2 className="text-[26px] sm:text-[30px] md:text-[33px] font-semibold tracking-tight text-gray-900 mb-4 text-balance">
+              <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
                 Start simple.<br className="hidden sm:block" /> Scale when you&rsquo;re ready
               </h2>
-              <p className="text-base sm:text-lg text-gray-600">
+              <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600 sm:text-lg">
                 From a single module to a complete business operating suite — at your own pace.
               </p>
             </motion.div>
@@ -967,7 +970,7 @@ export default function AinosLandingPage() {
       <HomeIndustries />
 
       {/* ─ ENTERPRISE LAYER — COMING SOON ──────────────────────── */}
-      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
@@ -1335,9 +1338,9 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─ ROLES — BIDIRECTIONAL MARQUEE ───────────────────────── */}
-      <section className="overflow-hidden py-14 sm:py-20">
+      <section className="overflow-hidden py-12 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl sm:mb-12">
+          <div className="mb-8 max-w-3xl sm:mb-10">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Layers className="h-3.5 w-3.5" /> Every role
             </span>
@@ -1407,25 +1410,28 @@ export default function AinosLandingPage() {
         `}</style>
       </section>
 
-      {/* ─── COMPANY — who builds AINOS, stated as facts ─────────── */}
-      <HomeCompany />
-
       {/* ─ FAQ ─────────────────────────────────────────────────── */}
-      <section className="bg-gray-50/60 py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-2xl sm:mb-12">
+      <section className="relative overflow-hidden bg-gray-50/60 py-12 sm:py-14">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(109,40,217,0.07),transparent_70%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-28 h-72 w-72 rounded-full bg-purple-200/30 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-4 h-72 w-72 rounded-full bg-indigo-200/25 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Centered FAQ — badge, heading and accordion on one axis */}
+          <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Headphones className="h-3.5 w-3.5" /> FAQ
             </span>
             <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
-              Frequently asked questions
+              Frequently asked{' '}
+              <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">questions</span>
             </h2>
             <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-              Anything not answered here can be asked directly on the contact page.
+              Short answers to what business owners ask most before signing up.
             </p>
           </div>
 
-          <div className="max-w-4xl space-y-4">
+          <div className="mt-10 space-y-4">
             {HOME_FAQS.map((faq, i) => {
               const isOpen = openFaq === i;
               return (
@@ -1433,19 +1439,19 @@ export default function AinosLandingPage() {
                   key={faq.question}
                   className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
                     isOpen
-                      ? 'bg-white border-purple-200 shadow-lg shadow-purple-100/50'
-                      : 'bg-white border-gray-100 hover:border-purple-100 hover:shadow-md'
+                      ? 'border-purple-200 bg-gradient-to-b from-purple-50/80 via-white to-white shadow-xl shadow-purple-200/40'
+                      : 'border-gray-100 bg-white hover:border-purple-200 hover:shadow-[0_14px_34px_-18px_rgba(76,29,149,0.4)]'
                   }`}
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
+                    onClick={() => setOpenFaq(isOpen ? -1 : i)}
                     className="w-full flex items-center gap-4 px-6 py-5 text-left"
                   >
-                    <span className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold transition-colors duration-300 ${
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold transition-all duration-300 ${
                       isOpen
-                        ? 'bg-gradient-to-br from-[#4c1d95] to-[#6d28d9] text-white'
-                        : 'bg-purple-50 text-purple-600'
+                        ? 'bg-gradient-to-br from-[#4c1d95] to-[#7c3aed] text-white shadow-lg shadow-purple-600/30 scale-105'
+                        : 'bg-purple-50 text-purple-600 ring-1 ring-purple-100'
                     }`}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
@@ -1468,8 +1474,8 @@ export default function AinosLandingPage() {
                         className="overflow-hidden"
                       >
                         <div className="px-6 pb-6 pl-[4.25rem]">
-                          <div className="border-l-2 border-purple-300 pl-4">
-                            <p className="text-sm text-gray-600 leading-relaxed">{faq.answer}</p>
+                          <div className="max-w-3xl rounded-xl bg-purple-50/70 px-4 py-3.5">
+                            <p className="text-sm leading-relaxed text-gray-600">{faq.answer}</p>
                           </div>
                         </div>
                       </motion.div>
@@ -1479,10 +1485,49 @@ export default function AinosLandingPage() {
               );
             })}
 
-            <div className="mt-8 text-center">
-              <Link href="/faq" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5b21b6] hover:text-[#4c1d95] transition-colors">
+            <div className="mt-10 text-center">
+              <Link
+                href="/faq"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#5b21b6] ring-1 ring-purple-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-purple-300"
+              >
                 Read all questions and answers <ArrowRight className="w-4 h-4" />
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── CLOSING CTA — one system, start today ──────────────── */}
+      <section className="py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#4c1d95] via-[#5b21b6] to-[#312e81] px-6 py-12 text-center shadow-[0_40px_90px_-40px_rgba(76,29,149,0.55)] sm:px-10 sm:py-14">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-purple-400/25 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-12 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl" />
+
+            <div className="relative mx-auto max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-purple-100 ring-1 ring-white/20">
+                <Rocket className="h-3.5 w-3.5" /> Get started
+              </span>
+              <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-white sm:text-[32px]">
+                Run your whole business on one system.
+              </h2>
+              <p className="mt-5 text-pretty text-base leading-relaxed text-purple-100/85">
+                Create your workspace, switch on the modules you need today, and add the rest when the team is ready.
+              </p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/auth/register"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#4c1d95] shadow-md transition-colors hover:bg-purple-50 sm:w-auto"
+                >
+                  Create your workspace <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white/10 px-7 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/15 sm:w-auto"
+                >
+                  Talk to the team
+                </Link>
+              </div>
             </div>
           </div>
         </div>

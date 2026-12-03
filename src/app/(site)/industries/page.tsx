@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Building2, Layers, ReceiptText } from 'lucide-r
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { StepsTimeline } from '@/components/marketing/PageBlocks';
 import { INDUSTRIES } from '@/lib/industries';
 
 export const metadata: Metadata = pageMetadata({
@@ -69,6 +70,8 @@ export default function IndustriesPage() {
       />
 
       <PageHero
+        image="/marketing/shop-counter.png"
+        imageAlt="A bright retail shop counter with a tablet and a card payment terminal"
         eyebrow="Industries"
         title="An agentic suite that matches how your industry actually earns."
         description="A garment distributor, a fabrication unit and a design studio need different screens. AINOS keeps tax, customers and money common, and each business enables the workflows it runs."
@@ -167,6 +170,46 @@ export default function IndustriesPage() {
               one workflow is what the whole platform does.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="Same records, different counters"
+            title="The suite adapts to how your industry already works."
+            description="Trading counters, service firms and workshops keep their own rhythms — three steps bring any of them into one connected workspace."
+          />
+          <div className="mt-10">
+            <StepsTimeline
+              items={[
+                {
+                  step: '01',
+                  title: 'Map the records',
+                  body: 'Customers, products and price lists move in from the sheets and tools the business already keeps.',
+                },
+                {
+                  step: '02',
+                  title: 'Switch on the apps that match the volume',
+                  body: 'Billing and inventory for a counter, projects and invoicing for a service firm — start where the day is busiest.',
+                },
+                {
+                  step: '03',
+                  title: 'Let the agents carry the routine',
+                  body: 'Reminders, document drafts and summaries are prepared from the records, with approvals left to the team.',
+                },
+              ]}
+            />
+          </div>
+          <p className="mt-8 text-center">
+            <Link
+              href="/solutions"
+              className="text-sm font-semibold text-[#5b21b6] transition-colors hover:text-[#4c1d95]"
+            >
+              Browse the solution pages
+            </Link>
+          </p>
         </div>
       </section>
 

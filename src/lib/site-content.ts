@@ -22,7 +22,7 @@ export const SITE_NAV: readonly NavEntry[] = [
       {
         title: 'The suite',
         links: [
-          { label: 'Business suite', href: '/business-suite', note: 'Every module on one login' },
+          { label: 'Agentic business suite', href: '/business-suite', note: 'AI agents on every module, one login' },
           { label: 'All features', href: '/features', note: 'The full tool list' },
           { label: 'Solutions', href: '/solutions' },
           { label: 'Industries', href: '/industries' },

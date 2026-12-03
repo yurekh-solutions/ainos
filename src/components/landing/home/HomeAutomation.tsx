@@ -4,15 +4,15 @@ import { ArrowRight, Workflow } from 'lucide-react';
 
 /**
  * Positions AINOS as an automation company rather than a catalogue of screens.
- * Design system: pill badge, split header with product image, step cards with
- * hover lift, and a chip strip for the technical facts. Stacks from 320px up.
+ * Design system: violet feature panel with tilted product image, connected
+ * working-loop timeline below, and a chip strip for the technical facts. Stacks from 320px up.
  */
 const STEPS = [
   {
     step: '01',
     title: 'It prepares',
     body:
-      'Agents draft the invoice, the quotation, the payment reminder and the GSTR-ready summary from records already in the workspace. A draft is a starting point, not a decision.',
+      'Agents draft the invoice, the quotation, the payment reminder and the month-end summary from records already in the workspace. A draft is a starting point, not a decision.',
   },
   {
     step: '02',
@@ -37,65 +37,69 @@ const UNDER_THE_HOOD = [
 
 export default function HomeAutomation() {
   return (
-    <section id="automation" className="relative scroll-mt-20 overflow-hidden border-b border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
+    <section id="automation" className="relative scroll-mt-20 overflow-hidden border-b border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
       {/* Ambient glow carried over from the hero */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-purple-200/30 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Lead statement beside the product image */}
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="min-w-0 lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
-              <Workflow className="h-3.5 w-3.5" /> Automation, not another login
-            </span>
-            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
-              The automation is the product. The apps are where it shows up.
-            </h2>
-            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-              Most business tools store what already happened and wait for the next click. AINOS also prepares what
-              happens next — the next invoice, the next follow-up, the next reconciliation — from the records your
-              team created minutes earlier.
-            </p>
-            <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
-              That is why the suite is one system instead of thirteen subscriptions. The automation only works if
-              every app reads the same customer, product, employee and money records, and that is the design AINOS
-              starts from.
-            </p>
-          </div>
+        {/* Violet feature panel — the statement section of the page */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#4c1d95] via-[#5b21b6] to-[#312e81] shadow-[0_40px_90px_-40px_rgba(76,29,149,0.55)]">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-purple-400/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-12 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl" />
 
-          <figure className="min-w-0 lg:col-span-6">
-            <div className="overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
-              <Image
-                src="/marketing/automation-flow.webp"
-                alt="Translucent violet panels joined by flowing light paths, illustrating one record moving through connected AINOS apps"
-                width={1536}
-                height={1024}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="h-auto w-full"
-              />
+          <div className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
+            <div className="min-w-0 lg:col-span-6">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-purple-100 ring-1 ring-white/20">
+                <Workflow className="h-3.5 w-3.5" /> Automation, not another login
+              </span>
+              <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-white sm:text-[32px]">
+                The automation is the product. The apps are where it shows up.
+              </h2>
+              <p className="mt-5 text-pretty text-base leading-relaxed text-purple-100/85">
+                Most business tools store what already happened and wait for the next click. AINOS also prepares what
+                happens next — the next invoice, the next follow-up, the next reconciliation — from the records your
+                team created minutes earlier.
+              </p>
+              <p className="mt-4 text-pretty text-base leading-relaxed text-purple-100/85">
+                That is why the suite is one system instead of thirteen subscriptions. The automation only works if
+                every app reads the same customer, product, employee and money records, and that is the design AINOS
+                starts from.
+              </p>
+              <div className="mt-7">
+                <Link
+                  href="/business-suite"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#4c1d95] shadow-sm transition-colors hover:bg-purple-50"
+                >
+                  How the suite fits together <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
-              One record set: the invoice, the ledger, the stock movement and the GST summary read the same entry.
-            </figcaption>
-            <Link
-              href="/business-suite"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5b21b6] hover:text-[#4c1d95]"
-            >
-              How the suite fits together <ArrowRight className="h-4 w-4" />
-            </Link>
-          </figure>
+
+            <figure className="min-w-0 lg:col-span-6">
+              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] lg:rotate-1">
+                <Image
+                  src="/marketing/automation-suite.png"
+                  alt="A laptop showing the AINOS dashboard with floating cards for an invoice, a reply and a chart, connected by a violet line"
+                  fill
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-4 text-center text-xs leading-relaxed text-purple-200/75 lg:text-left">
+                One record set: the invoice, the ledger and the stock movement read the same entry.
+              </figcaption>
+            </figure>
+          </div>
         </div>
 
-        {/* The three-step loop as hover cards */}
-        <div className="mt-14 sm:mt-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">The working loop</p>
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
+        {/* The working loop as a connected timeline */}
+        <div className="mt-10 sm:mt-12">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">The working loop</p>
+          <div className="relative mt-6 grid gap-8 sm:grid-cols-3">
+            <div aria-hidden="true" className="absolute left-5 right-5 top-5 hidden h-px bg-gradient-to-r from-purple-200 via-purple-300 to-purple-200 sm:block" />
             {STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-2xl bg-white p-6 ring-1 ring-purple-100 transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]"
-              >
-                <span className="inline-flex h-9 items-center rounded-full bg-purple-50 px-3.5 text-xs font-bold text-purple-700 ring-1 ring-purple-100">
+              <div key={item.step} className="relative min-w-0">
+                <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xs font-bold text-[#4c1d95] ring-1 ring-purple-200 shadow-sm">
                   {item.step}
                 </span>
                 <h3 className="mt-4 text-base font-semibold tracking-tight text-gray-900">{item.title}</h3>
@@ -106,9 +110,9 @@ export default function HomeAutomation() {
         </div>
 
         {/* Technical facts as a chip strip */}
-        <div className="mt-12 sm:mt-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Under the hood</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-10">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Under the hood</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
             {UNDER_THE_HOOD.map((line) => (
               <span
                 key={line}

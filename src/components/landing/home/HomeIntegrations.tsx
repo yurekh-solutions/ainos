@@ -44,13 +44,13 @@ const COLUMNS: { icon: typeof BookOpen; title: string; lines: string[] }[] = [
 
 export default function HomeIntegrations() {
   return (
-    <section id="records" className="relative scroll-mt-20 overflow-hidden border-y border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
+    <section id="records" className="relative scroll-mt-20 overflow-hidden border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
       {/* Ambient glow on the tinted band */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[560px] -translate-x-1/2 rounded-full bg-purple-200/30 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Split header: copy left, product image right */}
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Database className="h-3.5 w-3.5" /> The data path
@@ -68,8 +68,8 @@ export default function HomeIntegrations() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/data-path.webp"
-                alt="Stacks of translucent violet invoices flowing through a glowing ring, showing documents entering AINOS, being processed and leaving as prepared filings"
+                src="/marketing/data-path.png"
+                alt="Paper documents beside a tablet showing the same record digitally, illustrating imports entering AINOS and filing-ready documents leaving"
                 width={1536}
                 height={1024}
                 sizes="(min-width: 1024px) 480px, 100vw"
@@ -79,13 +79,19 @@ export default function HomeIntegrations() {
           </figure>
         </div>
 
-        {/* Three stages of the data path, numbered like a flow */}
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {/* Three stages of the data path as a flow: in → kept → out */}
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
           {COLUMNS.map((column, index) => (
             <div
               key={column.title}
-              className="group flex min-w-0 flex-col rounded-2xl bg-white p-6 ring-1 ring-purple-100 shadow-[0_1px_2px_rgba(23,16,33,0.04)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]"
+              className="group relative flex min-w-0 flex-col rounded-2xl bg-white p-6 ring-1 ring-purple-100 shadow-[0_1px_2px_rgba(23,16,33,0.04)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]"
             >
+              {index < 2 && (
+                <ArrowRight
+                  aria-hidden="true"
+                  className="absolute -right-[21px] top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 text-purple-300 md:block"
+                />
+              )}
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 ring-1 ring-purple-100 transition-colors group-hover:bg-purple-100/80">
                   <column.icon className="h-[18px] w-[18px] text-[#5b21b6]" />

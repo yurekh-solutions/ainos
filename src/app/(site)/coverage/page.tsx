@@ -17,6 +17,7 @@ import {
 import { absoluteUrl, pageMetadata } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Platform Coverage — GST, Payroll, Logistics',
@@ -154,6 +155,8 @@ export default function CoveragePage() {
       />
 
       <PageHero
+        image="/marketing/coverage-checklist.png"
+        imageAlt="A laptop and a checklist clipboard on a bright desk, mapping what the suite covers"
         eyebrow="Coverage"
         title="Everything the business has to bill, pay, move and file."
         description="Twelve areas, each one owned by a module you switch on. Start where the work hurts and leave the rest switched off until you need them."
@@ -232,6 +235,28 @@ export default function CoveragePage() {
           Company formation, corporate travel, insurance and international payment rails sit outside AINOS. The platform
           starts where the business already exists: with its books, stock, people and documents.
         </p>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="What is covered"
+            title="Eight apps, one connected record set."
+            image="/marketing/ledger-stack.png"
+            imageAlt="Neat document trays and ledgers beside a laptop on a bright desk"
+            href="/features"
+            linkLabel="Browse every suite and tool"
+          >
+            <p>
+              Finance, accounting, CRM, inventory, people, campaigns, projects and desk ship as part of the suite, and
+              each app reads the same customers, products and money records.
+            </p>
+            <p>
+              Coverage is not a list of logos — it is the path a real transaction takes: a lead becomes a customer, the
+              customer an invoice, the invoice a stock movement and a receivable, all in one workspace.
+            </p>
+          </SplitShowcase>
+        </div>
       </section>
 
       <CtaBand

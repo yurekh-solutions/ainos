@@ -4,7 +4,6 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Boxes,
-  Building2,
   Calculator,
   Contact2,
   HeartHandshake,
@@ -139,37 +138,8 @@ export default function AboutPage() {
           { label: 'Explore the platform', href: '/features' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
-        aside={
-          <div className="rounded-[1.75rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-950/5 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
-                <Building2 className="h-5 w-5 text-[#5b21b6]" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">Company</p>
-                <p className="text-sm font-semibold text-gray-900">{COMPANY.legalName}</p>
-              </div>
-            </div>
-            <dl className="mt-6 divide-y divide-gray-100 text-sm">
-              {[
-                ['Product', 'AINOS Business Suite'],
-                ['Base', COMPANY.location],
-                ['Suites', String(SEO_SUITES.length)],
-                ['Tools', String(TOOL_COUNT)],
-                ['Model', 'Subscription agentic suite'],
-              ].map(([label, value]) => (
-                <div key={label} className="flex items-start justify-between gap-4 py-3">
-                  <dt className="text-gray-500">{label}</dt>
-                  <dd className="max-w-[62%] text-right font-medium text-gray-900">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-5 flex items-start gap-2 rounded-xl bg-purple-50/70 px-4 py-3 text-xs leading-relaxed text-purple-900">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-              Built and operated from Mumbai for businesses across India.
-            </div>
-          </div>
-        }
+        image="/marketing/about-studio.png"
+        imageAlt="The sunlit AINOS office studio in Mumbai where the suite is designed and built"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -320,44 +290,62 @@ export default function AboutPage() {
       </section>
 
       <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
-        <div className="mx-auto max-w-3xl text-center px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <Image
-              src="/ainos-wordmark.png"
-              alt="AINOS"
-              width={100}
-              height={34}
-              className="h-6 w-auto object-contain sm:h-7"
-            />
-            <span aria-hidden="true" className="h-4 w-px bg-purple-200" />
-            <span className="text-sm text-gray-600">
-              A product by <span className="font-semibold text-[#4c1d95]">AINOS Private Limited</span>
-            </span>
-          </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Image
+                  src="/ainos-wordmark.png"
+                  alt="AINOS"
+                  width={100}
+                  height={34}
+                  className="h-6 w-auto object-contain sm:h-7"
+                />
+                <span aria-hidden="true" className="h-4 w-px bg-purple-200" />
+                <span className="text-sm text-gray-600">
+                  A product by <span className="font-semibold text-[#4c1d95]">AINOS Private Limited</span>
+                </span>
+              </div>
 
-          <h2 className="mt-7 text-balance text-[22px] font-semibold leading-[1.25] tracking-tight text-gray-950 sm:text-[26px]">
-            Built for how Indian businesses actually operate.
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-            AINOS is designed, built and supported by the AINOS Private Limited team in Mumbai. The same
-            company also powers Yurekh (Yurekh.com), its technology and marketing brand.
-          </p>
+              <h2 className="mt-7 text-balance text-[22px] font-semibold leading-[1.25] tracking-tight text-gray-950 sm:text-[26px]">
+                Built for how Indian businesses actually operate.
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
+                AINOS is designed, built and supported by the AINOS Private Limited team in Mumbai. The same
+                company also powers Yurekh (Yurekh.com), its technology and marketing brand.
+              </p>
 
-          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <a
-              href="https://yurekh.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4c1d95] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3b0f78]"
-            >
-              Visit Yurekh <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
-            >
-              Contact AINOS
-            </Link>
+              <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <a
+                  href="https://yurekh.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4c1d95] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3b0f78]"
+                >
+                  Visit Yurekh <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
+                >
+                  Contact AINOS
+                </Link>
+              </div>
+            </div>
+            <figure className="min-w-0 lg:col-span-5">
+              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
+                <Image
+                  src="/marketing/office-tour.png"
+                  alt="A walkthrough view of the bright AINOS office in Mumbai with standing desks and a lavender feature wall"
+                  fill
+                  sizes="(min-width: 1024px) 460px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
+                The Mumbai office where the suite is designed, built and supported.
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

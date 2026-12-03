@@ -16,6 +16,7 @@ import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { COMPANY } from '@/lib/site-content';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { SplitShowcase } from '@/components/marketing/PageBlocks';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Security and Data Protection — AINOS',
@@ -94,6 +95,8 @@ export default function SecurityPage() {
       />
 
       <PageHero
+        image="/marketing/security.png"
+        imageAlt="A sleek white server cabinet with violet indicator lights in a clean secure room"
         eyebrow="Security and data"
         title="Security is a product requirement, not a footer link."
         description="The platform holds invoices, customer records and payroll. Access, transport and data ownership are part of how it is built, not a disclaimer."
@@ -214,6 +217,28 @@ export default function SecurityPage() {
               </a>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SplitShowcase
+            eyebrow="How the data moves"
+            title="Company-scoped records that stay exportable."
+            image="/marketing/backup-drives.png"
+            imageAlt="Two external drives with a violet indicator light on a clean white shelf"
+            href="/faq"
+            linkLabel="Read the data and access questions"
+          >
+            <p>
+              Every customer, invoice and document belongs to one company record, and role-based access decides who
+              can see and change it. Nothing is shared across companies on the platform.
+            </p>
+            <p>
+              The records stay exportable too — GST-ready invoices and Tally-compatible outputs mean the books can
+              leave with you in a format your accountant already reads.
+            </p>
+          </SplitShowcase>
         </div>
       </section>
 

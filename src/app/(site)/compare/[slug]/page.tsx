@@ -77,6 +77,8 @@ export default async function ComparisonPage({ params }: Props) {
       />
 
       <PageHero
+        image="/marketing/compare-docs.png"
+        imageAlt="Two documents laid side by side with a pen for comparison"
         eyebrow={comparison.eyebrow}
         title={comparison.headline}
         description={comparison.intro}

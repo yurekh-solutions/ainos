@@ -78,6 +78,8 @@ export default function SiteMapPage() {
       />
 
       <PageHero
+        image="/marketing/sitemap-board.png"
+        imageAlt="A glass whiteboard with a simple purple flowchart of connected pages"
         eyebrow="Site map"
         title="Every page on ainossuite.com, in one list."
         description={`${SEO_SUITES.length} suites, ${TOOL_COUNT} tools, ${INDUSTRIES.length} industry pages, ${COMPARISONS.length} comparisons and every company page — linked directly, so nothing on the site is more than one click away.`}

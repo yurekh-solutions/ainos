@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,7 +12,6 @@ import {
   LayoutGrid,
   Megaphone,
   ReceiptText,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
@@ -56,6 +56,65 @@ const COMPARISON = [
 ];
 
 const PRICING_FAQS = [TRIAL, PRICING, CREDITS, CUSTOM_PLAN, CHANGE_PLAN];
+
+// Real subscription tiers, mirroring FINANCE_PLANS / MARKETING_PLANS in src/lib/billing.ts
+// (billing.ts is server-only, so the values are mirrored here for the marketing page).
+const MODULE_PLANS: {
+  group: string;
+  note: string;
+  tiers: { name: string; price: number; credits: number; features: string[]; popular?: boolean }[];
+}[] = [
+  {
+    group: 'Finance',
+    note: 'Invoicing, quotes, expenses and GST reports',
+    tiers: [
+      {
+        name: 'Finance Starter',
+        price: 9,
+        credits: 500,
+        features: ['Invoicing', 'Quotes', 'Expenses', 'GST Reports', 'PDF Download', 'Payment Reminders'],
+      },
+      {
+        name: 'Finance Professional',
+        price: 29,
+        credits: 2000,
+        popular: true,
+        features: ['Everything in Starter', 'Payment Recovery Agent', 'Bank Reconciliation', 'Tally Export', 'Multi-currency', 'Priority Support'],
+      },
+      {
+        name: 'Finance Enterprise',
+        price: 79,
+        credits: 10000,
+        features: ['Everything in Professional', 'Multi-branch', 'Custom GST Reports', 'API Access', 'Dedicated Account Manager'],
+      },
+    ],
+  },
+  {
+    group: 'Marketing',
+    note: 'AI blogs, campaigns, SEO and social content',
+    tiers: [
+      {
+        name: 'Marketing Starter',
+        price: 12,
+        credits: 300,
+        features: ['AI Blog Generator', 'Email Campaigns', 'SEO Audit', 'Social Captions', 'Invitations'],
+      },
+      {
+        name: 'Marketing Professional',
+        price: 39,
+        credits: 1500,
+        popular: true,
+        features: ['Everything in Starter', 'Competitor Analysis', 'Drip Campaigns', 'Content Repurpose', 'Lead Magnets', 'Priority Support'],
+      },
+      {
+        name: 'Marketing Enterprise',
+        price: 99,
+        credits: 8000,
+        features: ['Everything in Professional', 'White-label Reports', 'API Access', 'Custom Integrations', 'Dedicated Account Manager'],
+      },
+    ],
+  },
+];
 
 function CellValue({ value }: { value: boolean | string }) {
   if (value === true) {
@@ -124,30 +183,8 @@ export default function PricingPage() {
           { label: 'Start 14-day trial', href: '/auth/register' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
-        aside={
-          <div className="rounded-[1.75rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-950/5 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">At a glance</p>
-            <div className="mt-5 space-y-4">
-              {[
-                ['AINOS One', `₹${ONE_PRICE.toLocaleString('en-IN')}`, 'per month'],
-                ['Individual app', `from ₹${APP_PRICE.toLocaleString('en-IN')}`, 'per app / month'],
-                ['AI Studio', `₹${AI_STUDIO_PRICE.toLocaleString('en-IN')}`, 'per month'],
-              ].map(([label, price, period]) => (
-                <div key={label} className="flex items-end justify-between gap-4 border-b border-gray-100 pb-4 last:border-0 last:pb-0">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-950">{label}</p>
-                    <p className="text-xs text-gray-500">{period}</p>
-                  </div>
-                  <p className="text-xl font-bold tracking-tight text-[#4c1d95]">{price}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex items-start gap-2 rounded-xl bg-purple-50/70 px-4 py-3 text-xs leading-relaxed text-purple-900">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-              Prices are shown in INR per month. Start with a {TRIAL_DAYS}-day trial, then continue on the plan that fits.
-            </div>
-          </div>
-        }
+        image="/marketing/pricing.png"
+        imageAlt="A tablet with a pricing table, a calculator and invoices on a clean white desk"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -197,7 +234,10 @@ export default function PricingPage() {
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
               <LayoutGrid className="h-5 w-5 text-purple-200" />
             </span>
-            <p className="mt-5 text-sm font-semibold text-purple-200">AINOS One</p>
+            <span className="mt-5 inline-flex items-center gap-2">
+              <Image src="/ainos-alpha.png" alt="" width={24} height={24} className="h-6 w-6 rounded-lg bg-white/90 object-contain p-0.5" />
+              <span className="text-sm font-semibold text-purple-200">AINOS One</span>
+            </span>
             <h2 className="mt-1 text-[21px] font-semibold tracking-tight">The complete business OS</h2>
             <p className="mt-3 text-sm leading-relaxed text-purple-200/80">
               Every app and AI Studio in one workspace, with one login and one connected set of business records.
@@ -268,6 +308,65 @@ export default function PricingPage() {
       <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
+            eyebrow="Module tiers"
+            title="The actual subscription tiers, as billed in the app."
+            description="Finance and Marketing can also be subscribed on their own, with monthly AI credits included. Annual billing gives two months at no cost."
+          />
+          <div className="mt-10 space-y-10">
+            {MODULE_PLANS.map((group) => (
+              <div key={group.group}>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="text-lg font-semibold tracking-tight text-gray-950">{group.group}</h3>
+                  <p className="text-sm text-gray-500">{group.note}</p>
+                </div>
+                <div className="mt-5 grid gap-5 md:grid-cols-3">
+                  {group.tiers.map((tier) => (
+                    <article
+                      key={tier.name}
+                      className={`flex flex-col rounded-2xl bg-white p-6 ${
+                        tier.popular ? 'ring-2 ring-purple-300 shadow-lg shadow-purple-950/10' : 'ring-1 ring-purple-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <h4 className="text-sm font-semibold text-gray-950">{tier.name}</h4>
+                        {tier.popular && (
+                          <span className="rounded-full bg-[#4c1d95] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                            Popular
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-4 flex items-baseline gap-1">
+                        <span className="text-3xl font-bold tracking-tight text-gray-950">${tier.price}</span>
+                        <span className="text-sm text-gray-500">/ month</span>
+                      </div>
+                      <p className="mt-2 text-xs font-medium text-[#5b21b6]">
+                        {tier.credits.toLocaleString('en-IN')} AI credits included
+                      </p>
+                      <ul className="mt-4 space-y-2 text-sm text-gray-600">
+                        {tier.features.map((feature) => (
+                          <li key={feature} className="flex items-start gap-2">
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-xs leading-relaxed text-gray-500">
+            Module tiers are billed in USD through the billing workspace; the suite plans above are priced in INR.
+            Finance and Marketing can also be billed together as a combo, which costs less than subscribing to both
+            separately. The billing page always shows the current selection and total before activation.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
             eyebrow="Compare"
             title="What changes between the plans."
             description="The apps decide which workflows are available. The workspace stays the same: company-scoped records, team access and one place to work."
@@ -317,7 +416,8 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
             <SectionHeading
@@ -344,6 +444,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ol>
+          </div>
           </div>
         </div>
       </section>

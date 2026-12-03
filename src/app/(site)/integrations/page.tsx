@@ -4,6 +4,7 @@ import { ArrowRight, Bot, Boxes, CreditCard, FileSpreadsheet, Mail, TriangleAler
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { FlowCards } from '@/components/marketing/PageBlocks';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Integrations — Tally, Razorpay and GST',
@@ -167,6 +168,8 @@ export default function IntegrationsPage() {
       />
 
       <PageHero
+        image="/marketing/integration-dock.png"
+        imageAlt="A laptop, tablet and phone connected through a clean docking station"
         eyebrow="Integrations"
         title="Connect the systems you already pay for, then remove the ones you do not need."
         description="Take data in from an existing ledger, send it back out for the accountant, and keep the records the team uses daily in one workspace."
@@ -265,6 +268,43 @@ export default function IntegrationsPage() {
               Ask about a connection <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="Connected, not rebuilt"
+            title="AINOS sits inside the stack you already run."
+            description="Records move in, work happens in one workspace, and outputs land in the formats your accountant and customers already read."
+          />
+          <div className="mt-10">
+            <FlowCards
+              items={[
+                {
+                  title: 'Bring the records in',
+                  body: 'Customers, products and opening balances arrive from imports instead of being retyped by hand.',
+                },
+                {
+                  title: 'Run the work in one place',
+                  body: 'Invoices, stock and follow-ups share the same records, so nothing drifts out of sync between tools.',
+                },
+                {
+                  title: 'Send the outputs out',
+                  body: 'GST-ready invoices and Tally-compatible exports come from the same documents the team works on.',
+                },
+              ]}
+            />
+          </div>
+          <p className="mt-8 text-center">
+            <Link
+              href="/features"
+              className="text-sm font-semibold text-[#5b21b6] transition-colors hover:text-[#4c1d95]"
+            >
+              See where the exports live
+            </Link>
+          </p>
         </div>
       </section>
 

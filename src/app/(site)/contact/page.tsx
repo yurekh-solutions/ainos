@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -56,6 +57,13 @@ const CHECKLIST = [
   'What you expected to happen',
   'What happened instead',
   'A screenshot or example where possible',
+];
+
+const CONTACT_FACTS: { icon: LucideIcon; label: string; value: string; href?: string }[] = [
+  { icon: Mail, label: 'Email', value: COMPANY.email, href: `mailto:${COMPANY.email}` },
+  { icon: Building2, label: 'Operator', value: COMPANY.legalName },
+  { icon: MapPin, label: 'Base', value: COMPANY.location },
+  { icon: Users, label: 'Languages', value: 'English and Hindi' },
 ];
 
 export default function ContactPage() {
@@ -120,40 +128,8 @@ export default function ContactPage() {
           { label: 'Email the team', href: `mailto:${COMPANY.email}` },
           { label: 'Read the FAQ', href: '/faq', variant: 'secondary' },
         ]}
-        aside={
-          <div className="rounded-[1.75rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-950/5 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
-                <Mail className="h-5 w-5 text-[#5b21b6]" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">Direct email</p>
-                <a href={`mailto:${COMPANY.email}`} className="text-sm font-semibold text-gray-950 hover:text-[#5b21b6]">
-                  {COMPANY.email}
-                </a>
-              </div>
-            </div>
-            <div className="mt-6 space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]" />
-                <div>
-                  <p className="font-medium text-gray-900">{COMPANY.legalName}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">Operator of AINOS</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#5b21b6]" />
-                <div>
-                  <p className="font-medium text-gray-900">{COMPANY.location}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">Product and support base</p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-6 rounded-xl bg-purple-50/70 px-4 py-3 text-xs leading-relaxed text-purple-900">
-              Email is the most reliable way to reach the team with a complete record of the issue.
-            </div>
-          </div>
-        }
+        image="/marketing/contact.png"
+        imageAlt="A welcoming reception desk in a bright modern office where the AINOS team works"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -177,6 +153,26 @@ export default function ContactPage() {
                 {channel.cta} <ArrowRight className="h-4 w-4" />
               </a>
             </article>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-x-8 gap-y-6 rounded-[1.75rem] border border-purple-100 bg-[#fbfaff] p-6 sm:grid-cols-2 sm:p-7 lg:grid-cols-4">
+          {CONTACT_FACTS.map((fact) => (
+            <div key={fact.label} className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 ring-1 ring-purple-100">
+                <fact.icon className="h-5 w-5 text-[#5b21b6]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">{fact.label}</p>
+                {fact.href ? (
+                  <a href={fact.href} className="mt-1 block truncate text-sm font-semibold text-[#5b21b6] hover:underline">
+                    {fact.value}
+                  </a>
+                ) : (
+                  <p className="mt-1 text-sm font-semibold text-gray-900">{fact.value}</p>
+                )}
+              </div>
+            </div>
           ))}
         </div>
       </section>

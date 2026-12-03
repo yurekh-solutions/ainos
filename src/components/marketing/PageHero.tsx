@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { FaqItem } from '@/lib/faqs';
@@ -71,6 +72,8 @@ export function PageHero({
   actions = [],
   breadcrumbs,
   aside,
+  image,
+  imageAlt,
 }: {
   eyebrow: string;
   title: string;
@@ -78,6 +81,8 @@ export function PageHero({
   actions?: MarketingAction[];
   breadcrumbs?: { name: string; href: string }[];
   aside?: ReactNode;
+  image?: string;
+  imageAlt?: string;
 }) {
   return (
     <section className="relative overflow-hidden border-b border-purple-100/70 bg-[#fbfaff]">
@@ -86,7 +91,7 @@ export function PageHero({
       <div className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-indigo-100/60 blur-3xl" />
 
       <div className="relative mx-auto grid max-w-7xl gap-8 px-4 pb-12 pt-8 sm:px-6 sm:pb-14 sm:pt-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:pb-16 lg:pt-12">
-        <div className={aside ? 'lg:col-span-7' : 'lg:col-span-9'}>
+        <div className={aside || image ? 'lg:col-span-7' : 'lg:col-span-9'}>
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
           <span className="inline-flex items-center rounded-full border border-purple-200 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5b21b6] shadow-sm">
             {eyebrow}
@@ -103,7 +108,15 @@ export function PageHero({
             </div>
           )}
         </div>
-        {aside && <div className="min-w-0 lg:col-span-5">{aside}</div>}
+        {image ? (
+          <figure className="relative min-w-0 lg:col-span-5">
+            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
+              <Image src={image} alt={imageAlt ?? ''} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+            </div>
+          </figure>
+        ) : (
+          aside && <div className="min-w-0 lg:col-span-5">{aside}</div>
+        )}
       </div>
     </section>
   );

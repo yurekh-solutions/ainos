@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, LifeBuoy, ReceiptText, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { ALL_FAQS, FAQ_CATEGORIES } from '@/lib/faqs';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
@@ -47,46 +47,8 @@ export default function FaqPage() {
           { label: 'Explore features', href: '/features' },
           { label: 'See pricing', href: '/pricing', variant: 'secondary' },
         ]}
-        aside={
-          <div className="rounded-[1.75rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-950/5 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">Quick answers</p>
-            <div className="mt-5 space-y-4">
-              {[
-                {
-                  icon: ReceiptText,
-                  title: 'GST-native billing',
-                  description: 'CGST, SGST, IGST, HSN and SAC are part of the invoice flow.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Company-scoped access',
-                  description: 'Role-based access keeps each team member within the right records.',
-                },
-                {
-                  icon: LifeBuoy,
-                  title: 'A real inbox',
-                  description: 'Questions reach the team at info.ainosio@gmail.com.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="flex gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50">
-                    <item.icon className="h-4 w-4 text-[#5b21b6]" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-950">{item.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-gray-500">{item.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link
-              href="/contact"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5b21b6] hover:text-[#4c1d95]"
-            >
-              Ask something else <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        }
+        image="/marketing/support.png"
+        imageAlt="An AINOS support specialist with a headset helping a customer from a bright desk"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
