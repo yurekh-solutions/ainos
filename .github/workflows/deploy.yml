@@ -80,10 +80,12 @@ jobs:
 
       - name: Health check
         run: |
-          for i in $(seq 1 24); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://www.ainossuite.com/ || true)
+          # -L: the domain redirects (www -> apex), and the app may 502 for a
+          # few seconds while PM2 boots - keep polling through both.
+          for i in $(seq 1 30); do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' https://www.ainossuite.com/ || true)
             if [ "$code" = "200" ]; then echo "Live: HTTP $code"; exit 0; fi
             echo "waiting (HTTP $code)..."; sleep 5
           done
-          echo "::error::Site did not return 200 within 2 minutes of the restart"
+          echo "::error::Site did not return 200 within 2.5 minutes of the restart"
           exit 1
