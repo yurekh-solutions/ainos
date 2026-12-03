@@ -95,7 +95,7 @@ export function GET() {
 
   lines.push('### How much does AINOS cost?');
   lines.push(
-    'AINOS One, the full app set, is INR 3,999 per month. Individual business apps start at INR 799 per month, and AI Studio is INR 1,499 per month. New companies can start a 14-day AINOS One trial. Current prices are published at '
+    'AINOS One, the full app set, is INR 3,999 per month and includes every business app and AI Studio in one subscription. New companies can start a 14-day AINOS One trial. Current prices are published at '
       + `${SITE_URL}/pricing`
   );
   lines.push('');

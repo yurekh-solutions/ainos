@@ -18,13 +18,13 @@ const WHAT_IS_AGENTIC: FaqItem = {
 const WHICH_APPS: FaqItem = {
   question: 'Which apps are included in AINOS?',
   answer:
-    'The suite includes AINOS Finance, Accounting, CRM, Inventory, People (HR and payroll), Campaigns (marketing), Desk, Projects and AI Studio. AINOS One includes the full app set; each app can also be subscribed separately.',
+    'The suite includes AINOS Finance, Accounting, CRM, Inventory, People (HR and payroll), Campaigns (marketing), Desk, Projects and AI Studio. AINOS One includes the full app set in a single subscription.',
 };
 
 const INDIVIDUAL_APPS: FaqItem = {
   question: 'Can I choose individual apps instead of the full suite?',
   answer:
-    'Yes. You can subscribe to the apps your team needs now and add more later. AINOS One is the simpler option when several departments need connected data from day one.',
+    'AINOS One is the one subscription: at ₹3,999 per month it includes every app and AI Studio, so departments share connected data from day one.',
 };
 
 const TALLY_IMPORT: FaqItem = {
@@ -120,7 +120,7 @@ export const TRIAL: FaqItem = {
 export const PRICING: FaqItem = {
   question: 'How much does AINOS cost?',
   answer:
-    'AINOS One is ₹3,999 per month and includes the full app set. Individual apps start at ₹799 per month, and AI Studio is ₹1,499 per month. The pricing page lists what each option includes.',
+    'AINOS One is ₹3,999 per month and includes every business app and AI Studio in one subscription. The pricing page lists what is included.',
 };
 
 export const CREDITS: FaqItem = {

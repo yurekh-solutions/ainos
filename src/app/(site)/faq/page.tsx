@@ -9,7 +9,7 @@ import { CtaBand, FaqList, PageHero } from '@/components/marketing/PageHero';
 export const metadata: Metadata = pageMetadata({
   title: 'AINOS FAQ — GST, Pricing, Data, Setup',
   description:
-    'Direct answers about AINOS: GST billing, Tally imports, individual apps, AINOS One pricing, trials, data ownership, access control and support.',
+    'Direct answers about AINOS: GST billing, Tally imports, AINOS One pricing, trials, data ownership, access control and support.',
   path: '/faq',
   keywords: ['AINOS FAQ', 'GST billing questions', 'business suite help', 'AINOS pricing questions'],
 });

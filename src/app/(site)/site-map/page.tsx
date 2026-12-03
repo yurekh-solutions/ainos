@@ -25,7 +25,7 @@ const MAIN_PAGES = [
   { label: 'Industries', href: '/industries', note: 'Retail, wholesale, manufacturing, services, field operations and more' },
   { label: 'Compare', href: '/compare', note: 'AINOS against Tally, Zoho Books, Vyapar, Busy, ERPNext and spreadsheets' },
   { label: 'Coverage', href: '/coverage', note: 'GST, payroll, logistics and compliance scope' },
-  { label: 'Pricing', href: '/pricing', note: 'AINOS One, individual apps and AI Studio' },
+  { label: 'Pricing', href: '/pricing', note: 'AINOS One at ₹3,999 per month — every app included' },
   { label: 'Integrations', href: '/integrations', note: 'Tally, payments, GST lookup and email' },
   { label: 'Security', href: '/security', note: 'Access control, hosting and data handling' },
   { label: 'Book a walkthrough', href: '/demo', note: 'A guided tour of the workspace' },
