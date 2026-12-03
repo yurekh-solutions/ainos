@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { LegalPage, LEGAL_CONTACT_EMAIL, type LegalSection } from '@/components/legal/LegalPage';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Terms and Conditions',
+  description: 'The terms that govern your use of AINOS: accounts, plans, credits, payments, refunds, AI features, acceptable use and liability.',
+  path: '/terms',
+});
 
 const mail = <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>;
 
