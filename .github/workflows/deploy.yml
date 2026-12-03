@@ -1,0 +1,83 @@
+name: Deploy to Oracle VM
+
+# Push-to-deploy for ainossuite.com.
+#
+# The production VM is a 1 GB Oracle instance that cannot compile the app
+# (the build heap exceeds its RAM and it swaps for hours). So GitHub's
+# runner does the heavy build here, streams the finished .next artifact to
+# the VM over SSH, swaps it in atomically and restarts PM2.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   VM_HOST    - the VM's address (e.g. 140.245.1.240)
+#   VM_USER    - the SSH login user (ubuntu)
+#   VM_SSH_KEY - a private key authorized in the VM's ~/.ssh/authorized_keys
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build on GitHub's runner (never on the VM)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: https://ainossuite.com/
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          if [ -z "$VM_HOST" ] || [ -z "$VM_USER" ] || [ ! -s ~/.ssh/deploy_key ]; then
+            echo "::error::Repository secrets VM_HOST, VM_USER and VM_SSH_KEY are required. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Ship the .next artifact to the VM
+        run: |
+          tar -czf - --exclude "./cache" --exclude "./trace" -C .next . \
+            | ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" \
+              "sudo -n bash -c 'rm -rf /srv/ainos/.next.new && mkdir -p /srv/ainos/.next.new && tar -xzf - -C /srv/ainos/.next.new && chown -R ainos:ainos /srv/ainos/.next.new'"
+
+      - name: Verify BUILD_ID, swap in, sync repo, restart PM2
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'bash -s' <<'EOS'
+            set -e
+            test -f /srv/ainos/.next.new/BUILD_ID || { echo 'BUILD_ID missing - refusing to swap'; exit 1; }
+            echo "Shipped BUILD_ID: $(cat /srv/ainos/.next.new/BUILD_ID)"
+            sudo -n bash -c 'cd /srv/ainos && rm -rf .next.old && mv .next .next.old && mv .next.new .next && chown -R ainos:ainos .next'
+            sudo -n -u ainos git -C /srv/ainos fetch origin main --quiet || true
+            sudo -n -u ainos git -C /srv/ainos merge --ff-only FETCH_HEAD --quiet || echo 'repo left as-is (local edits present)'
+            sudo -n -u ainos pm2 restart ainos
+          EOS
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://www.ainossuite.com/ || true)
+            if [ "$code" = "200" ]; then echo "Live: HTTP $code"; exit 0; fi
+            echo "waiting (HTTP $code)..."; sleep 5
+          done
+          echo "::error::Site did not return 200 within 2 minutes of the restart"
+          exit 1
