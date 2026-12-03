@@ -77,7 +77,7 @@ const ORG_JSON_LD = {
       "@id": `${SITE_URL}/#organization`,
       name: "AINOS",
       alternateName: ["AINOS Business Suite", "AINOS Suite", "ainossuite"],
-      legalName: "Yurekh Solutions Private Limited",
+      legalName: "AINOS Private Limited",
       url: SITE_URL,
       foundingDate: "2018",
       numberOfEmployees: { "@type": "QuantitativeValue", minValue: 51, maxValue: 200 },

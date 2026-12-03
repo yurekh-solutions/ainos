@@ -108,7 +108,7 @@ export function renderFeedPreview(options: {
       </p>
       <hr class="rule" />
       ${rows}
-      <footer>AINOS · Yurekh Solutions Private Limited</footer>
+      <footer>AINOS · AINOS Private Limited</footer>
     </div>
   </body>
 </html>`;

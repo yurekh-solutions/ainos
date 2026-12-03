@@ -1271,7 +1271,7 @@ export default function RegisterPage() {
                           </motion.div>
                         )}
 
-                        <Field icon={Briefcase} label="Company name" value={companyName} error={fieldErrors.companyName} onChange={e => { setCompanyName(e.target.value); clearFieldError('companyName'); }} placeholder="Yurekh Solutions Private Limited" />
+                        <Field icon={Briefcase} label="Company name" value={companyName} error={fieldErrors.companyName} onChange={e => { setCompanyName(e.target.value); clearFieldError('companyName'); }} placeholder="AINOS Private Limited" />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <Field icon={Mail} label="Company email (optional)" type="email" value={companyEmail} error={fieldErrors.companyEmail} onChange={e => { setCompanyEmail(e.target.value); clearFieldError('companyEmail'); }} placeholder="info@acme.com" />

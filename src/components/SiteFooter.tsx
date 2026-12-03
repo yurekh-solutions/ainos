@@ -77,8 +77,8 @@ export default function SiteFooter({
                 />
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-600">
-                The business operating suite for finance, CRM, people, inventory, marketing and AI. Built by Yurekh
-                Solutions in Mumbai.
+                The business operating suite for finance, CRM, people, inventory, marketing and AI. Built by AINOS
+                Private Limited in Mumbai.
               </p>
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500">
                 {SECTION_LINKS.map(({ label, href }) => (
@@ -116,7 +116,7 @@ export default function SiteFooter({
 
           <div className="mt-8 flex flex-col gap-4 border-t border-purple-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-relaxed text-gray-500">
-              © {new Date().getFullYear()} AINOS. All rights reserved.{' '}
+              © {new Date().getFullYear()} AINOS Private Limited. All rights reserved.{' '}
               <Link
                 href="https://yurekh.com/"
                 target="_blank"

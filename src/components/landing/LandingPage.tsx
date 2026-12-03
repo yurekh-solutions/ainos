@@ -7,6 +7,11 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/marketing/SiteHeader';
+import HomeAutomation from '@/components/landing/home/HomeAutomation';
+import HomeCatalogue from '@/components/landing/home/HomeCatalogue';
+import HomeIntegrations from '@/components/landing/home/HomeIntegrations';
+import HomeIndustries from '@/components/landing/home/HomeIndustries';
+import HomeCompany from '@/components/landing/home/HomeCompany';
 import { HOME_FAQS } from '@/lib/faqs';
 import {
   ArrowRight, Users, MessageSquareText, ScrollText, Contact2, Megaphone, Package, Scale, Shield, Headphones, BarChart3, CheckCircle2, TrendingUp, Building2, Layers, UserPlus, LayoutGrid, FileSpreadsheet, Rocket, Loader2, ArrowDownRight, ChevronDown, Palette, Search, PenLine, Presentation, MessageSquare, Wallet, UserCog, Boxes, LineChart, SlidersHorizontal, Workflow, LayoutDashboard, Blocks, Gauge, Clock } from 'lucide-react';
@@ -220,7 +225,7 @@ export default function AinosLandingPage() {
 
         <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 py-8 md:py-10 lg:flex-row lg:gap-14 lg:pb-16 lg:pt-[72px] px-4 sm:px-6 lg:px-12">
           {/* Left */}
-          <div className="flex flex-col items-center lg:items-start max-w-xl w-full lg:w-auto lg:flex-1 lg:min-w-0">
+          <div className="flex flex-col items-center lg:items-start max-w-xl xl:max-w-[640px] w-full lg:w-auto lg:flex-1 lg:min-w-0">
             <Link href="/auth/register" className="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-full px-4 py-1.5 text-sm hover:bg-purple-100 transition-colors">
               <span className="flex items-center gap-2 text-purple-700">
                 <span className="text-sm font-medium">Introducing AINOS SUITE</span>
@@ -232,9 +237,12 @@ export default function AinosLandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.6 }}
-              className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[44px] xl:text-[52px] leading-[1.2] font-semibold lg:font-bold max-w-[610px] mt-5 tracking-tight text-balance"
+              className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[44px] xl:text-[48px] leading-[1.2] xl:leading-[1.25] font-semibold lg:font-bold max-w-[610px] xl:max-w-none mt-5 tracking-tight text-balance"
             >
-              One agentic workspace to run your{' '}
+              One agentic workspace to{' '}
+              {/* Desktop shows exactly two lines: "One agentic workspace to" / "run your entire business" */}
+              <br className="hidden xl:inline" />
+              run your{' '}
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
             </motion.h1>
 
@@ -242,7 +250,7 @@ export default function AinosLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 font-light leading-relaxed"
+              className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 xl:mt-6 font-light leading-relaxed"
             >
               The agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
             </motion.p>
@@ -420,17 +428,20 @@ export default function AinosLandingPage() {
         <style>{`@keyframes ainos-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       </section>
 
+      {/* ─── AUTOMATION — the product is the prepared next step ──── */}
+      <HomeAutomation />
+
       {/* ─── HOW IT WORKS — FOUR STEPS ───────────────────────────── */}
-      <section id="how" className="py-12 sm:py-14 scroll-mt-20">
+      <section id="how" className="py-14 sm:py-20 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-3xl">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#4c1d95]">
+          <div className="mb-10 max-w-3xl sm:mb-12">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Rocket className="h-3.5 w-3.5" /> How it works
-            </p>
-            <h2 className="mt-3 text-[25px] font-semibold tracking-tight text-gray-900 text-balance sm:text-[30px]">
+            </span>
+            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
               Run your entire business in four steps
             </h2>
-            <p className="mt-3 text-base text-gray-600 sm:text-lg">
+            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
               Sign up, finish onboarding, switch on the modules you need, then run the day from one console.
             </p>
           </div>
@@ -647,90 +658,76 @@ export default function AinosLandingPage() {
       {/* ─── MODULES — FLIP CARDS ────────────────────────────────── */}
       <section
         id="modules"
-        className="relative overflow-hidden border-t border-purple-100/70 bg-gradient-to-b from-[#fbfaff] via-white to-white py-12 sm:py-14 scroll-mt-20"
+        className="relative overflow-hidden bg-gradient-to-b from-[#fbfaff] via-white to-white py-14 sm:py-20 scroll-mt-20"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(109,40,217,0.06),transparent_72%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 h-80 w-80 rounded-full bg-purple-200/30 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Slim rail instead of a headline: label on the left, count on the right. */}
-          <div className="mb-7 flex items-end justify-between gap-4 border-b border-purple-100 pb-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#4c1d95]">
+          <div className="mb-10 max-w-3xl sm:mb-12">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Layers className="h-3.5 w-3.5" /> Modules
-            </h2>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] tabular-nums text-gray-400">
-              {String(MODULES.length).padStart(2, '0')} modules
             </span>
+            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
+              Eight modules, each doing one job properly
+            </h2>
+            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
+              Turn on what the team needs — the rest stay dormant. Every module works on the same customers, products,
+              employees and money records, with its own screens and permissions.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {MODULES.map((m, i) => (
               <motion.div
                 key={m.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.04 }}
-                className="h-64 [perspective:1200px]"
+                transition={{ delay: (i % 4) * 0.05 }}
+                className="group flex min-w-0 flex-col rounded-2xl bg-white p-6 ring-1 ring-gray-200/80 shadow-[0_1px_2px_rgba(23,16,33,0.04)] transition duration-200 hover:-translate-y-1 hover:ring-purple-200 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]"
               >
-                <div
-                  tabIndex={0}
-                  className="group relative h-full w-full cursor-pointer rounded-2xl outline-none [transform-style:preserve-3d] transition-transform duration-700 hover:[transform:rotateY(180deg)] focus-within:[transform:rotateY(180deg)]"
-                >
-                  {/* Front */}
-                  <div className="absolute inset-0 flex flex-col rounded-2xl bg-white p-5 ring-1 ring-gray-200/80 shadow-[0_1px_2px_rgba(23,16,33,0.04)] transition-shadow duration-300 [backface-visibility:hidden] group-hover:shadow-lg">
-                    <div className="flex items-start justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 ring-1 ring-purple-100">
-                        <m.icon className="h-5 w-5 text-[#5b21b6]" />
-                      </span>
-                      <span className="pt-1 text-[11px] font-semibold tabular-nums tracking-[0.16em] text-gray-300">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-base font-semibold tracking-tight text-gray-900">{m.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-600">{m.desc}</p>
-                    <span className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-semibold text-purple-700">
-                      Flip for details
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-
-                  {/* Back */}
-                  <div className="absolute inset-0 flex flex-col rounded-2xl ainos-surface-dots p-5 text-white ring-1 ring-white/10 shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="flex items-center gap-2 text-sm font-semibold">
-                        <m.icon className="h-4 w-4 text-purple-200" /> {m.title}
-                      </h3>
-                      <span className="text-[11px] font-semibold tabular-nums tracking-[0.16em] text-white/30">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <ul className="mt-4 space-y-2.5">
-                      {m.points.map((p) => (
-                        <li key={p} className="flex items-start gap-2 text-[13px] leading-snug text-white/85">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-purple-300" />
-                          {p}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="flex items-start justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 ring-1 ring-purple-100">
+                    <m.icon className="h-5 w-5 text-[#5b21b6]" />
+                  </span>
+                  <span className="pt-1 text-[11px] font-semibold tabular-nums tracking-[0.16em] text-gray-300">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                 </div>
+                <h3 className="mt-5 text-base font-semibold tracking-tight text-gray-900">{m.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{m.desc}</p>
+                <ul className="mt-4 space-y-2 border-t border-gray-100 pt-4">
+                  {m.points.map((p) => (
+                    <li key={p} className="flex items-start gap-2 text-[13px] leading-snug text-gray-600">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-purple-400" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* ─── SUITE CATALOGUE — every app, grouped by department ──── */}
+      <HomeCatalogue />
+
+      {/* ─── DATA PATH — imports, GST records and exports ─────────── */}
+      <HomeIntegrations />
+
       {/* ─── COVERAGE — POINTS TO THE DEDICATED PAGE ─────────────── */}
-      <section id="coverage" className="py-12 sm:py-14 scroll-mt-20">
+      <section id="coverage" className="py-14 sm:py-20 scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 rounded-3xl bg-[#fbfaff] p-6 ring-1 ring-purple-100 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-6 rounded-3xl bg-white p-7 ring-1 ring-purple-100 shadow-[0_24px_60px_-40px_rgba(76,29,149,0.3)] sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-purple-700">
-                <ScrollText className="w-3.5 h-3.5" /> Coverage
+              <span className="inline-flex items-center gap-2 rounded-full bg-purple-50 px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100">
+                <ScrollText className="h-3.5 w-3.5" /> Coverage
               </span>
-              <h2 className="mt-3 text-[22px] sm:text-[26px] font-semibold tracking-tight text-gray-900 text-balance">
+              <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
                 Twelve areas of the business, listed one by one.
               </h2>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-gray-600">
+              <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
                 GST invoicing, payment links, payroll, dispatch and the compliance calendar — with the boundaries
                 stated next to them.
               </p>
@@ -746,23 +743,23 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─── GROWTH — FIRST INVOICE TO MANY BRANCHES ─────────────── */}
-      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-purple-100 text-xs font-semibold uppercase tracking-[0.16em] text-purple-700 mb-4 shadow-sm">
-              <TrendingUp className="w-3.5 h-3.5" /> From first invoice to many branches
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
+              <TrendingUp className="h-3.5 w-3.5" /> From first invoice to many branches
             </span>
-            <h2 className="text-[25px] sm:text-[30px] font-semibold tracking-tight text-gray-900 mb-3 text-balance">
+            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
               Built to be added to, not replaced.
             </h2>
-            <p className="text-base sm:text-lg text-gray-600">
+            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
               Three things stay constant as the business grows.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
             {GROWTH_POINTS.map((point) => (
-              <div key={point.step} className="rounded-3xl bg-white p-6 ring-1 ring-gray-100 shadow-sm">
+              <div key={point.step} className="rounded-2xl bg-white p-6 ring-1 ring-purple-100 transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_-24px_rgba(76,29,149,0.35)]">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-50 text-xs font-bold text-purple-700">
                   {point.step}
                 </span>
@@ -787,7 +784,7 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─── ABOUT — MAGNIFIC-STYLE BENTO ────────────────────────── */}
-      <section id="about" className="bg-gray-50/60 py-12 sm:py-14 scroll-mt-20">
+      <section id="about" className="bg-gray-50/60 py-14 sm:py-20 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header — heading left, CTA right */}
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
@@ -966,17 +963,20 @@ export default function AinosLandingPage() {
         </div>
       </section>
 
+      {/* ─── INDUSTRIES — fourteen business types, one click deep ── */}
+      <HomeIndustries />
+
       {/* ─ ENTERPRISE LAYER — COMING SOON ──────────────────────── */}
-      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#4c1d95]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Clock className="h-3.5 w-3.5" /> Coming soon · Enterprise
-            </p>
-            <h2 className="mt-3 text-balance text-[25px] font-semibold leading-[1.22] tracking-tight text-gray-900 sm:text-[30px]">
+            </span>
+            <h2 className="mt-5 text-balance text-[26px] font-semibold leading-[1.22] tracking-tight text-gray-900 sm:text-[32px]">
               Whether you are a start-up, a global enterprise, or everyone in between, find solutions that empower you.
             </h2>
-            <p className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-gray-600 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-gray-600 sm:text-lg">
               A configurable layer above the suite: group reporting, per-entity workspaces and controlled automation. It is in
               build — the workspace you can sign up for today is the foundation it runs on.
             </p>
@@ -1335,16 +1335,16 @@ export default function AinosLandingPage() {
       </section>
 
       {/* ─ ROLES — BIDIRECTIONAL MARQUEE ───────────────────────── */}
-      <section className="overflow-hidden py-12 sm:py-14">
+      <section className="overflow-hidden py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-3xl">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#4c1d95]">
+          <div className="mb-10 max-w-3xl sm:mb-12">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Layers className="h-3.5 w-3.5" /> Every role
-            </p>
-            <h2 className="mt-3 text-[25px] font-semibold tracking-tight text-gray-900 sm:text-[30px]">
+            </span>
+            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
               Built for the people who run the business
             </h2>
-            <p className="mt-3 text-base text-gray-600 sm:text-lg">
+            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
               Each team works in the same system instead of passing spreadsheets and screenshots around.
             </p>
           </div>
@@ -1407,17 +1407,20 @@ export default function AinosLandingPage() {
         `}</style>
       </section>
 
+      {/* ─── COMPANY — who builds AINOS, stated as facts ─────────── */}
+      <HomeCompany />
+
       {/* ─ FAQ ─────────────────────────────────────────────────── */}
-      <section className="bg-gray-50/60 py-12 sm:py-14">
+      <section className="bg-gray-50/60 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-2xl">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#4c1d95]">
+          <div className="mb-10 max-w-2xl sm:mb-12">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100 shadow-sm">
               <Headphones className="h-3.5 w-3.5" /> FAQ
-            </p>
-            <h2 className="mt-3 text-[25px] font-semibold tracking-tight text-gray-900 sm:text-[30px]">
+            </span>
+            <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
               Frequently asked questions
             </h2>
-            <p className="mt-3 text-base text-gray-600 sm:text-lg">
+            <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
               Anything not answered here can be asked directly on the contact page.
             </p>
           </div>

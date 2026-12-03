@@ -1,7 +1,7 @@
 # AINOS Business Suite
 
-> AINOS Business Suite is an all-in-one agentic business suite built by Yurekh
-> Solutions Private Limited in Mumbai, India. One login connects GST invoicing
+> AINOS Business Suite is an all-in-one agentic business suite built by AINOS
+> Private Limited in Mumbai, India. One login connects GST invoicing
 > and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk,
 > projects, online stores, point of sale, field operations and AI tools on one
 > shared set of customers, products, employees and documents. Agentic means the
@@ -11,8 +11,8 @@
 > and used by teams in other markets over the web.
 
 Brand names in use: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (domain
-ainossuite.com). Legal entity: Yurekh Solutions Private Limited, Mumbai,
-Maharashtra, India. Support: info.ainosio@gmail.com.
+ainossuite.com), and Yurekh, powered by AINOS Private Limited. Legal entity:
+AINOS Private Limited, Mumbai, Maharashtra, India. Support: info.ainosio@gmail.com.
 
 Full product reference with every suite, every tool and direct answers:
 https://ainossuite.com/llms-full.txt

@@ -34,7 +34,7 @@ const MAIN_PAGES = [
   { label: 'Blog', href: '/blog', note: 'Guides on GST, CRM and agentic business' },
   { label: 'About', href: '/about', note: 'The company behind AINOS' },
   { label: 'Partners', href: '/partners', note: 'CA firms, agencies and implementation partners' },
-  { label: 'Careers', href: '/careers', note: 'Open roles at Yurekh Solutions' },
+  { label: 'Careers', href: '/careers', note: 'Open roles at AINOS Private Limited' },
   { label: 'Contact', href: '/contact', note: 'Sales, support and company details' },
 ];
 

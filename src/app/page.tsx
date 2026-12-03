@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { HOME_FAQS } from '@/lib/faqs';
+import { SEO_SUITES } from '@/lib/seo-catalog';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import LandingPage from '@/components/landing/LandingPage';
 
@@ -8,12 +9,14 @@ import LandingPage from '@/components/landing/LandingPage';
 // the interactive landing UI itself is a client component.
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'AINOS Agentic Business Suite — GST, CRM & HR',
+    title: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
     description:
-      'AINOS is an agentic business suite: GST invoicing, CRM, HR and payroll, inventory, marketing and AI agents in one workspace. Built in India, used by teams worldwide.',
+      'AINOS is an agentic business suite from AINOS Private Limited, Mumbai: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
     path: '/',
     keywords: [
       'agentic business suite',
+      'business automation company India',
+      'agentic automation platform',
       'agentic AI for business',
       'all-in-one business suite',
       'business software India',
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
     ],
   }),
   // The page title already carries the brand.
-  title: { absolute: 'AINOS Agentic Business Suite — GST, CRM & HR' },
+  title: { absolute: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation' },
 };
 
 // FAQPage is the signal answer engines read to quote the home page directly.
@@ -42,10 +45,48 @@ const FAQ_JSON_LD = {
   })),
 };
 
+// The automation block is marked speakable so voice assistants and answer
+// engines quote the positioning instead of guessing from the navigation.
+const WEBPAGE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${absoluteUrl('/')}#webpage`,
+  url: absoluteUrl('/'),
+  name: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
+  description:
+    'AINOS is an agentic business suite from AINOS Private Limited, Mumbai: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+  about: { '@id': `${absoluteUrl('/')}#organization` },
+  isPartOf: { '@id': `${absoluteUrl('/')}#organization` },
+  speakable: {
+    '@type': 'SpeakableSpecification',
+    cssSelector: ['#automation h2', '#automation p'],
+  },
+  mainEntity: { '@id': `${absoluteUrl('/')}#faq` },
+};
+
+// One crawlable list of every suite, generated from the same catalog the
+// /features pages read, so the home page never drifts from the product.
+const SUITE_LIST_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  '@id': `${absoluteUrl('/')}#suites`,
+  name: 'AINOS suites',
+  numberOfItems: SEO_SUITES.length,
+  itemListElement: SEO_SUITES.map((suite, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: suite.name,
+    description: suite.headline,
+    url: absoluteUrl(`/features/${suite.slug}`),
+  })),
+};
+
 export default function HomePage() {
   return (
     <>
       <JsonLd data={FAQ_JSON_LD} />
+      <JsonLd data={WEBPAGE_JSON_LD} />
+      <JsonLd data={SUITE_LIST_JSON_LD} />
       <JsonLd
         data={breadcrumbJsonLd([{ name: 'Home', url: absoluteUrl('/') }])}
       />

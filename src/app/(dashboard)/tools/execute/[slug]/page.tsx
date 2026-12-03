@@ -161,17 +161,17 @@ interface FieldConfig {
 
 const TOOL_FIELDS: Record<string, FieldConfig[]> = {
   logo: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology, Restaurant, Fashion' },
     { key: 'colors', label: 'Preferred Colors', type: 'text', placeholder: 'e.g. blue and gold, earth tones' },
   ],
   brandkit: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'primaryColor', label: 'Primary Color', type: 'color' },
   ],
   social: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Fashion' },
     { key: 'platform', label: 'Platform', type: 'select', options: [
       { value: 'Instagram', label: 'Instagram' }, { value: 'LinkedIn', label: 'LinkedIn' },
@@ -180,7 +180,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'topic', label: 'Topic / Theme', type: 'text', placeholder: 'e.g. Diwali sale, new collection launch' },
   ],
   content: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'topic', label: 'Topic', type: 'text', placeholder: 'e.g. Benefits of GST compliance', required: true },
     { key: 'contentType', label: 'Content Type', type: 'select', options: [
@@ -189,14 +189,14 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'keywords', label: 'Keywords', type: 'text', placeholder: 'e.g. GST, compliance, small business' },
   ],
   seo: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'pageTopic', label: 'Page Topic', type: 'text', placeholder: 'e.g. web development services', required: true },
     { key: 'location', label: 'Location', type: 'text', placeholder: 'e.g. Mumbai, Delhi NCR' },
     { key: 'keywords', label: 'Extra Keywords', type: 'text', placeholder: 'Comma-separated keywords' },
   ],
   email: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'goal', label: 'Campaign Goal', type: 'select', options: [
       { value: 'promotion', label: 'Promotion' }, { value: 'announcement', label: 'Announcement' },
@@ -206,20 +206,20 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'offer', label: 'Offer / Message', type: 'text', placeholder: 'e.g. 20% off annual plans' },
   ],
   pr: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
-    { key: 'announcement', label: 'Announcement', type: 'text', placeholder: 'e.g. Yurekh launches AI-powered business suite', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
+    { key: 'announcement', label: 'Announcement', type: 'text', placeholder: 'e.g. AINOS launches AI-powered business suite', required: true },
     { key: 'spokesperson', label: 'Spokesperson', type: 'text', placeholder: 'e.g. John Doe, CEO' },
     { key: 'city', label: 'City', type: 'text', placeholder: 'e.g. Mumbai' },
   ],
   launch: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'productName', label: 'Product / Service Name', type: 'text', placeholder: 'e.g. AINOS Business Suite', required: true },
     { key: 'budgetLevel', label: 'Budget Level', type: 'select', options: [
       { value: 'lean', label: 'Lean (organic only)' }, { value: 'standard', label: 'Standard' }, { value: 'premium', label: 'Premium' },
     ] },
   ],
   poster: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Restaurant' },
     { key: 'message', label: 'Poster Message', type: 'text', placeholder: 'e.g. Grand Opening — 50% off this weekend', required: true },
     { key: 'style', label: 'Style', type: 'select', options: [
@@ -232,7 +232,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'qrColor', label: 'QR Color', type: 'color' },
   ],
   pitchdeck: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. SaaS, EdTech' },
     { key: 'problem', label: 'Problem You Solve', type: 'textarea', placeholder: 'What pain point does your product address?' },
     { key: 'product', label: 'Your Product / Solution', type: 'text', placeholder: 'Brief product description' },
@@ -251,7 +251,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'price', label: 'Price', type: 'text', placeholder: 'e.g. ₹1,999' },
   ],
   bizplan: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'description', label: 'Business Description', type: 'textarea', placeholder: 'What does your business do?', required: true },
     { key: 'startupCost', label: 'Startup Cost (₹)', type: 'number', placeholder: 'e.g. 200000' },
@@ -259,7 +259,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'targetCustomers', label: 'Year-1 Target Customers', type: 'number', placeholder: 'e.g. 100' },
   ],
   legal: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'websiteUrl', label: 'Website URL', type: 'text', placeholder: 'e.g. https://yurekh.com' },
     { key: 'contactEmail', label: 'Contact Email', type: 'text', placeholder: 'e.g. hello@yurekh.com' },
     { key: 'country', label: 'Country', type: 'text', placeholder: 'e.g. India' },
@@ -268,7 +268,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     ] },
   ],
   chatbot: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'websiteUrl', label: 'Website URL', type: 'text', placeholder: 'https://yoursite.com' },
     { key: 'whatsapp', label: 'WhatsApp Number', type: 'text', placeholder: 'e.g. 919876543210' },
@@ -288,7 +288,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'context', label: 'Business Context (optional)', type: 'textarea', placeholder: 'Brief background about your business for more relevant answers' },
   ],
   websiteGen: [
-    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. Yurekh Solutions', required: true },
+    { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology, Restaurant' },
     { key: 'description', label: 'Business Description', type: 'textarea', placeholder: 'What does your business do? What services/products?', required: true },
     { key: 'primaryColor', label: 'Primary Color', type: 'color' },

@@ -6,7 +6,7 @@ export interface FaqItem {
 const WHAT_IS_AINOS: FaqItem = {
   question: 'What is AINOS?',
   answer:
-    'AINOS is an agentic business suite from Yurekh Solutions. It connects GST billing and accounting, CRM, inventory, HR and payroll, marketing, projects, helpdesk and AI tools in one workspace, so teams stop moving the same data between disconnected apps and agents prepare the next step.',
+    'AINOS is an agentic business suite from AINOS Private Limited. It connects GST billing and accounting, CRM, inventory, HR and payroll, marketing, projects, helpdesk and AI tools in one workspace, so teams stop moving the same data between disconnected apps and agents prepare the next step.',
 };
 
 const WHAT_IS_AGENTIC: FaqItem = {

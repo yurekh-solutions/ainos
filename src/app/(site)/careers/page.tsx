@@ -7,11 +7,11 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 import { COMPANY } from '@/lib/site-content';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Careers — Work on AINOS at Yurekh Solutions',
+  title: 'Careers — Work on AINOS at AINOS Private Limited',
   description:
     'AINOS is built by a small team in Mumbai. See how we work, the role families we hire for, and how to send a profile for engineering, design, or implementation.',
   path: '/careers',
-  keywords: ['AINOS careers', 'Yurekh Solutions jobs', 'SaaS jobs Mumbai', 'startup jobs India'],
+  keywords: ['AINOS careers', 'AINOS Private Limited jobs', 'SaaS jobs Mumbai', 'startup jobs India'],
 });
 
 const PRINCIPLES = [
@@ -87,7 +87,7 @@ export default function CareersPage() {
           '@id': `${absoluteUrl('/careers')}#webpage`,
           name: 'Careers at AINOS',
           description:
-            'How the AINOS team at Yurekh Solutions works, the role families it hires for, and the hiring process.',
+            'How the AINOS team at AINOS Private Limited works, the role families it hires for, and the hiring process.',
           url: absoluteUrl('/careers'),
           inLanguage: 'en-IN',
           about: { '@id': `${absoluteUrl('/')}#organization` },

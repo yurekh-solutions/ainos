@@ -153,7 +153,7 @@ export const MARKETING_ROUTES = [
 
 export const COMPANY = {
   name: 'AINOS Business Suite',
-  legalName: 'Yurekh Solutions Private Limited',
+  legalName: 'AINOS Private Limited',
   location: 'Mumbai, Maharashtra, India',
   email: 'info.ainosio@gmail.com',
   website: 'https://ainossuite.com',

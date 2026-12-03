@@ -305,7 +305,7 @@ export function priceForSelection(selection: { plan?: PlanKey; apps?: AppKey[] }
 // ============ Payment Details (manual bank transfer) ============
 
 export const PAYMENT_DETAILS = {
-  accountName: 'YUREKH SOLUTIONS',
+  accountName: 'AINOS PRIVATE LIMITED',
   accountNumber: '30026040000899',
   bankName: 'SVC Co-operative Bank, Vakola Branch',
   ifsc: 'SVCB0000026',

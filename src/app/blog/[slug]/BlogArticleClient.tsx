@@ -426,7 +426,7 @@ export default function BlogArticleClient({ post, relatedPosts }: { post: BlogPo
               <div className="min-w-0">
                 <h3 className="text-lg font-bold text-gray-900">AINOS Editorial Team</h3>
                 <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                  Guides written and reviewed by the AINOS team at Yurekh Solutions Private Limited, Mumbai.
+                  Guides written and reviewed by the AINOS team at AINOS Private Limited, Mumbai.
                   Every article is checked against current GST and DPDP guidance before it is published.
                 </p>
                 {updatedLabel && (

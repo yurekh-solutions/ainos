@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Instagram, Linkedin } from 'lucide-react';
 
-// Yurekh Solutions builds and runs AINOS, so the public footers point at the
+// AINOS Private Limited builds and runs AINOS, so the public footers point at the
 // company's own social profiles rather than placeholder accounts.
 export const SOCIAL_PROFILES = [
   {

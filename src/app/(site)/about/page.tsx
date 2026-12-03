@@ -23,11 +23,11 @@ import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About AINOS — Business Suite by Yurekh',
+  title: 'About AINOS — Business Suite by AINOS Private Limited',
   description:
-    'AINOS is a unified business suite built in Mumbai by Yurekh Solutions: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOS is a unified business suite built in Mumbai by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
-  keywords: ['about AINOS', 'Yurekh Solutions', 'Indian agentic business suite company', 'business suite India'],
+  keywords: ['about AINOS', 'AINOS Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
 
 const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.length, 0);
@@ -113,7 +113,7 @@ export default function AboutPage() {
           '@type': 'AboutPage',
           name: 'About AINOS',
           description:
-            'AINOS is a unified business suite from Yurekh Solutions, connecting finance, GST, CRM, inventory, people, marketing and AI for Indian businesses.',
+            'AINOS is a unified business suite from AINOS Private Limited, connecting finance, GST, CRM, inventory, people, marketing and AI for Indian businesses.',
           url: absoluteUrl('/about'),
           mainEntity: { '@id': `${SITE_URL}/#organization` },
           publisher: { '@id': `${SITE_URL}/#organization` },
@@ -130,7 +130,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AINOS"
         title="One agentic system should replace seven disconnected tools."
-        description="AINOS is built in Mumbai by Yurekh Solutions. Every app works from the same customer, product and money records."
+        description="AINOS is built in Mumbai by AINOS Private Limited. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'About', href: '/about' },
@@ -331,7 +331,7 @@ export default function AboutPage() {
             />
             <span aria-hidden="true" className="h-4 w-px bg-purple-200" />
             <span className="text-sm text-gray-600">
-              A product by <span className="font-semibold text-[#4c1d95]">Yurekh Solutions</span>
+              A product by <span className="font-semibold text-[#4c1d95]">AINOS Private Limited</span>
             </span>
           </div>
 
@@ -339,8 +339,8 @@ export default function AboutPage() {
             Built for how Indian businesses actually operate.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-            AINOS is designed, built and supported by the Yurekh team in Mumbai. The company also works on digital
-            products, automation and AI systems through Yurekh.com.
+            AINOS is designed, built and supported by the AINOS Private Limited team in Mumbai. The same
+            company also powers Yurekh (Yurekh.com), its technology and marketing brand.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
