@@ -478,7 +478,7 @@ const GUIDES: Record<string, ToolGuide> = {
       'An on-page checklist, FAQ starters and a 30-day content plan',
     ],
     steps: [
-      { title: 'Enter business and page topic', detail: 'Example: "interior design services" with location "Mumbai".' },
+      { title: 'Enter business and page topic', detail: 'Example: "interior design services" with location "Delhi NCR".' },
       { title: 'Add extra keywords (optional)', detail: 'Phrases customers actually search for.' },
       { title: 'Tap Generate Deliverable', detail: 'Apply the titles to your page settings and work the 30-day plan.' },
     ],

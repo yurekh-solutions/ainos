@@ -1413,7 +1413,7 @@ export default function TemplateDesignerPage() {
                     <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, color: template.primaryColor, fontWeight: 600, margin: '0 0 4px' }}>Bill To</p>
                     <p style={{ fontWeight: 700, fontSize: fs, margin: 0 }}>Rajesh Enterprises</p>
                     <p style={{ fontSize: fs === '12px' ? 10 : 12, opacity: 0.7, margin: '2px 0' }}>GSTIN: 27AABCU9603R1ZM</p>
-                    <p style={{ fontSize: fs === '12px' ? 10 : 12, opacity: 0.7, margin: 0 }}>Mumbai, Maharashtra</p>
+                    <p style={{ fontSize: fs === '12px' ? 10 : 12, opacity: 0.7, margin: 0 }}>Bengaluru, Karnataka</p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, color: template.primaryColor, fontWeight: 600, margin: '0 0 4px' }}>Details</p>

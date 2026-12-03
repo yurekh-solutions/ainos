@@ -86,7 +86,7 @@ export default function CustomersPage() {
       {
         Name: 'Rajesh Mehta', Company: 'Rajesh Enterprises', Email: 'rajesh@rajesh.in',
         Phone: '9820012345', GSTIN: '27AABCU9603R1ZM', PAN: 'AABCU9603R',
-        Address: '14 Linking Road, Bandra West, Mumbai', State: 'Maharashtra', Pincode: '400050',
+        Address: '12 MG Road, Bengaluru', State: 'Karnataka', Pincode: '560001',
         Status: 'Active', Notes: 'Prefers WhatsApp',
       },
       {

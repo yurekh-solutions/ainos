@@ -419,7 +419,7 @@ export default function CompanyPage() {
                 <label className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   <MapPin className="w-3.5 h-3.5" /> City <span style={{ color: 'hsl(0 84% 60%)' }}>*</span>
                 </label>
-                <FormInput name="city" defaultValue={company.city} placeholder="Mumbai" required />
+                <FormInput name="city" defaultValue={company.city} placeholder="Bengaluru" required />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>

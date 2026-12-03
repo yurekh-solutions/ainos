@@ -35,8 +35,8 @@ export default function HomeCompany() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/company-mumbai-2.png"
-                alt="The city skyline and the Bandra–Worli Sea Link on a bright morning, where the AINOS suite is designed and built"
+                src="/marketing/company-india-2.png"
+                alt="The city skyline on a bright morning, where the AINOS suite is designed and built"
                 fill
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"

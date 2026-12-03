@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
 
     // 4. H1
     if (data.h1Count === 1) add('H1 Heading', 'ok', 'Exactly one H1 heading found — perfect.', 'Keep one H1 per page that states the page topic.', 2);
-    else if (data.h1Count === 0) add('H1 Heading', 'error', 'No H1 heading found — search engines can’t tell what the page is about.', 'Add a single H1 with your primary keyword (e.g. “Best Bakery in Mumbai”).', 2);
+    else if (data.h1Count === 0) add('H1 Heading', 'error', 'No H1 heading found — search engines can’t tell what the page is about.', 'Add a single H1 with your primary keyword (e.g. “Best Bakery in Bengaluru”).', 2);
     else add('H1 Heading', 'warning', `${data.h1Count} H1 headings found — use only one per page.`, 'Keep the main H1, convert the others to H2/H3 subheadings.', 2);
 
     // 5. Image alt text

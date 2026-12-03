@@ -192,7 +192,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'industry', label: 'Industry', type: 'text', placeholder: 'e.g. Technology' },
     { key: 'pageTopic', label: 'Page Topic', type: 'text', placeholder: 'e.g. web development services', required: true },
-    { key: 'location', label: 'Location', type: 'text', placeholder: 'e.g. Mumbai, Delhi NCR' },
+    { key: 'location', label: 'Location', type: 'text', placeholder: 'e.g. Delhi NCR, Bengaluru' },
     { key: 'keywords', label: 'Extra Keywords', type: 'text', placeholder: 'Comma-separated keywords' },
   ],
   email: [
@@ -209,7 +209,7 @@ const TOOL_FIELDS: Record<string, FieldConfig[]> = {
     { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
     { key: 'announcement', label: 'Announcement', type: 'text', placeholder: 'e.g. AINOS launches AI-powered business suite', required: true },
     { key: 'spokesperson', label: 'Spokesperson', type: 'text', placeholder: 'e.g. John Doe, CEO' },
-    { key: 'city', label: 'City', type: 'text', placeholder: 'e.g. Mumbai' },
+    { key: 'city', label: 'City', type: 'text', placeholder: 'e.g. Bengaluru' },
   ],
   launch: [
     { key: 'businessName', label: 'Business Name', type: 'text', placeholder: 'e.g. AINOS Private Limited', required: true },
