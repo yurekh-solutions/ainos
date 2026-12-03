@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 export const LEGAL_CONTACT_EMAIL = 'info.ainosio@gmail.com';
-export const LEGAL_EFFECTIVE_DATE = '20 November 2026';
 
 export interface LegalSection {
   id: string;
@@ -32,7 +31,6 @@ export function LegalPage({
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 sm:mb-8">
             <h1 className="text-[27px] font-semibold tracking-tight text-gray-900 sm:text-[31px]">{title}</h1>
-            <p className="mt-2 text-sm text-gray-500">Effective date and last updated: {LEGAL_EFFECTIVE_DATE}</p>
           </div>
 
           <div className="rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-10">
