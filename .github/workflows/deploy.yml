@@ -32,11 +32,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22 matches the machine the app is built on locally; pdfjs-dist
+          # and firebase-admin declare engines >= 22, and the VM runtime is not
+          # affected (it only executes the shipped artifact).
+          node-version: 22
           cache: npm
 
+      # npm install, not npm ci: the lockfile carries platform-optional wasm
+      # entries that differ between Windows checkouts and the Linux runner,
+      # and npm ci refuses any such drift.
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build on GitHub's runner (never on the VM)
         run: npm run build
