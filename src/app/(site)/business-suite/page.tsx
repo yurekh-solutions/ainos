@@ -125,8 +125,8 @@ const COMPARISON = [
 const POSITIONING = [
   {
     icon: MapPin,
-    title: 'Built in Mumbai',
-    body: 'AINOS is developed by AINOS Private Limited in Maharashtra, and GST, Tally, e-way bill and payroll rules were part of the design from the first screen.',
+    title: 'Built in India',
+    body: 'AINOS is developed by AINOS Private Limited in India, and GST, Tally, e-way bill and payroll rules were part of the design from the first screen.',
   },
   {
     icon: Globe2,
@@ -232,7 +232,7 @@ const FAQS: FaqItem[] = [
   },
   {
     question: 'What is AINOS Business Suite?',
-    answer: `AINOS Business Suite is an all-in-one agentic business suite from AINOS Private Limited, an Indian business technology company based in Mumbai. It bundles ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — finance, accounting, CRM, inventory, manufacturing, HR and payroll, support, projects, eCommerce, point of sale, operations and AI — behind one login, with AI agents handling the routine work inside each one.`,
+    answer: `AINOS Business Suite is an all-in-one agentic business suite from AINOS Private Limited, an Indian business technology company. It bundles ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — finance, accounting, CRM, inventory, manufacturing, HR and payroll, support, projects, eCommerce, point of sale, operations and AI — behind one login, with AI agents handling the routine work inside each one.`,
   },
   {
     question: 'What does agentic mean in AINOS?',
@@ -360,7 +360,7 @@ export default function BusinessSuitePage() {
               ))}
             </dl>
             <div className="mt-5 rounded-xl ainos-surface px-4 py-3 text-xs leading-relaxed text-purple-100/85">
-              Built in Mumbai by AINOS Private Limited. Priced in INR, used across time zones.
+              Built in India by AINOS Private Limited. Priced in INR, used across time zones.
             </div>
           </div>
         }

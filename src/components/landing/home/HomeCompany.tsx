@@ -13,13 +13,16 @@ export default function HomeCompany() {
               <Building2 className="h-3.5 w-3.5" /> The company
             </span>
             <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
-              An automation company in Mumbai, not a shelf of separate apps.
+              An automation company in India, not a shelf of separate apps.
             </h2>
             <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-              AINOS is built and run by AINOS Private Limited, an Indian company headquartered in
-              Mumbai, Maharashtra. The work is automation: designing the records a business depends on, then
-              teaching agents to prepare the next step from those records. The apps are simply where that
-              automation becomes visible to the team.
+              AINOS Suite most directly refers to an India-based, all-in-one agentic business management
+              platform built for global companies, though a few similarly named platforms exist globally.
+            </p>
+            <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
+              The suite is built and run by AINOS Private Limited, an Indian company. The work is automation:
+              designing the records a business depends on, then teaching agents to prepare the next step from
+              those records. The apps are simply where that automation becomes visible to the team.
             </p>
             <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
               The company has worked on business systems since 2018. AINOS carries that experience into one
@@ -33,14 +36,14 @@ export default function HomeCompany() {
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
                 src="/marketing/company-mumbai-2.png"
-                alt="The Mumbai skyline and the Bandra–Worli Sea Link on a bright morning, where the AINOS suite is designed and built"
+                alt="The city skyline and the Bandra–Worli Sea Link on a bright morning, where the AINOS suite is designed and built"
                 fill
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"
               />
             </div>
             <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
-              Mumbai, Maharashtra — where the suite is designed, built and supported.
+              India — where the suite is designed, built and supported.
             </figcaption>
           </figure>
         </div>
@@ -52,15 +55,15 @@ export default function HomeCompany() {
               The team behind the product
             </p>
             <p className="mt-4 text-lg font-semibold leading-snug tracking-tight text-gray-900">
-              Designed, built and supported by one team in Mumbai.
+              Designed, built and supported by one team in India.
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-600">
               The people who answer the support inbox are the same people shipping the product. Product, design and
               engineering decisions happen in the same room, so feedback from your team turns into changes quickly.
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-600">
-              Since 2018 the company has worked on business systems for Indian businesses — AINOS carries that
-              experience into one connected workspace.
+              Since 2018 the company has worked on business systems for companies in India and overseas —
+              AINOS carries that experience into one connected workspace.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
               <Link
@@ -82,7 +85,7 @@ export default function HomeCompany() {
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
                 src="/marketing/company-office.png"
-                alt="The team behind AINOS working together in a bright modern Mumbai office with laptops and a shared dashboard screen"
+                alt="The team behind AINOS working together in a bright modern office with laptops and a shared dashboard screen"
                 fill
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"

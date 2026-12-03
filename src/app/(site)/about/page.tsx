@@ -24,7 +24,7 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 export const metadata: Metadata = pageMetadata({
   title: 'About AINOS — Business Suite by AINOS Private Limited',
   description:
-    'AINOS is a unified business suite built in Mumbai by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOS is a unified business suite built in India by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
   keywords: ['about AINOS', 'AINOS Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
@@ -129,7 +129,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AINOS"
         title="One agentic system should replace seven disconnected tools."
-        description="AINOS is built in Mumbai by AINOS Private Limited. Every app works from the same customer, product and money records."
+        description="AINOS is built in India by AINOS Private Limited. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'About', href: '/about' },
@@ -139,7 +139,7 @@ export default function AboutPage() {
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
         image="/marketing/about-studio.png"
-        imageAlt="The sunlit AINOS office studio in Mumbai where the suite is designed and built"
+        imageAlt="The sunlit AINOS office studio where the suite is designed and built"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -311,7 +311,7 @@ export default function AboutPage() {
                 Built for how Indian businesses actually operate.
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-                AINOS is designed, built and supported by the AINOS Private Limited team in Mumbai. The same
+                AINOS is designed, built and supported by the AINOS Private Limited team in India. The same
                 company also powers Yurekh (Yurekh.com), its technology and marketing brand.
               </p>
 
@@ -336,14 +336,14 @@ export default function AboutPage() {
               <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
                 <Image
                   src="/marketing/office-tour.png"
-                  alt="A walkthrough view of the bright AINOS office in Mumbai with standing desks and a lavender feature wall"
+                  alt="A walkthrough view of the bright AINOS office with standing desks and a lavender feature wall"
                   fill
                   sizes="(min-width: 1024px) 460px, 100vw"
                   className="object-cover"
                 />
               </div>
               <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
-                The Mumbai office where the suite is designed, built and supported.
+                The AINOS office where the suite is designed, built and supported.
               </figcaption>
             </figure>
           </div>

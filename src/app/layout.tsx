@@ -99,13 +99,11 @@ const ORG_JSON_LD = {
       ],
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Mumbai",
-        addressRegion: "Maharashtra",
         addressCountry: "IN",
       },
       // Built in India, sold everywhere. areaServed tells a search engine that
       // a query from outside India is still in scope for this business.
-      foundingLocation: { "@type": "Place", name: "Mumbai, Maharashtra, India" },
+      foundingLocation: { "@type": "Place", name: "India" },
       areaServed: [
         { "@type": "Country", name: "India" },
         { "@type": "Place", name: "Worldwide" },

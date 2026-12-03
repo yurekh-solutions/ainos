@@ -19,7 +19,7 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 export const metadata: Metadata = pageMetadata({
   title: 'Contact AINOS — Sales, Support, Company',
   description:
-    'Contact the AINOS team for a product walkthrough, account support or a security and data request. AINOS is operated by AINOS Private Limited in Mumbai.',
+    'Contact the AINOS team for a product walkthrough, account support or a security and data request. AINOS is operated by AINOS Private Limited in India.',
   path: '/contact',
   keywords: ['contact AINOS', 'AINOS support', 'AINOS Private Limited contact', 'business software demo India'],
 });
@@ -75,7 +75,7 @@ export default function ContactPage() {
           '@type': 'ContactPage',
           name: 'Contact AINOS',
           description:
-            'Contact AINOS for product questions, account support, security and data requests. Operated by AINOS Private Limited in Mumbai, India.',
+            'Contact AINOS for product questions, account support, security and data requests. Operated by AINOS Private Limited in India.',
           url: absoluteUrl('/contact'),
           inLanguage: 'en-IN',
           mainEntity: {
@@ -86,8 +86,6 @@ export default function ContactPage() {
             email: COMPANY.email,
             address: {
               '@type': 'PostalAddress',
-              addressLocality: 'Mumbai',
-              addressRegion: 'Maharashtra',
               addressCountry: 'IN',
             },
             contactPoint: [

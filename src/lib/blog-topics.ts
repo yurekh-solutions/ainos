@@ -105,7 +105,7 @@ export const BLOG_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Who writes the AINOS guides?',
     answer:
-      'The AINOS Editorial Team, based in Mumbai, with input from the people who build the billing, CRM, payroll and inventory modules. Each guide names the rule or notification it relies on so you can check it yourself.',
+      'The AINOS Editorial Team, based in India, with input from the people who build the billing, CRM, payroll and inventory modules. Each guide names the rule or notification it relies on so you can check it yourself.',
   },
   {
     question: 'Do I need an AINOS account to read a guide?',

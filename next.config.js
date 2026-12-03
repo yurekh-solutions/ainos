@@ -41,7 +41,16 @@ const nextConfig = {
   async redirects() {
     // ainossuite.com is the canonical origin. The www subdomain renders the
     // same HTML, so search engines can index it separately. Send it to the apex.
+    // Legacy *.onrender.com hosts serve the same app too and are still listed
+    // in Google results, so every one of them 301s to the canonical domain -
+    // this consolidates the duplicate listings and retires the Render URLs.
     return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: '.*\\.onrender\\.com' }],
+        destination: 'https://ainossuite.com/:path*',
+        permanent: true,
+      },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www\\.ainossuite\\.com' }],

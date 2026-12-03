@@ -78,7 +78,7 @@ export default function SiteFooter({
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-600">
                 The business operating suite for finance, CRM, people, inventory, marketing and AI. Built by AINOS
-                Private Limited in Mumbai.
+                Private Limited in India.
               </p>
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500">
                 {SECTION_LINKS.map(({ label, href }) => (

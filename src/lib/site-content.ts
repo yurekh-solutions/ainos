@@ -154,7 +154,7 @@ export const MARKETING_ROUTES = [
 export const COMPANY = {
   name: 'AINOS Business Suite',
   legalName: 'AINOS Private Limited',
-  location: 'Mumbai, Maharashtra, India',
+  location: 'India',
   email: 'info.ainosio@gmail.com',
   website: 'https://ainossuite.com',
   tagline: 'One login. Every business workspace.',
