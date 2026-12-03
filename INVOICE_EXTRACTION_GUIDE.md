@@ -70,7 +70,7 @@ git push origin main
 ### Input Invoice (from DOC-20261015-WA0009.docx)
 ```
 SKY VISION & MULTIMEDIA
-Vithal Kung Bldg, Andheri West, Mumbai 400058
+Prestige Trade Tower, Palace Road, Bengaluru 560001
 PAN: AFXPJ4807L
 
 Consignee: Sanhita Creations

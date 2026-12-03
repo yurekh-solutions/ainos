@@ -3,15 +3,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Boxes,
   Building2,
   Check,
-  Contact2,
-  Headphones,
   LayoutGrid,
-  Megaphone,
-  ReceiptText,
-  Users,
 } from 'lucide-react';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
@@ -28,17 +22,6 @@ export const metadata: Metadata = pageMetadata({
 
 const ONE_PRICE = 3999;
 const TRIAL_DAYS = 14;
-
-const INCLUDED_APPS = [
-  { name: 'CRM', description: 'Contacts, deals, follow-ups and customers.', icon: Contact2 },
-  { name: 'Books', description: 'Invoices, products and payment tracking.', icon: ReceiptText },
-  { name: 'People', description: 'Employees, attendance, payroll and leave.', icon: Users },
-  { name: 'Inventory', description: 'Stock, warehouses and purchase orders.', icon: Boxes },
-  { name: 'Campaigns', description: 'Email campaigns, blog and content.', icon: Megaphone },
-  { name: 'Desk', description: 'Helpdesk tickets and customer support.', icon: Headphones },
-  { name: 'Projects', description: 'Projects, task boards and deadlines.', icon: LayoutGrid },
-  { name: 'AI Studio', description: '15 AI tools, the website builder, media studio and chat.', icon: LayoutGrid },
-];
 
 const COMPARISON = [
   { feature: 'GST invoicing and accounting', one: true, custom: true },
@@ -125,7 +108,7 @@ export default function PricingPage() {
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-2">
           <article className="relative flex flex-col rounded-[1.75rem] border-2 border-white/20 ainos-surface p-6 text-white shadow-2xl shadow-purple-950/20 sm:p-8 lg:-mt-4">
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#4c1d95] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
               Full suite
@@ -165,34 +148,6 @@ export default function PricingPage() {
               className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#4c1d95] transition-colors hover:bg-purple-50"
             >
               Start {TRIAL_DAYS}-day trial <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
-
-          <article className="flex flex-col rounded-[1.75rem] border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
-              <Boxes className="h-5 w-5 text-[#5b21b6]" />
-            </span>
-            <p className="mt-5 text-sm font-semibold text-gray-500">Everything included</p>
-            <h2 className="mt-1 text-[21px] font-semibold tracking-tight text-gray-950">Every app, one subscription</h2>
-            <p className="mt-3 text-sm leading-relaxed text-gray-600">
-              The suite is sold whole: the value is the connected records between departments, so there is no cheaper
-              per-app path to piece it together.
-            </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-gray-600">
-              {INCLUDED_APPS.map((app) => (
-                <li key={app.name} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                  <span>
-                    <span className="font-medium text-gray-900">{app.name}</span> — {app.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/business-suite"
-              className="mt-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
-            >
-              Explore the suite <ArrowRight className="h-4 w-4" />
             </Link>
           </article>
 
