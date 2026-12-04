@@ -17,9 +17,12 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          This Privacy Policy explains how AINOS Business Suite (&ldquo;AINOS&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo; or
-          &ldquo;our&rdquo;) collects, uses, shares, stores and protects personal data when you visit ainossuite.com, create an
-          account, or use any AINOS application, tool or related service (together, the &ldquo;Service&rdquo;).
+          This Privacy Policy explains how the AINOS Business Suite collects, uses, shares, stores and protects personal data
+          when you visit ainossuite.com, create an account, or use any AINOS application, tool or related service (together,
+          the &ldquo;Service&rdquo;). The Service is owned and operated by <strong>Yurekh Solutions Private Limited</strong>,
+          a company headquartered in Mumbai, India (&ldquo;Yurekh&rdquo;, the &ldquo;Company&rdquo;, &ldquo;we&rdquo;,
+          &ldquo;us&rdquo; or &ldquo;our&rdquo;). AINOS Private Limited is the technology and marketing brand powered by
+          Yurekh Solutions Private Limited.
         </p>
         <p>
           It is published in accordance with the Information Technology Act, 2000, the Information Technology (Reasonable Security
@@ -233,7 +236,7 @@ const sections: LegalSection[] = [
           name, registered email and a description of the issue.
         </p>
         <ul>
-          <li>Grievance Officer, AINOS Business Suite</li>
+          <li>Grievance Officer, AINOS Business Suite (operated by Yurekh Solutions Private Limited)</li>
           <li>Email: {mail}</li>
         </ul>
         <p>
@@ -258,6 +261,7 @@ const sections: LegalSection[] = [
     title: 'Contact us',
     content: (
       <ul>
+        <li>Operator: Yurekh Solutions Private Limited, Mumbai, India</li>
         <li>Email: {mail}</li>
         <li>Website: <a href="https://ainossuite.com">ainossuite.com</a></li>
       </ul>

@@ -17,9 +17,11 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          These Terms and Conditions (&ldquo;Terms&rdquo;) form a binding agreement between you and AINOS Business Suite
-          (&ldquo;AINOS&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) for the use of ainossuite.com and every
-          AINOS application, tool and related service (together, the &ldquo;Service&rdquo;).
+          These Terms and Conditions (&ldquo;Terms&rdquo;) form a binding agreement between you and <strong>Yurekh Solutions
+          Private Limited</strong>, a company headquartered in Mumbai, India that owns and operates AINOS Business Suite
+          (&ldquo;Yurekh&rdquo;, the &ldquo;Company&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) for the
+          use of ainossuite.com and every AINOS application, tool and related service (together, the &ldquo;Service&rdquo;).
+          AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited.
         </p>
         <p>
           By creating an account, clicking to accept, or using the Service, you agree to these Terms and to our{' '}
@@ -288,6 +290,7 @@ const sections: LegalSection[] = [
         <p>For questions or complaints about these Terms or the Service, contact:</p>
         <ul>
           <li>Grievance Officer, AINOS Business Suite</li>
+          <li>Operator: Yurekh Solutions Private Limited, Mumbai, India</li>
           <li>Email: {mail}</li>
           <li>Website: <a href="https://ainossuite.com">ainossuite.com</a></li>
         </ul>
