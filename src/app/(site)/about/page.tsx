@@ -22,11 +22,11 @@ import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About AINOS — Business Suite by AINOS Private Limited',
+  title: 'About AINOS — Business Suite by Yurekh Solutions Private Limited',
   description:
-    'AINOS is a unified business suite built by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOS is a unified business suite built by Yurekh Solutions Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
-  keywords: ['about AINOS', 'AINOS Private Limited', 'Indian agentic business suite company', 'business suite India'],
+  keywords: ['about AINOS', 'Yurekh Solutions Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
 
 const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.length, 0);
@@ -112,7 +112,7 @@ export default function AboutPage() {
           '@type': 'AboutPage',
           name: 'About AINOS',
           description:
-            'AINOS is a unified business suite from AINOS Private Limited, connecting finance, GST, CRM, inventory, people, marketing and AI for businesses worldwide.',
+            'AINOS is a unified business suite from Yurekh Solutions Private Limited, connecting finance, GST, CRM, inventory, people, marketing and AI for businesses worldwide.',
           url: absoluteUrl('/about'),
           mainEntity: { '@id': `${SITE_URL}/#organization` },
           publisher: { '@id': `${SITE_URL}/#organization` },
@@ -129,7 +129,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AINOS"
         title="One agentic system should replace seven disconnected tools."
-        description="AINOS is built by AINOS Private Limited. Every app works from the same customer, product and money records."
+        description="AINOS is built by Yurekh Solutions Private Limited. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'About', href: '/about' },
@@ -303,7 +303,7 @@ export default function AboutPage() {
                 />
                 <span aria-hidden="true" className="h-4 w-px bg-purple-200" />
                 <span className="text-sm text-gray-600">
-                  A product by <span className="font-semibold text-[#4c1d95]">AINOS Private Limited</span>
+                  A product by <span className="font-semibold text-[#4c1d95]">Yurekh Solutions Private Limited</span>
                 </span>
               </div>
 
@@ -311,7 +311,7 @@ export default function AboutPage() {
                 Built for how growing businesses actually operate.
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-                AINOS is designed, built and supported by the AINOS Private Limited team.
+                AINOS is designed, built and supported by the Yurekh Solutions Private Limited team.
               </p>
 
               <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -347,7 +347,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Yurekh — the technology and marketing brand powered by AINOS Private Limited. */}
+      {/* Yurekh Solutions — the company powering AINOS Private Limited, the technology and marketing brand. */}
       <section className="border-b border-purple-100/70 bg-white py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -378,7 +378,7 @@ export default function AboutPage() {
                 </div>
 
                 <p className="mt-5 inline-block rounded-full bg-purple-50 px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100">
-                  Powered by AINOS Private Limited
+                  The company powering AINOS Private Limited
                 </p>
               </div>
             </div>
@@ -387,7 +387,7 @@ export default function AboutPage() {
               <SectionHeading
                 eyebrow="The Yurekh brand"
                 title="One partner. Complete execution."
-                description="Yurekh Solutions Private Limited is the technology and marketing brand powered by AINOS Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
+                description="AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
               />
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
                 Teams that want one accountable partner from first launch to global scale get Yurekh's consulting and

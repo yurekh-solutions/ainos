@@ -78,6 +78,15 @@ const ORG_JSON_LD = {
       name: "AINOS",
       alternateName: ["AINOS Business Suite", "AINOS Suite", "ainossuite"],
       legalName: "AINOS Private Limited",
+      // AINOS Private Limited is the technology and marketing brand powered by
+      // Yurekh Solutions Private Limited — parentOrganization encodes that
+      // "powered by" relationship for search engines and AI answer engines.
+      parentOrganization: {
+        "@type": "Organization",
+        name: "Yurekh Solutions Private Limited",
+        legalName: "Yurekh Solutions Private Limited",
+        url: "https://yurekh.com/",
+      },
       url: SITE_URL,
       foundingDate: "2018",
       numberOfEmployees: { "@type": "QuantitativeValue", minValue: 51, maxValue: 200 },

@@ -19,9 +19,9 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 export const metadata: Metadata = pageMetadata({
   title: 'Contact AINOS — Sales, Support, Company',
   description:
-    'Contact the AINOS team for a product walkthrough, account support or a security and data request. AINOS is operated by AINOS Private Limited.',
+    'Contact the AINOS team for a product walkthrough, account support or a security and data request. AINOS is operated by Yurekh Solutions Private Limited.',
   path: '/contact',
-  keywords: ['contact AINOS', 'AINOS support', 'AINOS Private Limited contact', 'business software demo India'],
+  keywords: ['contact AINOS', 'AINOS support', 'Yurekh Solutions Private Limited contact', 'business software demo India'],
 });
 
 const CHANNELS = [
@@ -75,7 +75,7 @@ export default function ContactPage() {
           '@type': 'ContactPage',
           name: 'Contact AINOS',
           description:
-            'Contact AINOS for product questions, account support, security and data requests. Operated by AINOS Private Limited.',
+            'Contact AINOS for product questions, account support, security and data requests. Operated by Yurekh Solutions Private Limited.',
           url: absoluteUrl('/contact'),
           inLanguage: 'en-IN',
           mainEntity: {

@@ -358,7 +358,7 @@ footer b{color:var(--accent)}
   </div>
 </div></section>
 
-<footer><div class="container">© ${year} ${name}. All rights reserved. · Built with <b>AINOS</b> by AINOS Private Limited</div></footer>
+<footer><div class="container">© ${year} ${name}. All rights reserved. · Built with <b>AINOS</b> by Yurekh Solutions Private Limited</div></footer>
 </body>
 </html>`;
 }

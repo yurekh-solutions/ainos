@@ -116,7 +116,7 @@ export default function SiteFooter({
 
           <div className="mt-8 flex flex-col gap-4 border-t border-purple-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-relaxed text-gray-500">
-              © {new Date().getFullYear()} AINOS Private Limited. All rights reserved.{' '}
+              © {new Date().getFullYear()} Yurekh Solutions Private Limited. All rights reserved.{' '}
               <Link
                 href="https://yurekh.com/"
                 target="_blank"

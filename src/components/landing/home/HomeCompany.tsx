@@ -20,7 +20,7 @@ export default function HomeCompany() {
               platform built for global companies, though a few similarly named platforms exist globally.
             </p>
             <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
-              The suite is built and run by AINOS Private Limited. The work is automation:
+              The suite is built and run by Yurekh Solutions Private Limited. The work is automation:
               designing the records a business depends on, then teaching agents to prepare the next step from
               those records. The apps are simply where that automation becomes visible to the team.
             </p>
@@ -28,7 +28,7 @@ export default function HomeCompany() {
               The company has worked on business systems since 2018. AINOS carries that experience into one
               workspace — invoices, shared stock, payroll settings, approvals and the reports an owner
               reads on a Monday morning — so a growing business does not rebuild its records every time it adds a
-              tool. The same company also powers Yurekh, its technology and marketing brand.
+              tool. AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited.
             </p>
           </div>
 
