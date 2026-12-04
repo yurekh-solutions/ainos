@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Coins, TrendingUp, CreditCard, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
 
 interface CreditPack {
   credits: number;
@@ -56,6 +57,28 @@ export default function CreditsPage() {
   const [loading, setLoading] = useState(true);
   const [buying, setBuying] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [country, setCountry] = useState('IN');
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+  const countryPricing = getCountryPricing(country);
+  // Stripe rails for non-India when connected; otherwise everything rides
+  // Razorpay (international cards enabled in the Razorpay dashboard) and the
+  // USD catalog price is charged as its rupee equivalent.
+  const usesRazorpay = country === 'IN' || !gateways.stripe;
+
+  // Shared key with the marketing pricing page and the billing screen, so the
+  // chosen country follows the user across surfaces. India stays on Razorpay;
+  // every other market pays by card through Stripe.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved && COUNTRY_PRICING.some((c) => c.code === saved)) setCountry(saved);
+    } catch { /* private mode */ }
+  }, []);
+
+  const changeCountry = (code: string) => {
+    setCountry(code);
+    try { window.localStorage.setItem(CURRENCY_STORAGE_KEY, code); } catch { /* private mode */ }
+  };
 
   const refresh = useCallback(async () => {
     const creditsRes = await fetch('/api/billing/credits');
@@ -67,11 +90,13 @@ export default function CreditsPage() {
   useEffect(() => {
     let active = true;
     Promise.all([
+      fetch('/api/billing').then((r) => r.json()),
       fetch('/api/billing/credits').then((r) => r.json()),
       fetch('/api/billing/checkout').then((r) => r.json()),
     ])
-      .then(([creditsData, packsData]) => {
+      .then(([billData, creditsData, packsData]) => {
         if (!active) return;
+        setGateways(billData.gateways || { razorpay: false, stripe: false });
         setBalance(creditsData.balance || 0);
         setHistory(creditsData.history || []);
         setPacks(Array.isArray(packsData) ? packsData : []);
@@ -83,10 +108,41 @@ export default function CreditsPage() {
     };
   }, []);
 
+  // Returning from Stripe Checkout: confirm the session so the balance updates
+  // immediately; the webhook remains authoritative either way.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id');
+    if (params.get('payment') !== 'stripe' || !sessionId) return;
+    fetch(`/api/billing/stripe/verify?session_id=${encodeURIComponent(sessionId)}`)
+      .then((r) => r.json())
+      .then(async (result) => {
+        if (result.paid) {
+          setNotice({ ok: true, text: `${(result.credits || 0).toLocaleString()} credits added.` });
+          await refresh();
+        }
+        window.history.replaceState({}, '', window.location.pathname);
+      })
+      .catch(() => { /* silent — the webhook still settles */ });
+  }, [refresh]);
+
   const handleBuy = async (pack: CreditPack) => {
     setBuying(pack.credits);
     setNotice(null);
     try {
+      // Outside India the pack is charged natively in USD by card via Stripe —
+      // falling back to Razorpay (INR equivalent) until Stripe keys are added.
+      if (country !== 'IN' && gateways.stripe) {
+        const res = await fetch('/api/billing/stripe/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'credits', creditPackId: pack.credits, country }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) throw new Error(data.error || 'Could not start checkout');
+        window.location.href = data.url;
+        return;
+      }
       const res = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -195,6 +251,24 @@ export default function CreditsPage() {
         </div>
       )}
 
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <label className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Billing country</label>
+        <div className="inline-flex items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: 'hsl(var(--primary) / 0.3)' }}>
+          <img src={flagUrl(countryPricing.flag, 40)} alt="" className="w-5 h-auto rounded-sm" />
+          <select
+            value={country}
+            onChange={(e) => changeCountry(e.target.value)}
+            className="bg-transparent text-sm font-medium outline-none"
+            style={{ color: 'hsl(var(--foreground))' }}
+            aria-label="Billing country"
+          >
+            {COUNTRY_PRICING.map((c) => (
+              <option key={c.code} value={c.code}>{c.name} · {c.currency}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <h2 className="text-xl font-semibold mb-4" style={{ color: 'hsl(var(--foreground))' }}>Purchase Credits</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {packs.map((pack, i) => (
@@ -219,9 +293,14 @@ export default function CreditsPage() {
               {pack.credits.toLocaleString()} <span className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>credits</span>
             </p>
             <p className="font-semibold mt-2" style={{ color: 'hsl(var(--primary))' }}>${pack.price.toFixed(2)}</p>
-            {typeof pack.amountInr === 'number' && (
+            {usesRazorpay && typeof pack.amountInr === 'number' && (
               <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Charged as Rs.{pack.amountInr.toLocaleString('en-IN')}
+              </p>
+            )}
+            {!usesRazorpay && (
+              <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Charged in USD by card
               </p>
             )}
             <button

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { createOrder } from '@/lib/razorpay';
+import { createOrder, isRazorpayConfigured, USD_INR_RATE } from '@/lib/razorpay';
 import {
   listToolOfferingsForCompany,
   createToolCheckout,
@@ -56,10 +56,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Select at least one tool' }, { status: 400 });
     }
 
-    const intent = await createToolCheckout(ctx.companyId, selections, async (amountMinor, receipt) => {
-      const order = await createOrder(amountMinor, receipt);
-      return { id: order.id };
-    });
+    // The callback is the payment rail: pass one only when Razorpay is wired,
+    // otherwise createToolCheckout rides its dev-stub free activation.
+    const intent = await createToolCheckout(
+      ctx.companyId,
+      selections,
+      isRazorpayConfigured
+        ? async (amountMinor, receipt) => {
+            // The catalog is priced in USD but Razorpay settles in INR — without this
+            // conversion a $25 tool would be charged as Rs.25. The credit-pack flow
+            // makes the same conversion via packAmountMinor.
+            const order = await createOrder(Math.round((amountMinor / 100) * USD_INR_RATE) * 100, receipt);
+            return { id: order.id };
+          }
+        : undefined,
+    );
 
     return NextResponse.json({ ok: true, companyId: ctx.companyId, ...intent });
   } catch (error) {

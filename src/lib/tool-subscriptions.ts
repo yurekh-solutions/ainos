@@ -141,14 +141,15 @@ export interface CheckoutIntent {
 /**
  * Build one consolidated order across the requested tools: creates a pending
  * ToolSubscription per capability (upsert, since a tool is unique per company),
- * then a single Razorpay order for the total. If Razorpay isn't configured we
- * fall back to direct activation — mirroring the existing marketing-stub UX —
- * so this is testable on live before the payment account is connected.
+ * then a single payment-rail charge for the total via the createOrder callback
+ * (a Razorpay order or a Stripe checkout session — the callback is the rail).
+ * Only when no rail is passed do we fall back to direct activation, mirroring
+ * the existing marketing-stub UX, so this is testable before payments connect.
  */
 export async function createToolCheckout(
   companyId: string,
   selections: SelectionInput[],
-  createOrder: (amountMinor: number, receipt: string) => Promise<{ id: string }>,
+  createOrder?: (amountMinor: number, receipt: string) => Promise<{ id: string }>,
 ): Promise<CheckoutIntent> {
   const unique = dedupeSelections(selections);
   if (unique.length === 0) throw new Error('Select at least one tool');
@@ -208,9 +209,9 @@ export async function createToolCheckout(
     });
   }
 
-  // Razorpay not wired yet → activate immediately (same as marketing stub path).
-  const razorpayConfigured = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
-  if (!razorpayConfigured) {
+  // No payment rail passed (neither Razorpay nor a Stripe session creator) →
+  // activate immediately (same as marketing stub path).
+  if (!createOrder) {
     await settleToolSubscriptionsByCompany(companyId, lineItems.map((li) => li.key), 'dev_stub');
     return {
       orderId: null,

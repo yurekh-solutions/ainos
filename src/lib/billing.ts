@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 // ============ Types (previously from Mongoose Subscription model) ============
@@ -463,6 +464,54 @@ export async function activateSubscription(
   }
   const sub = await prisma.subscription.create({ data: createData });
   return mapSubscription(sub);
+}
+
+/**
+ * Activates or extends the AINOS One period after a Stripe subscription
+ * invoice is paid. The invoice id is the idempotency key: a redelivered event
+ * finds the same reference already recorded and does nothing. Renewals extend
+ * from the current period end so remaining paid days are never truncated; a
+ * lapsed subscription restarts from now. Same domain rule as the bank-transfer
+ * activation — 'one' unlocks every app — just settled by card instead.
+ */
+export async function settleOneSubscriptionPayment(
+  companyId: string,
+  paymentRef: string,
+  payment?: { amountMinor: number; currency: string },
+): Promise<{ activated: boolean }> {
+  const sub = await prisma.subscription.findFirst({
+    where: { companyId },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!sub) return { activated: false };
+  if (sub.paymentId === paymentRef) return { activated: false };
+
+  const now = new Date();
+  const base =
+    sub.status === 'active' && sub.currentPeriodEnd && sub.currentPeriodEnd > now
+      ? sub.currentPeriodEnd
+      : now;
+  const currentPeriodEnd = new Date(base);
+  currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + 1);
+
+  await prisma.subscription.update({
+    where: { id: sub.id },
+    data: {
+      status: 'active',
+      plan: 'one',
+      // `apps` is a nullable Json column — clearing it needs JsonNull, a plain
+      // null is rejected by the client.
+      apps: Prisma.JsonNull,
+      currentPeriodEnd,
+      startDate: sub.startDate ?? now,
+      paymentId: paymentRef,
+      paymentMethod: 'stripe',
+      ...(payment
+        ? { amount: payment.amountMinor / 100, currency: payment.currency.toUpperCase() }
+        : {}),
+    },
+  });
+  return { activated: true };
 }
 
 // ============ AI Studio Quotas (per user, per calendar month) ============

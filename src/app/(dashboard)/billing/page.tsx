@@ -3,7 +3,35 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Receipt, Mail, Crown, CheckCircle, Clock, Coins, Workflow, ArrowRight, Star, TrendingUp, CreditCard, Copy, Check, MessageCircle, Landmark, Component, Layers } from 'lucide-react';
+  Receipt, Mail, Crown, CheckCircle, Clock, Coins, Workflow, ArrowRight, Star, TrendingUp, CreditCard, Copy, Check, MessageCircle, Landmark, Component, Layers, Globe } from 'lucide-react';
+import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+
+type RazorpayInstance = { open: () => void };
+type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
+interface RazorpayResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+function loadRazorpay(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay) return resolve(true);
+    const existing = document.querySelector('script[data-razorpay]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.dataset.razorpay = 'true';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 // ─── Types ───────────────────────────────────────────────────────────
 
@@ -196,6 +224,36 @@ export default function BillingPage() {
   const [rupeeOrder, setRupeeOrder] = useState<RupeeOrder | null>(null);
   const [rupeeBusy, setRupeeBusy] = useState(false);
   const [rupeeError, setRupeeError] = useState<string | null>(null);
+  const [country, setCountry] = useState('IN');
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+  const countryPricing = getCountryPricing(country);
+  const isIndia = country === 'IN';
+
+  // The marketing pricing page stores the same key, so the country a visitor
+  // picked on the site carries into the dashboard and back.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved && COUNTRY_PRICING.some((c) => c.code === saved)) setCountry(saved);
+    } catch { /* private mode */ }
+  }, []);
+
+  const changeCountry = (code: string) => {
+    setCountry(code);
+    try { window.localStorage.setItem(CURRENCY_STORAGE_KEY, code); } catch { /* private mode */ }
+  };
+
+  /** International card rail: Stripe Checkout redirects, the browser verify call settles. */
+  const startStripeCheckout = async (payload: Record<string, unknown>) => {
+    const res = await fetch('/api/billing/stripe/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || 'Could not start checkout');
+    window.location.href = data.url;
+  };
 
   // Marketing UI tiers map to the activate-tools plan keys (category-level plan).
   const MARKETING_PLAN_KEYS: Record<string, string> = {
@@ -210,6 +268,7 @@ export default function BillingPage() {
       fetch('/api/billing/credits').then(r => r.ok ? r.json() : Promise.resolve({})),
     ]);
     setSubscription((billData as { subscription?: SubscriptionInfo }).subscription || null);
+    setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean } }).gateways || { razorpay: false, stripe: false });
     setCreditBalance((credData as { balance?: number }).balance || 0);
   };
 
@@ -259,22 +318,62 @@ export default function BillingPage() {
   const subscribeTool = async (key: string, edition: number, seats: number) => {
     setBusyTool(`${key}:${edition}`);
     try {
+      // Outside India the identical order is paid by card through Stripe Checkout.
+      if (country !== 'IN' && gateways.stripe) {
+        await startStripeCheckout({ kind: 'tools', country, selections: [{ key, edition, cycle, seats }] });
+        return;
+      }
       const res = await fetch('/api/billing/tools', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key, edition, cycle, seats }),
       });
       const data = await res.json();
-      if (res.ok) {
-        await Promise.all([refreshTools(), loadSnapshot()]);
-        alert(data.directlyActivated
-          ? 'Tool activated — unlocked for your workspace.'
-          : 'Order created — complete the payment to activate.');
-      } else {
+      if (!res.ok) {
         alert(data.error || 'Subscription failed');
+        return;
       }
-    } catch {
-      alert('Subscription failed');
+      // A Razorpay order was created — open the checkout modal now so the
+      // order actually gets paid instead of sitting pending forever. The
+      // browser verify (or the webhook) settles it; amount/currency come from
+      // the order itself, which is charged in INR from the USD catalog price.
+      if (data.orderId && data.keyId && !data.directlyActivated) {
+        const ready = await loadRazorpay();
+        if (!ready) throw new Error('The payment window could not load. Check your connection and retry.');
+        const Razorpay = (window as unknown as { Razorpay: RazorpayConstructor }).Razorpay;
+        const checkout = new Razorpay({
+          key: data.keyId,
+          name: 'AINOS',
+          description: Array.isArray(data.lineItems) && data.lineItems.length
+            ? data.lineItems.map((li: { label?: string }) => li.label || '').filter(Boolean).join(', ')
+            : 'AINOS tool subscription',
+          order_id: data.orderId,
+          theme: { color: '#4c1d95' },
+          handler: async (response: RazorpayResponse) => {
+            try {
+              const verifyRes = await fetch('/api/billing/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(response),
+              });
+              const result = await verifyRes.json();
+              if (!verifyRes.ok) throw new Error(result.error || 'Payment could not be confirmed');
+              await Promise.all([refreshTools(), loadSnapshot()]);
+            } catch { /* the webhook remains authoritative and settles shortly */ } finally {
+              setBusyTool(null);
+            }
+          },
+          modal: { ondismiss: () => setBusyTool(null) },
+        });
+        checkout.open();
+        return;
+      }
+      await Promise.all([refreshTools(), loadSnapshot()]);
+      alert(data.directlyActivated
+        ? 'Tool activated — unlocked for your workspace.'
+        : 'Order created — complete the payment to activate.');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Subscription failed');
     } finally {
       setBusyTool(null);
     }
@@ -355,7 +454,30 @@ export default function BillingPage() {
       setCreditPacks(Array.isArray(packsData) ? packsData as CreditPack[] : []);
       setToolSubs(Array.isArray((toolsData as { tools?: ToolInfo[] }).tools) ? (toolsData as { tools: ToolInfo[] }).tools : []);
       setWsSubs(Array.isArray((wsData as { workspaces?: WorkspaceInfo[] }).workspaces) ? (wsData as { workspaces: WorkspaceInfo[] }).workspaces : []);
+      setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean } }).gateways || { razorpay: false, stripe: false });
     }).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+  
+  // Returning from Stripe Checkout: confirm the session server-side so the
+  // purchase lands immediately; the webhook remains authoritative either way.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id');
+    if (params.get('payment') !== 'stripe' || !sessionId) return;
+    fetch(`/api/billing/stripe/verify?session_id=${encodeURIComponent(sessionId)}`)
+      .then((r) => r.json())
+      .then(async (result) => {
+        if (result.paid) {
+          await Promise.all([loadSnapshot(), refreshTools(), refreshWorkspaces()]);
+          alert(result.kind === 'credits'
+            ? `${(result.credits || 0).toLocaleString()} credits added.`
+            : result.kind === 'one'
+              ? 'Payment received — AINOS One activates within a minute.'
+              : 'Payment received — your subscription is active.');
+        }
+        window.history.replaceState({}, '', window.location.pathname);
+      })
+      .catch(() => { /* silent — the webhook still settles */ });
   }, []);
 
   const getPrice = (monthly: number, annual: number) =>
@@ -419,6 +541,23 @@ export default function BillingPage() {
             Annual <span className="text-xs ml-1 opacity-80">(save 17%)</span>
           </button>
         </div>
+
+        {/* Country / currency — picks the payment rail: India pays Razorpay/UPI,
+            everyone else pays by card in their local currency. */}
+        <div className="mt-3 inline-flex items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--card))' }}>
+          <img src={flagUrl(countryPricing.flag, 40)} alt="" className="w-5 h-auto rounded-sm" />
+          <select
+            value={country}
+            onChange={(e) => changeCountry(e.target.value)}
+            className="bg-transparent text-sm font-medium outline-none"
+            style={{ color: 'hsl(var(--foreground))' }}
+            aria-label="Billing country and currency"
+          >
+            {COUNTRY_PRICING.map((c) => (
+              <option key={c.code} value={c.code}>{c.name} · {c.currency}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* ── Current Subscription ───────────────────────────── */}
@@ -441,10 +580,10 @@ export default function BillingPage() {
         </div>
       )}
 
-      {/* ── AINOS ONE — the rupee company plan ──────────────
-          Priced per company, not per user, and paid by transfer. Kept apart
-          from the USD workspaces above on purpose: those bill seats through a
-          card, this one bills the whole suite through the bank. */}
+      {/* ── AINOS ONE — the whole suite, one price ──────────
+          Priced per company, not per user. Two rails on purpose: India pays by
+          bank transfer or UPI (reconciled by hand), every other market pays by
+          card in its own currency through Stripe. */}
       {bundle && (
         <div
           className="rounded-xl border-2 p-5 sm:p-6"
@@ -453,9 +592,13 @@ export default function BillingPage() {
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="flex-1 min-w-[240px]">
               <div className="flex items-center gap-2 mb-2">
-                <Landmark className="w-4 h-4 text-purple-500" />
+                {!isIndia && gateways.stripe ? <Globe className="w-4 h-4 text-purple-500" /> : <Landmark className="w-4 h-4 text-purple-500" />}
                 <p className="text-xs uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  For businesses in India
+                  {isIndia
+                    ? 'Pay by bank transfer or UPI'
+                    : gateways.stripe
+                      ? `Pay by card in ${countryPricing.currency}`
+                      : 'Pay by bank transfer'}
                 </p>
               </div>
               <h2 className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>{bundle.name}</h2>
@@ -464,7 +607,9 @@ export default function BillingPage() {
                 {[
                   `Every app in the suite (${bundle.apps.length} apps)`,
                   'One price for the company — add as many users as you need',
-                  'Paid by bank transfer or UPI, no card details taken',
+                  isIndia || !gateways.stripe
+                    ? 'Paid by bank transfer or UPI, no card details taken'
+                    : 'Paid by card — checkout secured by Stripe, cancel anytime',
                 ].map((line) => (
                   <li key={line} className="flex items-start gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
                     <CheckCircle className="w-4 h-4 mt-0.5 text-purple-500 shrink-0" />
@@ -476,7 +621,9 @@ export default function BillingPage() {
 
             <div className="text-left sm:text-right">
               <p className="text-3xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-                ₹{bundle.priceInr.toLocaleString('en-IN')}
+                {isIndia || !gateways.stripe
+                  ? `₹${bundle.priceInr.toLocaleString('en-IN')}`
+                  : formatOnePrice(countryPricing)}
               </p>
               <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>per month</p>
 
@@ -488,7 +635,7 @@ export default function BillingPage() {
                 <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/30">
                   <Clock className="w-3.5 h-3.5" /> Waiting for your transfer
                 </span>
-              ) : (
+              ) : isIndia || !gateways.stripe ? (
                 <button
                   onClick={() => requestRupeePlan('one')}
                   disabled={rupeeBusy}
@@ -497,10 +644,25 @@ export default function BillingPage() {
                 >
                   {rupeeBusy ? 'Sending…' : 'Choose AINOS One'} <ArrowRight className="w-4 h-4" />
                 </button>
+              ) : (
+                <button
+                  onClick={() => startStripeCheckout({ kind: 'one', country }).catch((e) => alert(e instanceof Error ? e.message : 'Checkout failed'))}
+                  disabled={!gateways.stripe}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                  style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}
+                >
+                  Pay {formatOnePrice(countryPricing)}/mo <ArrowRight className="w-4 h-4" />
+                </button>
               )}
               {subscription?.status === 'trialing' && subscription.plan !== 'one' && (
                 <p className="mt-2 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Your trial already includes everything in AINOS One.
+                </p>
+              )}
+              {!isIndia && !gateways.stripe && (
+                <p className="mt-2 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Card checkout for your country switches on the moment Stripe is connected —
+                  bank transfer works worldwide in the meantime.
                 </p>
               )}
             </div>
@@ -895,9 +1057,9 @@ export default function BillingPage() {
               <p className="text-2xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>{pack.credits.toLocaleString()}</p>
               <p className="text-xs mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>credits</p>
               <p className="text-lg font-bold text-purple-500">${pack.price.toFixed(2)}</p>
-              <button className="mt-2 w-full py-2 rounded-lg text-xs font-semibold border border-purple-500/30 text-purple-500 hover:bg-purple-500/10 transition-colors">
+              <Link href="/billing/credits" className="mt-2 w-full inline-flex justify-center py-2 rounded-lg text-xs font-semibold border border-purple-500/30 text-purple-500 hover:bg-purple-500/10 transition-colors">
                 Buy Now
-              </button>
+              </Link>
             </div>
           ))}
         </div>

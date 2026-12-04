@@ -8,6 +8,7 @@ import { ArrowRight, ArrowLeft, Check, Lock, ShieldCheck, Loader2, Users, Refres
 import { verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
 import { getWorkspaceOffering, ANNUAL_MONTHS_CHARGED, toolBlurb } from '@/lib/workspace-pricing';
+import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
 import { fadeUp } from '@/components/dashboard/kit';
 
 type Cycle = 'monthly' | 'annual';
@@ -63,12 +64,36 @@ export default function WorkspacePricingPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [country, setCountry] = useState('IN');
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+
+  // Shared key with the marketing pricing page and the billing screen, so the
+  // chosen country follows the user across surfaces. India stays on Razorpay;
+  // every other market pays by card through Stripe.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved && COUNTRY_PRICING.some((c) => c.code === saved)) setCountry(saved);
+    } catch { /* private mode */ }
+  }, []);
+
+  const changeCountry = (code: string) => {
+    setCountry(code);
+    try { window.localStorage.setItem(CURRENCY_STORAGE_KEY, code); } catch { /* private mode */ }
+  };
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/billing/workspaces');
-      if (!res.ok) return;
-      const data = await res.json();
+      const [wsRes, billRes] = await Promise.all([
+        fetch('/api/billing/workspaces'),
+        fetch('/api/billing'),
+      ]);
+      if (billRes.ok) {
+        const billData = await billRes.json();
+        if (billData.gateways) setGateways(billData.gateways);
+      }
+      if (!wsRes.ok) return;
+      const data = await wsRes.json();
       const found = (data.workspaces ?? []).find((w: { key: string }) => w.key === key);
       if (found?.subscription) setSub(found.subscription);
     } catch {
@@ -103,6 +128,19 @@ export default function WorkspacePricingPage() {
     setBusy(true);
     setNotice(null);
     try {
+      // Outside India the identical order is paid by card through Stripe Checkout,
+      // falling back to Razorpay (INR equivalent) until Stripe keys are added.
+      if (country !== 'IN' && gateways.stripe) {
+        const res = await fetch('/api/billing/stripe/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'workspaces', country, selections: [{ key, cycle, seats: safeSeats }] }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) throw new Error(data.error || 'Could not start checkout');
+        window.location.href = data.url;
+        return;
+      }
       const res = await fetch('/api/billing/workspaces', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -257,6 +295,23 @@ export default function WorkspacePricingPage() {
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Billing country — picks the payment rail: India pays Razorpay,
+                  everyone else pays by card through Stripe. */}
+              <label className="block text-xs font-medium text-neutral-600 mb-2">Billing country</label>
+              <div className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-3 py-2 mb-5">
+                <img src={flagUrl(getCountryPricing(country).flag, 40)} alt="" className="w-5 h-auto rounded-sm" />
+                <select
+                  value={country}
+                  onChange={(e) => changeCountry(e.target.value)}
+                  className="bg-transparent text-sm font-medium outline-none text-neutral-900"
+                  aria-label="Billing country"
+                >
+                  {COUNTRY_PRICING.map((c) => (
+                    <option key={c.code} value={c.code}>{c.name} · {c.currency}</option>
+                  ))}
+                </select>
               </div>
 
               {/* Seats */}

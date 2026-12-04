@@ -13,9 +13,14 @@ import {
   getAiUsage,
   type AppKey,
 } from '@/lib/billing';
+import { isRazorpayConfigured } from '@/lib/razorpay';
+import { isStripeConfigured } from '@/lib/stripe';
 
 // GET /api/billing — current subscription + app catalog
 export async function GET(req: NextRequest) {
+  // Which payment rails exist, so the billing screen can route India to
+  // Razorpay and everyone else to Stripe without probing dead endpoints.
+  const gateways = { razorpay: isRazorpayConfigured, stripe: isStripeConfigured };
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) {
@@ -39,7 +44,7 @@ export async function GET(req: NextRequest) {
     };
 
     if (!user?.companyId) {
-      return NextResponse.json({ subscription: null, apps: appsList, bundle });
+      return NextResponse.json({ subscription: null, apps: appsList, bundle, gateways });
     }
 
     const owner = session.user.id || session.user.email;
@@ -63,6 +68,7 @@ export async function GET(req: NextRequest) {
         : null,
       apps: appsList,
       bundle,
+      gateways,
       ai,
     });
   } catch (error) {
