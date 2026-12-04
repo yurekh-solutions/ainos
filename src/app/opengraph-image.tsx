@@ -23,7 +23,7 @@ export default function OpenGraphImage() {
       >
         <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: -2 }}>AINOS</div>
         <div style={{ fontSize: 44, fontWeight: 600, marginTop: 16, maxWidth: 980, lineHeight: 1.2 }}>
-          The business operating suite for Indian businesses
+          The business operating suite for global businesses
         </div>
         <div style={{ fontSize: 30, marginTop: 36, opacity: 0.85 }}>
           GST Invoicing · CRM · HR & Payroll · Inventory · Marketing · AI

@@ -10,7 +10,7 @@ import { COMPANY } from '@/lib/site-content';
 export const metadata: Metadata = pageMetadata({
   title: 'Careers — Work on AINOS at AINOS Private Limited',
   description:
-    'AINOS is built by a small team in India. See how we work, the role families we hire for, and how to send a profile for engineering, design, or implementation.',
+    'AINOS is built by a small, focused team. See how we work, the role families we hire for, and how to send a profile for engineering, design, or implementation.',
   path: '/careers',
   keywords: ['AINOS careers', 'AINOS Private Limited jobs', 'SaaS jobs India', 'startup jobs India'],
 });
@@ -107,7 +107,7 @@ export default function CareersPage() {
         imageAlt="A team collaborating in a bright modern office with laptops"
         eyebrow="Careers"
         title="Build the system a business runs on, not another dashboard."
-        description="AINOS is built by a small team in India. Every module touches money, tax or payroll for a real company, which sets the standard."
+        description="AINOS is built by a small, focused team. Every module touches money, tax or payroll for a real company, which sets the standard."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'Careers', href: '/careers' },
@@ -234,7 +234,7 @@ export default function CareersPage() {
             linkLabel="Meet the company"
           >
             <p>
-              AINOS is built by AINOS Private Limited in India. The people who answer the support inbox are the same
+              AINOS is built by AINOS Private Limited. The people who answer the support inbox are the same
               people shipping the product, which keeps feedback fast and honest.
             </p>
             <p>

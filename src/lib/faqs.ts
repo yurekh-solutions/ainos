@@ -24,7 +24,7 @@ const WHICH_APPS: FaqItem = {
 const INDIVIDUAL_APPS: FaqItem = {
   question: 'Can I choose individual apps instead of the full suite?',
   answer:
-    'AINOS One is the one subscription: at ₹3,999 per month it includes every app and AI Studio, so departments share connected data from day one.',
+    'AINOS One is the one subscription: it includes every app and AI Studio, so departments share connected data from day one. Pricing is shown in your local currency on the pricing page.',
 };
 
 const TALLY_IMPORT: FaqItem = {
@@ -66,7 +66,7 @@ const MULTI_COMPANY: FaqItem = {
 const WHO_FOR: FaqItem = {
   question: 'Who is AINOS built for?',
   answer:
-    'AINOS is built for Indian small and mid-sized businesses that have outgrown spreadsheets or a collection of unrelated tools. It fits service businesses, agencies, retailers, distributors, manufacturers and growing startups.',
+    'AINOS is built for small and mid-sized businesses that have outgrown spreadsheets or a collection of unrelated tools. It fits service businesses, agencies, retailers, distributors, manufacturers and growing startups.',
 };
 
 const GST_REPORTS: FaqItem = {
@@ -120,7 +120,7 @@ export const TRIAL: FaqItem = {
 export const PRICING: FaqItem = {
   question: 'How much does AINOS cost?',
   answer:
-    'AINOS One is ₹3,999 per month and includes every business app and AI Studio in one subscription. The pricing page lists what is included.',
+    'AINOS One includes every business app and AI Studio in one subscription, priced in your local currency. The pricing page lists what is included.',
 };
 
 export const CREDITS: FaqItem = {

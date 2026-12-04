@@ -169,7 +169,7 @@ export default function BlogListClient({ posts }: { posts: BlogPost[] }) {
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
                 {stats.guides} practical guides from the AINOS team on GST billing, collections, CRM,
                 payroll, inventory and getting found on Google and AI answers - written for small and
-                growing businesses in India.
+                growing businesses everywhere.
               </p>
 
               <div className="relative mt-7 max-w-xl">

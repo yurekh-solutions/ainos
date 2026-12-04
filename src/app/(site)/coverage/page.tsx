@@ -22,7 +22,7 @@ import { SplitShowcase } from '@/components/marketing/PageBlocks';
 export const metadata: Metadata = pageMetadata({
   title: 'Platform Coverage — GST, Payroll, Logistics',
   description:
-    'Twelve areas AINOS covers for Indian businesses: GST invoicing, Tally accounting, EPF and ESI payroll, inventory, dispatch, CRM, compliance and AI Studio.',
+    'Twelve areas AINOS covers for growing businesses: GST invoicing, Tally accounting, EPF and ESI payroll, inventory, dispatch, CRM, compliance and AI Studio.',
   path: '/coverage',
   keywords: [
     'business management platform India',

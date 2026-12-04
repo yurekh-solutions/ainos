@@ -29,7 +29,7 @@ export default async function PublicBlogPage() {
     name: 'AINOS Blog',
     url: `${SITE_URL}/blog`,
     description:
-      'Practical guides from the AINOS team on GST billing, CRM, SEO, AEO and AI automation for small and growing businesses in India.',
+      'Practical guides from the AINOS team on GST billing, CRM, SEO, AEO and AI automation for small and growing businesses everywhere.',
     inLanguage: 'en-IN',
     publisher: { '@id': `${SITE_URL}/#organization` },
     blogPost: items.map((post) => ({

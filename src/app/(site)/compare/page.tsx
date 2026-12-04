@@ -9,7 +9,7 @@ import { COMPARISONS } from '@/lib/comparisons';
 export const metadata: Metadata = pageMetadata({
   title: 'Compare AINOS — Tally, Zoho, Vyapar, Busy, ERPNext',
   description:
-    'Side-by-side comparisons of AINOS with the tools Indian businesses already run, including the cases where the other product is the better choice.',
+    'Side-by-side comparisons of AINOS with the tools growing businesses already run, including the cases where the other product is the better choice.',
   path: '/compare',
   keywords: ['AINOS comparison', 'business suite vs accounting software', 'Tally alternative', 'ERP comparison India'],
 });
@@ -43,7 +43,7 @@ export default function ComparePage() {
           url: absoluteUrl('/compare'),
           name: 'AINOS comparisons',
           description:
-            'How AINOS compares with the accounting, billing and ERP tools Indian businesses already use.',
+            'How AINOS compares with the accounting, billing and ERP tools growing businesses already use.',
           inLanguage: 'en-IN',
           isPartOf: { '@id': `${absoluteUrl('/')}#website` },
           mainEntity: {

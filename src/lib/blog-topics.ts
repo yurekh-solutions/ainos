@@ -98,14 +98,14 @@ export const START_HERE: { slug: string; step: string }[] = [
 // renders on the page and in FAQPage structured data, so the two cannot drift.
 export const BLOG_FAQ: { question: string; answer: string }[] = [
   {
-    question: 'Are these guides written for Indian businesses?',
+    question: 'Are these guides useful for businesses anywhere?',
     answer:
-      'Yes. Every guide is written from work the AINOS team does with Indian companies, so GST rules, statutory thresholds, rupee amounts and local buying habits are the default context. Topics that are universal practice, such as inventory formulas or follow-up cadences, are shown with Indian lead times and supplier behaviour.',
+      'Yes. The universal practice — pipeline habits, inventory formulas, follow-up cadences — applies in any market. Guides that involve GST quote the rules and thresholds explicitly, so you can check each one against the official notification.',
   },
   {
     question: 'Who writes the AINOS guides?',
     answer:
-      'The AINOS Editorial Team, based in India, with input from the people who build the billing, CRM, payroll and inventory modules. Each guide names the rule or notification it relies on so you can check it yourself.',
+      'The AINOS Editorial Team, with input from the people who build the billing, CRM, payroll and inventory modules. Each guide names the rule or notification it relies on so you can check it yourself.',
   },
   {
     question: 'Do I need an AINOS account to read a guide?',

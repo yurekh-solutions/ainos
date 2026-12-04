@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
     description:
-      'AINOS is an India-based agentic business suite from AINOS Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+      'AINOS is a global agentic business suite from AINOS Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
     path: '/',
     keywords: [
       'agentic business suite',
@@ -54,7 +54,7 @@ const WEBPAGE_JSON_LD = {
   url: absoluteUrl('/'),
   name: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
   description:
-    'AINOS is an India-based agentic business suite from AINOS Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+    'AINOS is a global agentic business suite from AINOS Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
   about: { '@id': `${absoluteUrl('/')}#organization` },
   isPartOf: { '@id': `${absoluteUrl('/')}#organization` },
   speakable: {

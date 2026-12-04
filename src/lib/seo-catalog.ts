@@ -30,7 +30,7 @@ export const SEO_SUITES: SeoSuite[] = [
   {
     slug: 'finance',
     name: 'AINOS Finance',
-    headline: 'GST invoicing, expenses and payments for Indian businesses',
+    headline: 'GST invoicing, expenses and payments for growing businesses',
     summary: 'Create GST-compliant invoices, quotations and challans, track expenses and chase pending payments from one finance workspace.',
     keywords: ['GST billing software', 'invoice software India', 'expense tracking', 'quotation software'],
     tools: [

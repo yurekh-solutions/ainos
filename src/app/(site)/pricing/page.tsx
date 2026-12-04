@@ -1,21 +1,22 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
   Building2,
   Check,
-  LayoutGrid,
 } from 'lucide-react';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import CurrencyPicker from '@/components/marketing/CurrencyPicker';
+import OnePriceCard from '@/components/marketing/OnePriceCard';
+import { COUNTRY_PRICING } from '@/lib/pricing-currencies';
 import { CHANGE_PLAN, CREDITS, CUSTOM_PLAN, PRICING, TRIAL } from '@/lib/faqs';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Pricing — AINOS One, Apps and AI Studio',
   description:
-    'AINOS pricing in INR: AINOS One at ₹3,999 per month. Every business app and AI Studio are included in one subscription. Start a 14-day trial.',
+    'AINOS pricing: AINOS One includes every business app and AI Studio in one subscription, priced in your local currency. Start a 14-day trial.',
   path: '/pricing',
   keywords: ['AINOS pricing', 'agentic business suite pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India'],
 });
@@ -67,7 +68,14 @@ export default function PricingPage() {
             priceCurrency: 'INR',
             lowPrice: ONE_PRICE,
             highPrice: ONE_PRICE,
-            offerCount: 1,
+            offerCount: COUNTRY_PRICING.length,
+            offers: COUNTRY_PRICING.map((country) => ({
+              '@type': 'Offer',
+              priceCurrency: country.currency,
+              price: country.price,
+              availability: 'https://schema.org/InStock',
+              url: absoluteUrl('/pricing'),
+            })),
             availability: 'https://schema.org/InStock',
             url: absoluteUrl('/pricing'),
           },
@@ -94,7 +102,7 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="One platform. One price. Everything included."
-        description="AINOS One is ₹3,999 per month — every business app and AI Studio in one subscription. A 14-day trial opens the complete suite first."
+        description="AINOS One includes every business app and AI Studio in one subscription, priced for your region. A 14-day trial opens the complete suite first."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'Pricing', href: '/pricing' },
@@ -108,48 +116,12 @@ export default function PricingPage() {
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mb-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
+          <p className="text-sm font-medium text-gray-500">Country &amp; currency</p>
+          <CurrencyPicker />
+        </div>
         <div className="grid gap-5 lg:grid-cols-2">
-          <article className="relative flex flex-col rounded-[1.75rem] border-2 border-white/20 ainos-surface p-6 text-white shadow-2xl shadow-purple-950/20 sm:p-8 lg:-mt-4">
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#4c1d95] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
-              Full suite
-            </span>
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-              <LayoutGrid className="h-5 w-5 text-purple-200" />
-            </span>
-            <span className="mt-5 inline-flex items-center gap-2">
-              <Image src="/ainos-alpha.png" alt="" width={24} height={24} className="h-6 w-6 rounded-lg bg-white/90 object-contain p-0.5" />
-              <span className="text-sm font-semibold text-purple-200">AINOS One</span>
-            </span>
-            <h2 className="mt-1 text-[21px] font-semibold tracking-tight">The complete business OS</h2>
-            <p className="mt-3 text-sm leading-relaxed text-purple-200/80">
-              Every app and AI Studio in one workspace, with one login and one connected set of business records.
-            </p>
-            <div className="mt-6">
-              <span className="text-4xl font-bold tracking-tight">₹{ONE_PRICE.toLocaleString('en-IN')}</span>
-              <span className="ml-1 text-sm text-purple-200/80">/ month</span>
-            </div>
-            <ul className="mt-6 space-y-2.5 text-sm text-purple-100/90">
-              {[
-                'All eight business apps',
-                'AI Studio and AI assistant tools',
-                'One customer, product and invoice record',
-                'Role-based team access',
-                'Shared reporting across departments',
-                `${TRIAL_DAYS}-day trial for new companies`,
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/auth/register"
-              className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#4c1d95] transition-colors hover:bg-purple-50"
-            >
-              Start {TRIAL_DAYS}-day trial <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
+          <OnePriceCard trialDays={TRIAL_DAYS} />
 
           <article className="flex flex-col rounded-[1.75rem] border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
@@ -246,8 +218,8 @@ export default function PricingPage() {
           <div className="lg:col-span-7">
             <ol className="space-y-3">
               {[
-                ['01', 'Start with AINOS One', 'One subscription at ₹3,999 per month covers every app and AI Studio for the whole team.'],
-                ['02', 'Review the monthly total', 'The price is shown in INR before you confirm — one line, no per-app arithmetic.'],
+                ['01', 'Start with AINOS One', 'One subscription covers every app and AI Studio for the whole team.'],
+                ['02', 'Review the monthly total', 'The price is shown in your local currency before you confirm — one line, no per-app arithmetic.'],
                 ['03', 'Activate and invite the team', 'Once active, invite the people who need access and assign the right roles.'],
               ].map(([step, title, description]) => (
                 <li key={step} className="flex gap-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">

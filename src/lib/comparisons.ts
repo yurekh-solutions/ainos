@@ -56,7 +56,7 @@ export const COMPARISONS: Comparison[] = [
     summary:
       'Tally starts from the voucher. AINOS starts from the bill, the order or the job, and the books follow.',
     intro:
-      'Most Indian businesses do not have an accounting problem. They have a problem that ends up in accounting: a bill raised at the counter, an order taken on the phone, stock that moved without anyone recording it. This page sets out where Tally is the right answer and where it is not.',
+      'Most businesses do not have an accounting problem. They have a problem that ends up in accounting: a bill raised at the counter, an order taken on the phone, stock that moved without anyone recording it. This page sets out where Tally is the right answer and where it is not.',
     builtAround: [
       {
         title: 'Double-entry first',
@@ -293,7 +293,7 @@ export const COMPARISONS: Comparison[] = [
     icon: Smartphone,
     metaTitle: 'AINOS vs Vyapar — When Billing Is Not Enough',
     metaDescription:
-      'A fair comparison of AINOS and Vyapar for Indian small businesses: where a phone billing app is the right size, and when stock, payroll and teams need one shared workspace.',
+      'A fair comparison of AINOS and Vyapar for small businesses: where a phone billing app is the right size, and when stock, payroll and teams need one shared workspace.',
     keywords: ['AINOS vs Vyapar', 'Vyapar alternative', 'GST billing app comparison India', 'billing software for small business India'],
     eyebrow: 'Comparison',
     headline: 'A billing app on a phone, or the business behind it?',
@@ -664,7 +664,7 @@ export const COMPARISONS: Comparison[] = [
     eyebrow: 'Comparison',
     headline: 'The spreadsheet is not the problem. Three copies of it are.',
     summary:
-      'Sheets and chat groups are how most Indian businesses actually run. This page is about when that stops being enough.',
+      'Sheets and chat groups are how most teams actually run. This page is about when that stops being enough.',
     intro:
       'Every business starts here, and there is nothing wrong with it. A sheet is flexible, everyone can open it, and it asks for no commitment. The failure is never the format. It is that a second copy appears, and then a third, and nobody knows which one is true.',
     builtAround: [

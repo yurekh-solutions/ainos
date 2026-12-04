@@ -7,7 +7,7 @@ import { escapeXml, plainText } from '@/lib/xml';
 import { renderFeedPreview } from '@/lib/rss-preview';
 
 const CHANNEL_TITLE = 'AINOS Blog';
-const CHANNEL_DESCRIPTION = 'Guides on GST billing, CRM, SEO and AI automation for Indian businesses';
+const CHANNEL_DESCRIPTION = 'Guides on GST billing, CRM, SEO and AI automation for growing businesses';
 
 // RSS Feed for blog syndication
 // Feed readers get the XML; a browser gets a readable preview of the same feed.

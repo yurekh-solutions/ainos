@@ -24,7 +24,7 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 export const metadata: Metadata = pageMetadata({
   title: 'About AINOS — Business Suite by AINOS Private Limited',
   description:
-    'AINOS is a unified business suite built in India by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOS is a unified business suite built by AINOS Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
   keywords: ['about AINOS', 'AINOS Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
@@ -79,9 +79,9 @@ const PRINCIPLES = [
   },
   {
     icon: ReceiptText,
-    title: 'India-first by design',
+    title: 'Compliance built in',
     description:
-      'GST splits, HSN and SAC codes, INR amounts, Tally workflows and Indian business terminology are part of the product, not an afterthought.',
+      'GST splits, HSN and SAC codes, multi-currency amounts, Tally-compatible exports and compliance-ready documents are part of the product, not an afterthought.',
   },
   {
     icon: Workflow,
@@ -112,7 +112,7 @@ export default function AboutPage() {
           '@type': 'AboutPage',
           name: 'About AINOS',
           description:
-            'AINOS is a unified business suite from AINOS Private Limited, connecting finance, GST, CRM, inventory, people, marketing and AI for Indian businesses.',
+            'AINOS is a unified business suite from AINOS Private Limited, connecting finance, GST, CRM, inventory, people, marketing and AI for businesses worldwide.',
           url: absoluteUrl('/about'),
           mainEntity: { '@id': `${SITE_URL}/#organization` },
           publisher: { '@id': `${SITE_URL}/#organization` },
@@ -129,7 +129,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AINOS"
         title="One agentic system should replace seven disconnected tools."
-        description="AINOS is built in India by AINOS Private Limited. Every app works from the same customer, product and money records."
+        description="AINOS is built by AINOS Private Limited. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'About', href: '/about' },
@@ -308,27 +308,24 @@ export default function AboutPage() {
               </div>
 
               <h2 className="mt-7 text-balance text-[22px] font-semibold leading-[1.25] tracking-tight text-gray-950 sm:text-[26px]">
-                Built for how Indian businesses actually operate.
+                Built for how growing businesses actually operate.
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-                AINOS is designed, built and supported by the AINOS Private Limited team in India. The same
-                company also powers Yurekh (Yurekh.com), its technology and marketing brand.
+                AINOS is designed, built and supported by the AINOS Private Limited team.
               </p>
 
               <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                <a
-                  href="https://yurekh.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4c1d95] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3b0f78]"
-                >
-                  Visit Yurekh <ArrowRight className="h-4 w-4" />
-                </a>
                 <Link
                   href="/contact"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4c1d95] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3b0f78]"
+                >
+                  Contact AINOS <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/features"
                   className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
                 >
-                  Contact AINOS
+                  Explore the platform
                 </Link>
               </div>
             </div>
@@ -346,6 +343,67 @@ export default function AboutPage() {
                 The AINOS office where the suite is designed, built and supported.
               </figcaption>
             </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* Yurekh — the technology and marketing brand powered by AINOS Private Limited. */}
+      <section className="border-b border-purple-100/70 bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Brand card first on small screens, right column on desktop */}
+            <div className="order-1 min-w-0 lg:order-2 lg:col-span-5">
+              <div className="rounded-3xl border border-gray-100 bg-[#fbfaff] p-6 shadow-sm sm:p-8">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 ring-1 ring-slate-800 sm:h-16 sm:w-16">
+                    <Image
+                      src="/yurekh-logo.webp"
+                      alt="Yurekh Solutions logo"
+                      width={44}
+                      height={44}
+                      className="h-10 w-10 object-contain sm:h-11 sm:w-11"
+                    />
+                  </div>
+                  <div className="min-w-0 leading-tight">
+                    <p className="text-xl font-semibold tracking-[0.14em] text-gray-900 sm:text-2xl">YUREKH</p>
+                    <p className="mt-1 text-[11px] font-medium tracking-[0.34em] text-teal-600 sm:text-xs">SOLUTIONS</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-purple-100 pt-6">
+                  <p className="text-sm font-semibold text-gray-950">Yurekh Solutions</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                    Global business building studio — consulting, technology, brand and go-to-market as one partner.
+                  </p>
+                </div>
+
+                <p className="mt-5 inline-block rounded-full bg-purple-50 px-4 py-1.5 text-xs font-semibold text-[#4c1d95] ring-1 ring-purple-100">
+                  Powered by AINOS Private Limited
+                </p>
+              </div>
+            </div>
+
+            <div className="order-2 min-w-0 lg:order-1 lg:col-span-7">
+              <SectionHeading
+                eyebrow="The Yurekh brand"
+                title="One partner. Complete execution."
+                description="Yurekh Solutions Private Limited is the technology and marketing brand powered by AINOS Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
+              />
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
+                Teams that want one accountable partner from first launch to global scale get Yurekh's consulting and
+                execution, while AINOS keeps the same business running in one connected workspace.
+              </p>
+              <div className="mt-8">
+                <a
+                  href="https://yurekh.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#4c1d95] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3b0f78]"
+                >
+                  Visit yurekh.com <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

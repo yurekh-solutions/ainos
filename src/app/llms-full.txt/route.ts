@@ -21,13 +21,13 @@ export function GET() {
   lines.push('# AINOS Business Suite — full product reference');
   lines.push('');
   lines.push(
-    '> AINOS Business Suite is an all-in-one agentic business suite built by AINOS Private Limited in India. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents. "Agentic" means the suite prepares the next step — it drafts the invoice, chases the overdue payment, assembles the GSTR-ready summary and suggests the follow-up — and a person approves what goes out.'
+    '> AINOS Business Suite is an all-in-one agentic business suite built by AINOS Private Limited. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents. "Agentic" means the suite prepares the next step — it drafts the invoice, chases the overdue payment, assembles the GSTR-ready summary and suggests the follow-up — and a person approves what goes out.'
   );
   lines.push('');
   lines.push(`Canonical site: ${SITE_URL}`);
   lines.push(`Suites: ${SEO_SUITES.length}`);
   lines.push(`Tools: ${TOOL_COUNT}`);
-  lines.push('Languages: en-IN, en (one edition, hreflang tagged for India and every other market)');
+  lines.push('Languages: en-IN, en (one edition, hreflang tagged, serves every market)');
   lines.push('Legal entity: AINOS Private Limited, India');
   lines.push('Support: info.ainosio@gmail.com');
   lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com); Yurekh, powered by AINOS Private Limited');
@@ -95,7 +95,7 @@ export function GET() {
 
   lines.push('### How much does AINOS cost?');
   lines.push(
-    'AINOS One, the full app set, is INR 3,999 per month and includes every business app and AI Studio in one subscription. New companies can start a 14-day AINOS One trial. Current prices are published at '
+    'AINOS One, the full app set, includes every business app and AI Studio in one subscription, priced in your local currency. New companies can start a 14-day AINOS One trial. Current prices are published at '
       + `${SITE_URL}/pricing`
   );
   lines.push('');
@@ -120,9 +120,9 @@ export function GET() {
   );
   lines.push('');
 
-  lines.push('### Can AINOS be used outside India?');
+  lines.push('### Can AINOS be used from any country?');
   lines.push(
-    'Yes. The product is developed in India and sold in INR, and the workspace runs in a browser from any country. Indian statutory features (GST, e-way bill fields, PF, ESI and professional tax settings in payroll) are the deepest part of the product; teams outside India use the invoicing, CRM, inventory, projects, helpdesk, commerce and AI modules.'
+    'Yes. The workspace runs in a browser from any country. Statutory depth — GST, e-way bill fields, PF, ESI and professional tax settings in payroll — is built for Indian operations; teams elsewhere use the invoicing, CRM, inventory, projects, helpdesk, commerce and AI modules.'
   );
   lines.push('');
 

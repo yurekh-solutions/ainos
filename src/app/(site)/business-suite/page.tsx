@@ -118,15 +118,15 @@ const COMPARISON = [
   {
     change: 'Cost',
     separate: 'Several subscriptions, billed and renewed separately.',
-    suite: 'One subscription from ₹3,999 per month for the full suite.',
+    suite: 'One subscription for the full suite — every app and AI Studio included.',
   },
 ];
 
 const POSITIONING = [
   {
     icon: MapPin,
-    title: 'Built in India',
-    body: 'AINOS is developed by AINOS Private Limited in India, and GST, Tally, e-way bill and payroll rules were part of the design from the first screen.',
+    title: 'Compliance built in',
+    body: 'AINOS is developed by AINOS Private Limited, and GST, Tally, e-way bill and payroll rules were part of the design from the first screen.',
   },
   {
     icon: Globe2,
@@ -245,9 +245,9 @@ const FAQS: FaqItem[] = [
       'A business suite covers the same ground as a small-business ERP: shared records for sales, purchasing, stock, people and finance. AINOS does that without a months-long implementation, and modules can be switched on one workflow at a time.',
   },
   {
-    question: 'Is AINOS only for Indian companies?',
+    question: 'Can companies in any country use AINOS?',
     answer:
-      'No. AINOS is built in India and is GST-native, which is why Indian teams adopt it quickly, but the workspace runs in a browser and can be used by teams anywhere. Pricing is published in INR and invoices apply Indian tax rules.',
+      'Yes. The workspace runs in a browser and is used by teams across time zones. GST, Tally, e-way bill and payroll compliance is built in for Indian operations, where those rules apply, and pricing is shown in your local currency on the pricing page.',
   },
   {
     question: 'How much does AINOS Business Suite cost?',
@@ -360,7 +360,7 @@ export default function BusinessSuitePage() {
               ))}
             </dl>
             <div className="mt-5 rounded-xl ainos-surface px-4 py-3 text-xs leading-relaxed text-purple-100/85">
-              Built in India by AINOS Private Limited. Priced in INR, used across time zones.
+              Built by AINOS Private Limited. Priced in your currency, used across time zones.
             </div>
           </div>
         }
@@ -590,9 +590,9 @@ export default function BusinessSuitePage() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <SectionHeading
-          eyebrow="Made in India, built for everywhere"
-          title="An Indian business suite that works outside India too."
-          description="AINOS was designed around Indian tax and payroll reality and is delivered as a browser workspace any team can use."
+          eyebrow="Built by one team, used everywhere"
+          title="One business suite that works everywhere."
+          description="AINOS ships compliance-ready invoicing and payroll out of the box and is delivered as a browser workspace any team can use."
         />
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {POSITIONING.map((item) => (

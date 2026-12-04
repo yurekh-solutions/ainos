@@ -48,7 +48,7 @@ export const INDUSTRIES: Industry[] = [
     icon: ShoppingBag,
     metaTitle: 'AINOS for Retail — Billing, Stock, Orders',
     metaDescription:
-      'Run counter billing, online orders, stock and GST invoices from one workspace. AINOS connects POS, eCommerce, inventory and finance for Indian retailers.',
+      'Run counter billing, online orders, stock and GST invoices from one workspace. AINOS connects POS, eCommerce, inventory and finance for retailers.',
     keywords: ['retail billing software', 'ecommerce management India', 'POS and inventory software', 'GST billing for shops'],
     eyebrow: 'Industry',
     headline: 'One stock position for the counter and the website.',
@@ -115,7 +115,7 @@ export const INDUSTRIES: Industry[] = [
     icon: Truck,
     metaTitle: 'AINOS for Wholesale — Orders and Stock',
     metaDescription:
-      'Track purchase orders, warehouses, sales orders and outstanding balances across a growing dealer network. Built for Indian wholesale and distribution teams.',
+      'Track purchase orders, warehouses, sales orders and outstanding balances across a growing dealer network. Built for wholesale and distribution teams.',
     keywords: ['distribution software India', 'wholesale billing software', 'purchase order software', 'dealer management'],
     eyebrow: 'Industry',
     headline: 'Margin lives in the details: rate, freight and outstanding.',
@@ -383,7 +383,7 @@ export const INDUSTRIES: Industry[] = [
     icon: Wrench,
     metaTitle: 'AINOS for Logistics and Field Operations',
     metaDescription:
-      'Dispatch field jobs, track maintenance, run a fleet and log quality or repair work, then bill from the same record. AINOS operations suite for Indian service teams.',
+      'Dispatch field jobs, track maintenance, run a fleet and log quality or repair work, then bill from the same record. AINOS operations suite for service teams.',
     keywords: ['field service software India', 'fleet maintenance software', 'job dispatch software', 'equipment rental software'],
     eyebrow: 'Industry',
     headline: 'Every job, vehicle and site on one schedule.',

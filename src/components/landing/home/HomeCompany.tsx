@@ -13,14 +13,14 @@ export default function HomeCompany() {
               <Building2 className="h-3.5 w-3.5" /> The company
             </span>
             <h2 className="mt-5 text-balance text-[26px] font-semibold tracking-tight text-gray-900 sm:text-[32px]">
-              An automation company in India, not a shelf of separate apps.
+              An automation company, not a shelf of separate apps.
             </h2>
             <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-              AINOS Suite most directly refers to an India-based, all-in-one agentic business management
+              AINOS Suite most directly refers to the all-in-one agentic business management
               platform built for global companies, though a few similarly named platforms exist globally.
             </p>
             <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
-              The suite is built and run by AINOS Private Limited, an Indian company. The work is automation:
+              The suite is built and run by AINOS Private Limited. The work is automation:
               designing the records a business depends on, then teaching agents to prepare the next step from
               those records. The apps are simply where that automation becomes visible to the team.
             </p>
@@ -42,9 +42,6 @@ export default function HomeCompany() {
                 className="object-cover"
               />
             </div>
-            <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
-              India — where the suite is designed, built and supported.
-            </figcaption>
           </figure>
         </div>
 
@@ -55,14 +52,14 @@ export default function HomeCompany() {
               The team behind the product
             </p>
             <p className="mt-4 text-lg font-semibold leading-snug tracking-tight text-gray-900">
-              Designed, built and supported by one team in India.
+              Designed, built and supported by one team.
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-600">
               The people who answer the support inbox are the same people shipping the product. Product, design and
               engineering decisions happen in the same room, so feedback from your team turns into changes quickly.
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-600">
-              Since 2018 the company has worked on business systems for companies in India and overseas —
+              Since 2018 the company has worked on business systems for companies across markets —
               AINOS carries that experience into one connected workspace.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">

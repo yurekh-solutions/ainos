@@ -426,7 +426,7 @@ export default function BlogArticleClient({ post, relatedPosts }: { post: BlogPo
               <div className="min-w-0">
                 <h3 className="text-lg font-bold text-gray-900">AINOS Editorial Team</h3>
                 <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                  Guides written and reviewed by the AINOS team at AINOS Private Limited in India.
+                  Guides written and reviewed by the AINOS team at AINOS Private Limited.
                   Every article is checked against current GST and DPDP guidance before it is published.
                 </p>
                 {updatedLabel && (
@@ -446,7 +446,7 @@ export default function BlogArticleClient({ post, relatedPosts }: { post: BlogPo
             <div className="min-w-0">
               <h3 className="font-bold text-gray-900 mb-1">About AINOS</h3>
               <p className="text-sm text-gray-600 mb-3">
-                AINOS is an AI-powered business suite for Indian businesses, covering GST invoicing, accounting, CRM, marketing and HR in one place.
+                AINOS is an AI-powered business suite for growing businesses, covering GST invoicing, accounting, CRM, marketing and HR in one place.
               </p>
               <Link
                 href="/features"
