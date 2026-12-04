@@ -1,16 +1,43 @@
 const CANONICAL_HOST = 'ainossuite.com';
-const ORIGIN_URL = `https://${CANONICAL_HOST}`;
-const CACHE_NAME = 'ainos-public-v1';
+const DEFAULT_ORIGIN = `https://${CANONICAL_HOST}`;
+
+// Which server answers for the app. Today the Render host; after any future
+// move it changes in the dashboard and no DNS record changes at all. It must
+// never name the hostname this worker itself serves, or every request loops.
+let ORIGIN_URL = DEFAULT_ORIGIN;
+
+const CACHE_NAME = 'ainos-public-v2';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const STALE_TTL_MS = 24 * 60 * 60 * 1000;
 const WARM_PATHS = [
   '/api/ping',
 ];
 
-const SIDE_SERVICES = [
-  `${ORIGIN_URL}/gst/api/v1/health`,
-  `${ORIGIN_URL}/extract/api/v1/health`,
+// Anonymous readers only browse these sections, so an edge copy of them is
+// safe and is what keeps the public site instant while the origin is starting.
+const PUBLIC_PATHS = [
+  '/',
+  '/blog',
+  '/pricing',
+  '/guides',
+  '/tools',
+  '/about',
+  '/contact',
+  '/legal',
+  '/launch-in-india',
 ];
+
+// Warming is limited to this window (IST) so the origin's monthly instance
+// hours stay far inside the free allowance instead of being spent 24/7.
+const WARM_FROM_HOUR_IST = 8;
+const WARM_TO_HOUR_IST = 22;
+
+function sideServices() {
+  return [
+    `${ORIGIN_URL}/gst/api/v1/health`,
+    `${ORIGIN_URL}/extract/api/v1/health`,
+  ];
+}
 
 const RENDER_SPLASH_RE = /APPLICATION\s+LOADING|WAKING\s+UP|ALLOCATING\s+COMPUTE|WELCOME\s+TO\s+AINOSSAAS/i;
 
@@ -32,7 +59,9 @@ function isAnonymousNavigation(request) {
 }
 
 function isCacheablePath(pathname) {
-  return pathname === '/';
+  return PUBLIC_PATHS.some(base => pathname === base
+    || pathname === `${base}/`
+    || (base !== '/' && pathname.startsWith(`${base}/`)));
 }
 
 function cacheKeyFor(url) {
@@ -87,6 +116,17 @@ function cleanResponse(response) {
   });
 }
 
+function isFresh(cached) {
+  return Date.now() - Number(cached.headers.get('x-ainos-cached-at') || 0) < CACHE_TTL_MS;
+}
+
+function asStale(cached) {
+  const headers = new Headers(cached.headers);
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  headers.set('x-ainos-shield', 'stale');
+  return new Response(cached.body, { status: cached.status, headers });
+}
+
 async function readCached(cache, key) {
   const cached = await cache.match(key);
   if (!cached) return null;
@@ -100,15 +140,17 @@ async function readCached(cache, key) {
 }
 
 async function fetchOrigin(request) {
-  const url = new URL(request.url);
-  url.hostname = CANONICAL_HOST;
-  return fetch(new Request(url.toString(), request), {
+  const incoming = new URL(request.url);
+  const target = new URL(ORIGIN_URL);
+  target.pathname = incoming.pathname;
+  target.search = incoming.search;
+  return fetch(new Request(target.toString(), request), {
     redirect: 'manual',
   });
 }
 
-async function refreshHomepage(cache, key) {
-  const response = await fetch(`${ORIGIN_URL}/`, {
+async function refreshPublic(cache, key, pathname) {
+  const response = await fetch(`${ORIGIN_URL}${pathname}`, {
     headers: { accept: 'text/html' },
     redirect: 'manual',
   });
@@ -133,12 +175,12 @@ async function proxy(request, ctx) {
     const cache = await caches.open(CACHE_NAME);
     const key = cacheKeyFor(url);
     const cached = await readCached(cache, key);
-    if (cached && Date.now() - Number(cached.headers.get('x-ainos-cached-at') || 0) < CACHE_TTL_MS) {
+    if (cached && isFresh(cached)) {
       return cached;
     }
     if (cached) {
-      ctx.waitUntil(refreshHomepage(cache, key).catch(() => {}));
-      return cached;
+      ctx.waitUntil(refreshPublic(cache, key, url.pathname).catch(() => {}));
+      return asStale(cached);
     }
   }
 
@@ -152,7 +194,12 @@ async function proxy(request, ctx) {
       if (isRenderSplash(body)) {
         if (cacheable) {
           const cache = await caches.open(CACHE_NAME);
-          ctx.waitUntil(refreshHomepage(cache, cacheKeyFor(url)).catch(() => {}));
+          const key = cacheKeyFor(url);
+          const stale = await readCached(cache, key);
+          ctx.waitUntil(refreshPublic(cache, key, url.pathname).catch(() => {}));
+          // A returning visitor gets the last real page instead of a loading
+          // screen; only a first visit with nothing cached sees the loader.
+          if (stale) return asStale(stale);
         }
         return unavailable(request);
       }
@@ -209,19 +256,42 @@ async function warmOne(url) {
 async function warmServices() {
   const targets = [
     ...WARM_PATHS.map(path => `${ORIGIN_URL}${path}`),
-    ...SIDE_SERVICES,
+    ...sideServices(),
   ];
   await Promise.allSettled(targets.map(warmOne));
 }
 
+function istHour(date) {
+  return new Date(date.getTime() + (5 * 60 + 30) * 60 * 1000).getUTCHours();
+}
+
+function withinWarmWindow(date) {
+  const hour = istHour(date);
+  return hour >= WARM_FROM_HOUR_IST && hour < WARM_TO_HOUR_IST;
+}
+
+function applyEnv(env) {
+  const configured = env && env.AINOS_ORIGIN
+    ? String(env.AINOS_ORIGIN).trim().replace(/\/+$/, '')
+    : '';
+  ORIGIN_URL = configured || DEFAULT_ORIGIN;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    applyEnv(env);
     return proxy(request, ctx);
   },
 
   async scheduled(controller, env, ctx) {
+    applyEnv(env);
+    const now = new Date();
+    if (!withinWarmWindow(now)) {
+      console.log('warm-skipped', 'outside waking window');
+      return;
+    }
     ctx.waitUntil(warmServices());
   },
 };
 
-export { isRenderSplash, isNavigation, isAnonymousNavigation, isCacheablePath };
+export { isRenderSplash, isNavigation, isAnonymousNavigation, isCacheablePath, withinWarmWindow };
