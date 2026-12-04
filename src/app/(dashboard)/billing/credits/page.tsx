@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Coins, TrendingUp, CreditCard, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+import { startPayuCheckout } from '@/lib/payu-redirect';
 
 interface CreditPack {
   credits: number;
@@ -58,7 +59,7 @@ export default function CreditsPage() {
   const [buying, setBuying] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [country, setCountry] = useState('IN');
-  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
   const countryPricing = getCountryPricing(country);
   // Stripe rails for non-India when connected; otherwise everything rides
   // Razorpay (international cards enabled in the Razorpay dashboard) and the
@@ -96,7 +97,7 @@ export default function CreditsPage() {
     ])
       .then(([billData, creditsData, packsData]) => {
         if (!active) return;
-        setGateways(billData.gateways || { razorpay: false, stripe: false });
+        setGateways(billData.gateways || { razorpay: false, stripe: false, payu: false });
         setBalance(creditsData.balance || 0);
         setHistory(creditsData.history || []);
         setPacks(Array.isArray(packsData) ? packsData : []);
@@ -126,6 +127,20 @@ export default function CreditsPage() {
       .catch(() => { /* silent — the webhook still settles */ });
   }, [refresh]);
 
+  // Returning from PayU: the callback has already settled (or rejected)
+  // server-side before PayU bounces the buyer here, so this only refreshes
+  // what the buyer sees.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') !== 'payu') return;
+    const success = params.get('status') === 'success';
+    setNotice(success
+      ? { ok: true, text: 'Payment received — your credits have been added.' }
+      : { ok: false, text: 'Payment failed or was not completed. Nothing was charged; try again or contact support.' });
+    if (success) refresh();
+    window.history.replaceState({}, '', window.location.pathname);
+  }, [refresh]);
+
   const handleBuy = async (pack: CreditPack) => {
     setBuying(pack.credits);
     setNotice(null);
@@ -141,6 +156,17 @@ export default function CreditsPage() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.url) throw new Error(data.error || 'Could not start checkout');
         window.location.href = data.url;
+        return;
+      }
+      // PayU sits between Stripe and the Razorpay fallback — the card rail
+      // that accepts Indian businesses without Stripe's invite wall.
+      if (country !== 'IN' && gateways.payu) {
+        const started = await startPayuCheckout(
+          { kind: 'credits', creditPackId: pack.credits },
+          (message) => setNotice({ ok: false, text: message }),
+        );
+        if (started) return; // navigating to PayU's hosted page
+        setBuying(null);
         return;
       }
       const res = await fetch('/api/billing/checkout', {

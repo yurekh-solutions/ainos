@@ -15,12 +15,14 @@ import {
 } from '@/lib/billing';
 import { isRazorpayConfigured } from '@/lib/razorpay';
 import { isStripeConfigured } from '@/lib/stripe';
+import { isPayuConfigured } from '@/lib/payu';
 
 // GET /api/billing — current subscription + app catalog
 export async function GET(req: NextRequest) {
   // Which payment rails exist, so the billing screen can route India to
-  // Razorpay and everyone else to Stripe without probing dead endpoints.
-  const gateways = { razorpay: isRazorpayConfigured, stripe: isStripeConfigured };
+  // Razorpay and everyone else to Stripe first, PayU second, without probing
+  // dead endpoints.
+  const gateways = { razorpay: isRazorpayConfigured, stripe: isStripeConfigured, payu: isPayuConfigured };
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) {

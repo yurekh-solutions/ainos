@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Receipt, Mail, Crown, CheckCircle, Clock, Coins, Workflow, ArrowRight, Star, TrendingUp, CreditCard, Copy, Check, MessageCircle, Landmark, Component, Layers, Globe } from 'lucide-react';
 import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+import { startPayuCheckout } from '@/lib/payu-redirect';
 
 type RazorpayInstance = { open: () => void };
 type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
@@ -225,7 +226,7 @@ export default function BillingPage() {
   const [rupeeBusy, setRupeeBusy] = useState(false);
   const [rupeeError, setRupeeError] = useState<string | null>(null);
   const [country, setCountry] = useState('IN');
-  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
   const countryPricing = getCountryPricing(country);
   const isIndia = country === 'IN';
 
@@ -268,7 +269,7 @@ export default function BillingPage() {
       fetch('/api/billing/credits').then(r => r.ok ? r.json() : Promise.resolve({})),
     ]);
     setSubscription((billData as { subscription?: SubscriptionInfo }).subscription || null);
-    setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean } }).gateways || { razorpay: false, stripe: false });
+    setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean; payu: boolean } }).gateways || { razorpay: false, stripe: false, payu: false });
     setCreditBalance((credData as { balance?: number }).balance || 0);
   };
 
@@ -321,6 +322,16 @@ export default function BillingPage() {
       // Outside India the identical order is paid by card through Stripe Checkout.
       if (country !== 'IN' && gateways.stripe) {
         await startStripeCheckout({ kind: 'tools', country, selections: [{ key, edition, cycle, seats }] });
+        return;
+      }
+      // PayU sits between Stripe and the Razorpay fallback — the card rail that
+      // accepts Indian businesses without Stripe's invite wall.
+      if (country !== 'IN' && gateways.payu) {
+        const started = await startPayuCheckout(
+          { kind: 'tools', selections: [{ key, edition, cycle, seats }] },
+          (message) => alert(message),
+        );
+        if (started) return; // navigating to PayU's hosted page
         return;
       }
       const res = await fetch('/api/billing/tools', {
@@ -454,7 +465,7 @@ export default function BillingPage() {
       setCreditPacks(Array.isArray(packsData) ? packsData as CreditPack[] : []);
       setToolSubs(Array.isArray((toolsData as { tools?: ToolInfo[] }).tools) ? (toolsData as { tools: ToolInfo[] }).tools : []);
       setWsSubs(Array.isArray((wsData as { workspaces?: WorkspaceInfo[] }).workspaces) ? (wsData as { workspaces: WorkspaceInfo[] }).workspaces : []);
-      setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean } }).gateways || { razorpay: false, stripe: false });
+      setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean; payu: boolean } }).gateways || { razorpay: false, stripe: false, payu: false });
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
   
@@ -478,6 +489,18 @@ export default function BillingPage() {
         window.history.replaceState({}, '', window.location.pathname);
       })
       .catch(() => { /* silent — the webhook still settles */ });
+  }, []);
+
+  // Returning from PayU: the callback settles (or rejects) server-side before
+  // PayU bounces the buyer here, so this only refreshes what they see.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') !== 'payu') return;
+    alert(params.get('status') === 'success'
+      ? 'Payment received — your purchase is active.'
+      : 'Payment failed or was not completed. Nothing was settled; try again or contact support.');
+    Promise.all([loadSnapshot(), refreshTools(), refreshWorkspaces()]);
+    window.history.replaceState({}, '', window.location.pathname);
   }, []);
 
   const getPrice = (monthly: number, annual: number) =>

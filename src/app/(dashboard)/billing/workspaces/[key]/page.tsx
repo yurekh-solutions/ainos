@@ -9,6 +9,7 @@ import { verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
 import { getWorkspaceOffering, ANNUAL_MONTHS_CHARGED, toolBlurb } from '@/lib/workspace-pricing';
 import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+import { startPayuCheckout } from '@/lib/payu-redirect';
 import { fadeUp } from '@/components/dashboard/kit';
 
 type Cycle = 'monthly' | 'annual';
@@ -65,7 +66,7 @@ export default function WorkspacePricingPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [country, setCountry] = useState('IN');
-  const [gateways, setGateways] = useState({ razorpay: false, stripe: false });
+  const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
 
   // Shared key with the marketing pricing page and the billing screen, so the
   // chosen country follows the user across surfaces. India stays on Razorpay;
@@ -107,6 +108,20 @@ export default function WorkspacePricingPage() {
     return () => { active = false; };
   }, [refresh]);
 
+  // Returning from PayU: the callback has already settled (or rejected)
+  // server-side before PayU bounces the buyer here, so this only refreshes
+  // what the buyer sees.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') !== 'payu') return;
+    const success = params.get('status') === 'success';
+    setNotice(success
+      ? { ok: true, text: 'Payment received — your workspace is unlocking.' }
+      : { ok: false, text: 'Payment failed or was not completed. Nothing was charged; try again or contact support.' });
+    if (success) refresh();
+    window.history.replaceState({}, '', window.location.pathname);
+  }, [refresh]);
+
   if (!vertical || !offering) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
@@ -139,6 +154,17 @@ export default function WorkspacePricingPage() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.url) throw new Error(data.error || 'Could not start checkout');
         window.location.href = data.url;
+        return;
+      }
+      // PayU sits between Stripe and the Razorpay fallback — the card rail
+      // that accepts Indian businesses without Stripe's invite wall.
+      if (country !== 'IN' && gateways.payu) {
+        const started = await startPayuCheckout(
+          { kind: 'workspaces', selections: [{ key, cycle, seats: safeSeats }] },
+          (message) => setNotice({ ok: false, text: message }),
+        );
+        if (started) return; // navigating to PayU's hosted page
+        setBusy(false);
         return;
       }
       const res = await fetch('/api/billing/workspaces', {
