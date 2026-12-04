@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { expireToolSubscriptions } from '@/lib/tool-subscriptions';
 import { expireWorkspaceSubscriptions } from '@/lib/workspace-subscriptions';
+import { sendRenewalReminders } from '@/lib/renewal-reminders';
 import { cronAuthorized, cronRejected } from '@/lib/security';
 
 // POST/GET /api/cron/refresh-credits — monthly credit refill + expiry downgrade.
@@ -109,6 +110,11 @@ async function run() {
   //    Company.enabledVerticals so the à-la-carte workspaces re-lock.
   const wsExpiry = await expireWorkspaceSubscriptions(now);
 
+  // 5) Renewal reminders: nudge owners whose prepaid period ends within three
+  //    days. The prepaid model never auto-debits, so without this nudge a
+  //    lapse is silent churn. Purely additive — nothing above is touched.
+  const reminders = await sendRenewalReminders(now);
+
   return {
     expired: downgraded,
     refilled,
@@ -116,6 +122,7 @@ async function run() {
     toolSubsCompanies: toolExpiry.companies,
     workspaceSubsExpired: wsExpiry.expired,
     workspaceSubsCompanies: wsExpiry.companies,
+    renewalReminders: reminders,
   };
 }
 
