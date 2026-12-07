@@ -226,6 +226,7 @@ export default function BillingPage() {
   const [rupeeOrder, setRupeeOrder] = useState<RupeeOrder | null>(null);
   const [rupeeBusy, setRupeeBusy] = useState(false);
   const [rupeeError, setRupeeError] = useState<string | null>(null);
+  const [transferClaim, setTransferClaim] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   const [country, setCountry] = useState('IN');
   const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
   const countryPricing = getCountryPricing(country);
@@ -436,6 +437,7 @@ export default function BillingPage() {
   const requestRupeePlan = async (mode: 'one' | 'apps') => {
     setRupeeBusy(true);
     setRupeeError(null);
+    setTransferClaim('idle');
     try {
       const res = await fetch('/api/billing', {
         method: 'POST',
@@ -453,6 +455,28 @@ export default function BillingPage() {
       setRupeeError('Could not place the request. Please try again.');
     } finally {
       setRupeeBusy(false);
+    }
+  };
+
+  /**
+   * The bank cannot tell the app when money lands, so after transferring the
+   * buyer says so here: the claim is recorded against the company and the
+   * platform owner gets an email with everything needed to match the deposit
+   * and switch the plan on. The WhatsApp link below stays as a backup channel.
+   */
+  const notifyTransferSent = async () => {
+    if (!rupeeOrder || transferClaim === 'busy') return;
+    setTransferClaim('busy');
+    try {
+      const res = await fetch('/api/billing/transfer-claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: rupeeOrder.label, amountInr: rupeeOrder.amountInr }),
+      });
+      if (!res.ok) throw new Error('transfer claim failed');
+      setTransferClaim('sent');
+    } catch {
+      setTransferClaim('error');
     }
   };
 
@@ -782,15 +806,35 @@ export default function BillingPage() {
                   or less than this selection.
                 </p>
               )}
-              <a
-                href={rupeeOrder.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-white"
-                style={{ background: '#128c7e' }}
-              >
-                <MessageCircle className="w-4 h-4" /> Send the transfer details to us
-              </a>
+              <div className="mt-3 flex flex-col items-start gap-2">
+                {transferClaim === 'sent' ? (
+                  <p className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: '#047857' }}>
+                    <CheckCircle className="w-4 h-4" /> Notified — we'll verify the transfer and switch
+                    {' '}{rupeeOrder.label} on.
+                  </p>
+                ) : (
+                  <button
+                    onClick={notifyTransferSent}
+                    disabled={transferClaim === 'busy'}
+                    className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+                    style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}
+                  >
+                    {transferClaim === 'busy' ? 'Notifying…' : "I've sent the transfer"}
+                  </button>
+                )}
+                {transferClaim === 'error' && (
+                  <p className="text-xs text-rose-600">Could not notify just now — try again or use WhatsApp below.</p>
+                )}
+                <a
+                  href={rupeeOrder.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                  style={{ color: '#047857' }}
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> Or send the details on WhatsApp
+                </a>
+              </div>
             </div>
           )}
         </div>
