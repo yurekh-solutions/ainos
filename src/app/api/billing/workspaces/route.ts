@@ -40,6 +40,9 @@ export async function POST(req: NextRequest) {
     const raw: unknown[] = Array.isArray(body?.selections)
       ? body.selections
       : [body];
+    // One billing market per order: the client sends body-level country (its
+    // saved picker value); per-item values are honoured if a caller sets them.
+    const country = typeof body?.country === 'string' ? body.country : undefined;
 
     const selections: WorkspaceSelectionInput[] = raw
       .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
@@ -47,6 +50,7 @@ export async function POST(req: NextRequest) {
         key: String(x.key ?? ''),
         cycle: (x.cycle === 'annual' ? 'annual' : 'monthly') as WorkspaceCycle,
         seats: x.seats === undefined ? undefined : Number(x.seats),
+        country: typeof x.country === 'string' ? x.country : country,
       }))
       .filter((s) => s.key);
 
@@ -60,11 +64,14 @@ export async function POST(req: NextRequest) {
       ctx.companyId,
       selections,
       isRazorpayConfigured
-        ? async (amountMinor, receipt) => {
-            // The catalog is priced in USD but Razorpay settles in INR — without this
-            // conversion a $25 workspace would be charged as Rs.25. The credit-pack
-            // flow makes the same conversion via packAmountMinor.
-            const order = await createOrder(Math.round((amountMinor / 100) * USD_INR_RATE) * 100, receipt);
+        ? async (amountMinor, receipt, currency) => {
+            // Razorpay settles in INR. India intents already carry INR paise; USD
+            // intents convert at the configured rate so a $25 workspace is not
+            // charged as Rs.25 (the credit-pack flow does the same via packAmountMinor).
+            const chargeMinor = currency === 'INR'
+              ? amountMinor
+              : Math.round((amountMinor / 100) * USD_INR_RATE) * 100;
+            const order = await createOrder(chargeMinor, receipt);
             return { id: order.id };
           }
         : undefined,

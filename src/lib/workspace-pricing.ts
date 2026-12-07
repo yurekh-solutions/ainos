@@ -13,8 +13,10 @@ export interface WorkspaceOffering {
   /** Vertical key from @/lib/verticals — the thing the entitlement engine gates on. */
   key: string;
   label: string;
-  /** USD per seat, per month. */
+  /** USD per seat, per month — the international price point. */
   monthlyUsd: number;
+  /** India price point in ₹ per seat, per month — set per market, never FX-converted. */
+  monthlyInr: number;
 }
 
 /** Billing currency for the whole à-la-carte workspace menu. */
@@ -23,20 +25,26 @@ export const WORKSPACE_CURRENCY = 'USD';
 /** Annual = 10 months charged (2 months free), mirroring the module/tool plans. */
 export const ANNUAL_MONTHS_CHARGED = 10;
 
-/** Curated workspace menu. Every key MUST be a real vertical key. */
+/** Curated workspace menu. Every key MUST be a real vertical key.
+ *
+ * India price points follow the local market (Zoho Books ₹749–₹2,999 per org,
+ * Zoho CRM ₹800+ per user, Vyapar ₹3,399+ per YEAR), so the entry rungs stay
+ * reachable for Indian SMBs while AINOS One (₹3,999 flat for the whole team)
+ * remains the better deal from roughly four seats upwards.
+ */
 export const WORKSPACE_OFFERINGS: WorkspaceOffering[] = [
-  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29 },
-  { key: 'supply', label: 'AINOS Supply Chain', monthlyUsd: 25 },
-  { key: 'people', label: 'AINOS People', monthlyUsd: 20 },
-  { key: 'support', label: 'AINOS Support', monthlyUsd: 18 },
-  { key: 'workspace', label: 'AINOS Workspace', monthlyUsd: 15 },
-  { key: 'finance', label: 'AINOS Finance', monthlyUsd: 39 },
-  { key: 'billing', label: 'AINOS Accounting', monthlyUsd: 29 },
-  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 45 },
-  { key: 'ecommerce', label: 'AINOS eCommerce', monthlyUsd: 29 },
-  { key: 'pos', label: 'AINOS Point of Sale', monthlyUsd: 15 },
-  { key: 'manufacturing', label: 'AINOS Manufacturing', monthlyUsd: 32 },
-  { key: 'operations', label: 'AINOS Operations', monthlyUsd: 22 },
+  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29, monthlyInr: 999 },
+  { key: 'supply', label: 'AINOS Supply Chain', monthlyUsd: 25, monthlyInr: 799 },
+  { key: 'people', label: 'AINOS People', monthlyUsd: 20, monthlyInr: 799 },
+  { key: 'support', label: 'AINOS Support', monthlyUsd: 18, monthlyInr: 599 },
+  { key: 'workspace', label: 'AINOS Workspace', monthlyUsd: 15, monthlyInr: 499 },
+  { key: 'finance', label: 'AINOS Finance', monthlyUsd: 39, monthlyInr: 1299 },
+  { key: 'billing', label: 'AINOS Accounting', monthlyUsd: 29, monthlyInr: 999 },
+  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 45, monthlyInr: 1499 },
+  { key: 'ecommerce', label: 'AINOS eCommerce', monthlyUsd: 29, monthlyInr: 999 },
+  { key: 'pos', label: 'AINOS Point of Sale', monthlyUsd: 15, monthlyInr: 499 },
+  { key: 'manufacturing', label: 'AINOS Manufacturing', monthlyUsd: 32, monthlyInr: 1499 },
+  { key: 'operations', label: 'AINOS Operations', monthlyUsd: 22, monthlyInr: 599 },
 ];
 
 export function getWorkspaceOffering(key: string): WorkspaceOffering | null {
@@ -154,4 +162,40 @@ export function workspacePriceMinor(key: string, cycle: WorkspaceCycle, seats = 
   const monthly = workspaceMonthlyUsd(key, seats);
   const usd = cycle === 'annual' ? monthly * ANNUAL_MONTHS_CHARGED : monthly;
   return Math.round(usd * 100);
+}
+
+// ---- Market-aware pricing (India pays the INR price points; everywhere else USD) ----
+
+export type WorkspaceCurrency = 'INR' | 'USD';
+
+/** Currency a workspace is charged in for a market. */
+export function workspaceCurrencyFor(country: string | null | undefined): WorkspaceCurrency {
+  return country === 'IN' ? 'INR' : 'USD';
+}
+
+/** Monthly total for a workspace in the market's currency, honouring seat count. */
+export function workspaceMonthlyForCountry(
+  country: string | null | undefined,
+  key: string,
+  seats = 1,
+): { currency: WorkspaceCurrency; monthly: number } {
+  const offering = getWorkspaceOffering(key);
+  if (!offering) return { currency: workspaceCurrencyFor(country), monthly: 0 };
+  const n = normWorkspaceSeats(seats);
+  if (workspaceCurrencyFor(country) === 'INR') {
+    return { currency: 'INR', monthly: offering.monthlyInr * n };
+  }
+  return { currency: 'USD', monthly: offering.monthlyUsd * n };
+}
+
+/** Charge for a workspace in minor units (paise/cents) of the market's currency. */
+export function workspaceChargeMinorForCountry(
+  country: string | null | undefined,
+  key: string,
+  cycle: WorkspaceCycle,
+  seats = 1,
+): { currency: WorkspaceCurrency; minor: number } {
+  const { currency, monthly } = workspaceMonthlyForCountry(country, key, seats);
+  const total = cycle === 'annual' ? monthly * ANNUAL_MONTHS_CHARGED : monthly;
+  return { currency, minor: Math.round(total * 100) };
 }

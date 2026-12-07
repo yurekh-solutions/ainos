@@ -80,6 +80,7 @@ interface WorkspaceInfo {
   key: string;
   label: string;
   monthlyUsd: number;
+  monthlyInr: number;
   subscription: { status: string; billingCycle: string; currentPeriodEnd?: string | null; seats: number } | null;
 }
 
@@ -825,7 +826,7 @@ export default function BillingPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-bold mb-4" style={{ color: 'hsl(var(--foreground))' }}>${w.monthlyUsd.toLocaleString('en-US')}<span className="text-xs font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>/mo</span></p>
+                <p className="text-sm font-bold mb-4" style={{ color: 'hsl(var(--foreground))' }}>{isIndia ? `₹${w.monthlyInr.toLocaleString('en-IN')}` : `$${w.monthlyUsd.toLocaleString('en-US')}`}<span className="text-xs font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>/mo</span></p>
                 <div className="mt-auto flex items-center gap-2">
                   <Link href={`/billing/workspaces/${w.key}`}
                     className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-white"

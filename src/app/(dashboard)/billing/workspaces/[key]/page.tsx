@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Check, Lock, ShieldCheck, Loader2, Users, RefreshCw, CalendarCheck } from 'lucide-react';
 import { verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
-import { getWorkspaceOffering, ANNUAL_MONTHS_CHARGED, toolBlurb } from '@/lib/workspace-pricing';
+import { getWorkspaceOffering, ANNUAL_MONTHS_CHARGED, toolBlurb, workspaceMonthlyForCountry } from '@/lib/workspace-pricing';
 import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
 import { startPayuCheckout } from '@/lib/payu-redirect';
 import { fadeUp } from '@/components/dashboard/kit';
@@ -48,7 +48,9 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
-const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+// India sees its own ₹ price points; every other market stays in USD.
+const fmtMoney = (n: number, currency: string) =>
+  currency === 'INR' ? `₹${n.toLocaleString('en-IN')}` : `$${n.toLocaleString('en-US')}`;
 
 export default function WorkspacePricingPage() {
   const params = useParams<{ key: string }>();
@@ -135,8 +137,9 @@ export default function WorkspacePricingPage() {
 
   const Icon = vertical.icon;
   const safeSeats = Math.min(Math.max(1, Math.floor(seats) || 1), 500);
-  const monthlyTotal = offering.monthlyUsd * safeSeats;
-  const chargeUsd = cycle === 'annual' ? monthlyTotal * ANNUAL_MONTHS_CHARGED : monthlyTotal;
+  const priced = workspaceMonthlyForCountry(country, key, safeSeats);
+  const monthlyTotal = priced.monthly;
+  const chargeTotal = cycle === 'annual' ? monthlyTotal * ANNUAL_MONTHS_CHARGED : monthlyTotal;
   const alreadyUnlocked = sub?.status === 'active';
 
   const handlePay = async () => {
@@ -170,7 +173,7 @@ export default function WorkspacePricingPage() {
       const res = await fetch('/api/billing/workspaces', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key, cycle, seats: safeSeats }),
+        body: JSON.stringify({ key, cycle, seats: safeSeats, country }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not start checkout');
@@ -359,7 +362,7 @@ export default function WorkspacePricingPage() {
 
               {/* Price */}
               <div className="border-t border-neutral-100 pt-4 mb-4">
-                <p className="text-3xl font-extrabold tracking-tight text-neutral-900">{usd(monthlyTotal)}</p>
+                <p className="text-3xl font-extrabold tracking-tight text-neutral-900">{fmtMoney(monthlyTotal, priced.currency)}</p>
                 <p className="text-xs text-neutral-500 mt-0.5">{cycle === 'annual' ? 'per month · billed yearly' : 'per month'}</p>
               </div>
 
@@ -367,7 +370,7 @@ export default function WorkspacePricingPage() {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60"
                 style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {busy ? 'Processing…' : `Pay ${usd(chargeUsd)}`}
+                {busy ? 'Processing…' : `Pay ${fmtMoney(chargeTotal, priced.currency)}`}
                 {!busy && <ArrowRight className="w-4 h-4" />}
               </button>
 

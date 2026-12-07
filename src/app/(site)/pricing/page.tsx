@@ -10,15 +10,17 @@ import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 import CurrencyPicker from '@/components/marketing/CurrencyPicker';
 import OnePriceCard from '@/components/marketing/OnePriceCard';
+import WorkspacePricingGrid from '@/components/marketing/WorkspacePricingGrid';
 import { COUNTRY_PRICING } from '@/lib/pricing-currencies';
-import { CHANGE_PLAN, CREDITS, CUSTOM_PLAN, PRICING, TRIAL } from '@/lib/faqs';
+import { WORKSPACE_OFFERINGS } from '@/lib/workspace-pricing';
+import { CHANGE_PLAN, CREDITS, CUSTOM_PLAN, PER_TOOL, PRICING, TRIAL } from '@/lib/faqs';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Pricing — AINOS One, Apps and AI Studio',
+  title: 'Pricing — AINOS One, Single Workspaces and AI Studio',
   description:
-    'AINOS pricing: AINOS One includes every business app and AI Studio in one subscription, priced in your local currency. Start a 14-day trial.',
+    'AINOS pricing: AINOS One includes every app and AI Studio in one subscription, or single workspaces from ₹499 per seat per month in India. 14-day trial.',
   path: '/pricing',
-  keywords: ['AINOS pricing', 'agentic business suite pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India'],
+  keywords: ['AINOS pricing', 'agentic business suite pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India', 'CRM price per month', 'accounting software per seat pricing', 'individual business app pricing'],
 });
 
 const ONE_PRICE = 3999;
@@ -35,7 +37,7 @@ const COMPARISON = [
   { feature: 'Dedicated account management and migration planning', one: false, custom: true },
 ];
 
-const PRICING_FAQS = [TRIAL, PRICING, CREDITS, CUSTOM_PLAN, CHANGE_PLAN];
+const PRICING_FAQS = [TRIAL, PRICING, PER_TOOL, CREDITS, CUSTOM_PLAN, CHANGE_PLAN];
 
 function CellValue({ value }: { value: boolean | string }) {
   if (value === true) {
@@ -84,6 +86,30 @@ export default function PricingPage() {
       <JsonLd
         data={{
           '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'AINOS single workspace pricing',
+          itemListElement: WORKSPACE_OFFERINGS.map((offering, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            item: {
+              '@type': 'Product',
+              name: offering.label,
+              brand: { '@type': 'Brand', name: 'AINOS' },
+              url: absoluteUrl('/pricing'),
+              offers: {
+                '@type': 'Offer',
+                priceCurrency: 'INR',
+                price: offering.monthlyInr,
+                availability: 'https://schema.org/InStock',
+                url: absoluteUrl('/pricing'),
+              },
+            },
+          })),
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
           '@type': 'FAQPage',
           mainEntity: PRICING_FAQS.map((item) => ({
             '@type': 'Question',
@@ -102,7 +128,7 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="One platform. One price. Everything included."
-        description="AINOS One includes every business app and AI Studio in one subscription, priced for your region. A 14-day trial opens the complete suite first."
+        description="AINOS One includes every business app and AI Studio in one subscription, priced for your region. A 14-day trial opens the complete suite first, and single workspaces are priced per seat below."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'Pricing', href: '/pricing' },
@@ -156,6 +182,22 @@ export default function PricingPage() {
               Contact sales <ArrowRight className="h-4 w-4" />
             </Link>
           </article>
+        </div>
+      </section>
+
+      <section className="border-t border-gray-100 bg-gray-50/60 py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Single tools"
+            title="Need one workspace first?"
+            description="Every workspace is available on its own, priced per seat per month in your currency — ₹499 to ₹1,499 in India. Annual billing charges 10 months for the year, and the 14-day trial opens whichever workspace you pick."
+          />
+          <WorkspacePricingGrid />
+          <p className="mt-6 text-sm leading-relaxed text-gray-600">
+            AI actions are metered in credits: 1 credit = $0.01, with top-up packs from $1.50 for 100 credits to $60 for
+            10,000 credits. AINOS One includes every workspace above, so the full suite stays the best value for teams
+            using three or more.
+          </p>
         </div>
       </section>
 

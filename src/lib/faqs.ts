@@ -24,7 +24,7 @@ const WHICH_APPS: FaqItem = {
 const INDIVIDUAL_APPS: FaqItem = {
   question: 'Can I choose individual apps instead of the full suite?',
   answer:
-    'AINOS One is the one subscription: it includes every app and AI Studio, so departments share connected data from day one. Pricing is shown in your local currency on the pricing page.',
+    'Yes. Workspaces such as CRM, Finance, Accounting, People, Marketing and Point of Sale can be subscribed to separately — ₹499 to ₹1,499 per seat per month in India, $15 to $45 elsewhere. AINOS One remains the complete option: every app and AI Studio in one subscription, priced in your local currency.',
 };
 
 const TALLY_IMPORT: FaqItem = {
@@ -120,7 +120,13 @@ export const TRIAL: FaqItem = {
 export const PRICING: FaqItem = {
   question: 'How much does AINOS cost?',
   answer:
-    'AINOS One includes every business app and AI Studio in one subscription, priced in your local currency. The pricing page lists what is included.',
+    'AINOS One includes every business app and AI Studio in one subscription, priced in your local currency. Single workspaces can also be subscribed to per seat, and the pricing page lists both.',
+};
+
+export const PER_TOOL: FaqItem = {
+  question: 'Can I buy a single tool instead of the full suite?',
+  answer:
+    'Yes. Workspaces such as CRM, Finance, Accounting, People and Marketing are available individually — ₹499 to ₹1,499 per seat per month in India, $15 to $45 per seat per month elsewhere — with annual billing charging 10 months for the year. AI actions consume credits, and top-up packs start at $1.50 for 100 credits. AINOS One still includes every app and AI Studio in one subscription.',
 };
 
 export const CREDITS: FaqItem = {
@@ -222,7 +228,7 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
     id: 'plans',
     title: 'Plans and billing',
     intro: 'Trial, pricing, credits and changing your subscription.',
-    items: [TRIAL, PRICING, CREDITS, CHANGE_PLAN, CUSTOM_PLAN],
+    items: [TRIAL, PRICING, PER_TOOL, CREDITS, CHANGE_PLAN, CUSTOM_PLAN],
   },
   {
     id: 'getting-started',

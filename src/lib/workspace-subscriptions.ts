@@ -2,7 +2,8 @@ import { prisma } from '@/lib/prisma';
 import {
   WORKSPACE_OFFERINGS,
   getWorkspaceOffering,
-  workspacePriceMinor,
+  workspaceMonthlyForCountry,
+  workspaceChargeMinorForCountry,
   normWorkspaceSeats,
   WORKSPACE_CURRENCY,
   type WorkspaceCycle,
@@ -36,6 +37,8 @@ export interface WorkspaceSelectionInput {
   key: string;
   cycle: WorkspaceCycle;
   seats?: number;
+  /** Billing market: 'IN' charges the INR price points; anything else stays USD. */
+  country?: string;
 }
 
 export interface WorkspaceCheckoutIntent {
@@ -43,7 +46,7 @@ export interface WorkspaceCheckoutIntent {
   amountMinor: number;
   currency: string;
   keyId: string | null;
-  lineItems: { key: string; label: string; cycle: WorkspaceCycle; seats: number; monthlyUsd: number; chargeUsd: number }[];
+  lineItems: { key: string; label: string; cycle: WorkspaceCycle; seats: number; currency: string; monthly: number }[];
   directlyActivated: boolean;
 }
 
@@ -83,7 +86,7 @@ export async function syncCompanyWorkspaces(companyId: string): Promise<string[]
 export async function createWorkspaceCheckout(
   companyId: string,
   selections: WorkspaceSelectionInput[],
-  createOrder?: (amountMinor: number, receipt: string) => Promise<{ id: string }>,
+  createOrder?: (amountMinor: number, receipt: string, currency: string) => Promise<{ id: string }>,
 ): Promise<WorkspaceCheckoutIntent> {
   const unique = dedupeSelections(selections);
   if (unique.length === 0) throw new Error('Select at least one workspace');
@@ -99,18 +102,22 @@ export async function createWorkspaceCheckout(
   const lineItems = resolved.map(({ input, offering }) => {
     const seats = normWorkspaceSeats(input.seats);
     const cycle: WorkspaceCycle = input.cycle === 'annual' ? 'annual' : 'monthly';
-    const chargeMinor = workspacePriceMinor(offering.key, cycle, seats);
+    // India selections carry INR paise directly; other markets stay in USD cents
+    // and the INR rails convert at their callback.
+    const charge = workspaceChargeMinorForCountry(input.country, offering.key, cycle, seats);
+    const monthly = workspaceMonthlyForCountry(input.country, offering.key, seats);
     return {
       key: offering.key,
       label: offering.label,
       cycle,
       seats,
-      monthlyUsd: offering.monthlyUsd * seats,
-      chargeUsd: chargeMinor / 100,
-      chargeMinor,
+      currency: charge.currency,
+      monthly: monthly.monthly,
+      chargeMinor: charge.minor,
     };
   });
 
+  const currency = lineItems[0]?.currency ?? WORKSPACE_CURRENCY;
   const totalMinor = lineItems.reduce((sum, li) => sum + li.chargeMinor, 0);
 
   // Record pending rows first (so nothing grants access until paid).
@@ -121,7 +128,7 @@ export async function createWorkspaceCheckout(
         label: li.label,
         billingCycle: li.cycle,
         priceMinor: li.chargeMinor,
-        currency: WORKSPACE_CURRENCY,
+        currency: li.currency,
         seats: li.seats,
         status: 'pending',
         orderId: null,
@@ -132,7 +139,7 @@ export async function createWorkspaceCheckout(
         label: li.label,
         billingCycle: li.cycle,
         priceMinor: li.chargeMinor,
-        currency: WORKSPACE_CURRENCY,
+        currency: li.currency,
         seats: li.seats,
         status: 'pending',
       },
@@ -146,7 +153,7 @@ export async function createWorkspaceCheckout(
     return {
       orderId: null,
       amountMinor: totalMinor,
-      currency: WORKSPACE_CURRENCY,
+      currency,
       keyId: null,
       lineItems: lineItems.map(({ chargeMinor, ...rest }) => rest),
       directlyActivated: true,
@@ -154,7 +161,7 @@ export async function createWorkspaceCheckout(
   }
 
   const receipt = `workspaces_${companyId}_${Date.now()}`;
-  const order = await createOrder(totalMinor, receipt);
+  const order = await createOrder(totalMinor, receipt, currency);
 
   // Link every pending row to the single consolidated order id.
   await prisma.workspaceSubscription.updateMany({
@@ -165,7 +172,7 @@ export async function createWorkspaceCheckout(
   return {
     orderId: order.id,
     amountMinor: totalMinor,
-    currency: WORKSPACE_CURRENCY,
+    currency,
     keyId: process.env.RAZORPAY_KEY_ID ?? null,
     lineItems: lineItems.map(({ chargeMinor, ...rest }) => rest),
     directlyActivated: false,
@@ -255,6 +262,7 @@ export interface WorkspaceSubscriptionView {
   key: string;
   label: string;
   monthlyUsd: number;
+  monthlyInr: number;
   subscription: {
     status: string;
     billingCycle: string;
@@ -274,6 +282,7 @@ export async function listWorkspaceOfferingsForCompany(companyId: string): Promi
       key: o.key,
       label: o.label,
       monthlyUsd: o.monthlyUsd,
+      monthlyInr: o.monthlyInr,
       subscription: s
         ? {
             status: live ? 'active' : s.status,

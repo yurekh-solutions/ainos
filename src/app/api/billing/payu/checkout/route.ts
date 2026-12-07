@@ -115,8 +115,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Select at least one workspace' }, { status: 400 });
       }
 
-      const intent = await createWorkspaceCheckout(ctx.companyId, selections, async (amountMinor) => {
-        chargeMinor = Math.round((amountMinor / 100) * USD_INR_RATE) * 100;
+      const intent = await createWorkspaceCheckout(ctx.companyId, selections, async (amountMinor, _receipt, currency) => {
+        // PayU settles in INR: India intents arrive already in paise, USD intents convert.
+        chargeMinor = currency === 'INR' ? amountMinor : Math.round((amountMinor / 100) * USD_INR_RATE) * 100;
         return { id: txnid };
       });
       if (intent.directlyActivated) {
