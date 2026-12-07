@@ -7,7 +7,7 @@ import {
 import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
 import { startPayuCheckout } from '@/lib/payu-redirect';
 
-type RazorpayInstance = { open: () => void };
+type RazorpayInstance = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
 type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
 interface RazorpayResponse {
   razorpay_order_id: string;
@@ -376,6 +376,11 @@ export default function BillingPage() {
             }
           },
           modal: { ondismiss: () => setBusyTool(null) },
+        });
+        // Failed payments stay inside the modal (retry or cancel) — surface the
+        // reason; ondismiss still resets the row when the window is closed.
+        checkout.on('payment.failed', (resp: { error?: { description?: string } }) => {
+          alert(resp?.error?.description || 'Payment failed — you can retry from the payment window.');
         });
         checkout.open();
         return;

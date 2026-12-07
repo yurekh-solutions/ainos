@@ -12,6 +12,10 @@ export interface RazorpayOrder {
 }
 
 export async function createOrder(amountMinor: number, receipt: string, currency = 'INR'): Promise<RazorpayOrder> {
+  // Razorpay declines orders below 100 paise — catch it before the API call.
+  if (!Number.isFinite(amountMinor) || Math.round(amountMinor) < 100) {
+    throw new Error('Razorpay order amount must be at least 100 paise')
+  }
   const response = await fetch('https://api.razorpay.com/v1/orders', {
     method: 'POST',
     headers: {
@@ -27,6 +31,9 @@ export async function createOrder(amountMinor: number, receipt: string, currency
   })
 
   if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Razorpay rejected the API keys — check RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET')
+    }
     const error = await response.json().catch(() => ({ error: 'Failed to create order' }))
     throw new Error(error.error?.description || 'Failed to create Razorpay order')
   }

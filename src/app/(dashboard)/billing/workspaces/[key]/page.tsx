@@ -26,7 +26,7 @@ interface RazorpayResponse {
   razorpay_payment_id: string;
   razorpay_signature: string;
 }
-type RazorpayInstance = { open: () => void };
+type RazorpayInstance = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
 type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
 
 function loadRazorpay(): Promise<boolean> {
@@ -218,6 +218,11 @@ export default function WorkspacePricingPage() {
           }
         },
         modal: { ondismiss: () => setBusy(false) },
+      });
+      // Failed payments stay inside the modal (retry or cancel) — surface the
+      // reason; ondismiss still resets the page when the window is closed.
+      checkout.on('payment.failed', (resp: { error?: { description?: string } }) => {
+        setNotice({ ok: false, text: resp?.error?.description || 'Payment failed — you can retry from the payment window.' });
       });
       checkout.open();
     } catch (error) {
