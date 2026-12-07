@@ -56,7 +56,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error('Error creating checkout:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    // Surface the real reason (bad keys, amount, Razorpay API errors) so the
+    // buyer's notice is actionable instead of a bare "Internal server error".
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 }
+    );
   }
 }
 

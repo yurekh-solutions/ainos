@@ -16,6 +16,10 @@ export async function createOrder(amountMinor: number, receipt: string, currency
   if (!Number.isFinite(amountMinor) || Math.round(amountMinor) < 100) {
     throw new Error('Razorpay order amount must be at least 100 paise')
   }
+  // Razorpay caps receipts at 56 characters. UUID company ids push the builder
+  // receipts past that, so clamp centrally — keep the leading label and the
+  // trailing timestamp, which carry the reconciliation information.
+  const safeReceipt = receipt.length <= 56 ? receipt : `${receipt.slice(0, 40)}${receipt.slice(-16)}`
   const response = await fetch('https://api.razorpay.com/v1/orders', {
     method: 'POST',
     headers: {
@@ -25,7 +29,7 @@ export async function createOrder(amountMinor: number, receipt: string, currency
     body: JSON.stringify({
       amount: Math.round(amountMinor),
       currency,
-      receipt,
+      receipt: safeReceipt,
       payment_capture: 1
     })
   })
