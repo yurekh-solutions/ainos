@@ -33,7 +33,9 @@ export const ANNUAL_MONTHS_CHARGED = 10;
  * remains the better deal from roughly four seats upwards.
  */
 export const WORKSPACE_OFFERINGS: WorkspaceOffering[] = [
-  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29, monthlyInr: 999 },
+  // ₹1 is a temporary live-checkout test price (Dec 8, 2026) — restore to 999
+  // once the founder's ₹1 payment test has passed.
+  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29, monthlyInr: 1 },
   { key: 'supply', label: 'AINOS Supply Chain', monthlyUsd: 25, monthlyInr: 799 },
   { key: 'people', label: 'AINOS People', monthlyUsd: 20, monthlyInr: 799 },
   { key: 'support', label: 'AINOS Support', monthlyUsd: 18, monthlyInr: 599 },
