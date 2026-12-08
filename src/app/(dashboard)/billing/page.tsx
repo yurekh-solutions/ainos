@@ -81,7 +81,7 @@ interface WorkspaceInfo {
   label: string;
   monthlyUsd: number;
   monthlyInr: number;
-  subscription: { status: string; billingCycle: string; currentPeriodEnd?: string | null; seats: number } | null;
+  subscription: { status: string; billingCycle: string; currentPeriodEnd?: string | null; seats: number; renewalCancelled?: boolean } | null;
 }
 
 interface PaymentInfo {
@@ -865,24 +865,34 @@ export default function BillingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {wsSubs.map((w) => {
             const active = w.subscription?.status === 'active';
+            // Cancelled rows keep access until the paid period ends — show that
+            // honestly instead of a plain "Active" that hides the cancellation.
+            const renewalCancelled = active && w.subscription?.renewalCancelled === true;
             return (
               <div key={w.key} className="rounded-xl border p-5 flex flex-col" style={{ borderColor: active ? 'rgba(16,185,129,0.4)' : 'hsl(var(--border))', background: 'hsl(var(--card))' }}>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <h3 className="text-base font-bold" style={{ color: 'hsl(var(--foreground))' }}>{w.label}</h3>
-                  {active && (
+                  {renewalCancelled ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/30">
+                      <Clock className="w-3 h-3" /> Cancelled
+                    </span>
+                  ) : active && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
                       <CheckCircle className="w-3 h-3" /> Active
                     </span>
                   )}
                 </div>
                 <p className="text-sm font-bold mb-4" style={{ color: 'hsl(var(--foreground))' }}>{isIndia ? `₹${w.monthlyInr.toLocaleString('en-IN')}` : `$${w.monthlyUsd.toLocaleString('en-US')}`}<span className="text-xs font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>/mo</span></p>
+                {renewalCancelled && (
+                  <p className="text-[11px] mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Access stays until {formatDate(w.subscription?.currentPeriodEnd || undefined)} — will not renew.</p>
+                )}
                 <div className="mt-auto flex items-center gap-2">
                   <Link href={`/billing/workspaces/${w.key}`}
                     className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-white"
                     style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
                     {active ? 'Manage' : 'Unlock'} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                  {active && (
+                  {active && !renewalCancelled && (
                     <button onClick={() => cancelWorkspace(w.key)} disabled={busyWs === `cancel:${w.key}`}
                       className="rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-60"
                       style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>

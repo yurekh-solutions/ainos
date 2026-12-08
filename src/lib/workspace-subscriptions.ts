@@ -268,6 +268,8 @@ export interface WorkspaceSubscriptionView {
     billingCycle: string;
     currentPeriodEnd: Date | null;
     seats: number;
+    /** Row was cancelled while still inside its paid period: access persists, renewal stops. */
+    renewalCancelled: boolean;
   } | null;
 }
 
@@ -289,6 +291,7 @@ export async function listWorkspaceOfferingsForCompany(companyId: string): Promi
             billingCycle: s.billingCycle,
             currentPeriodEnd: s.currentPeriodEnd,
             seats: s.seats ?? 1,
+            renewalCancelled: s.status === 'cancelled',
           }
         : null,
     };

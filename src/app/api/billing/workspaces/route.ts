@@ -58,6 +58,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Select at least one workspace' }, { status: 400 });
     }
 
+    // Fail closed in production: a missing gateway must never unlock anything
+    // for nothing. Local development keeps the free dev-stub activation so the
+    // flow stays testable before keys are wired.
+    if (!isRazorpayConfigured && process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Payments are not configured yet — please try again later or contact support.' },
+        { status: 503 },
+      );
+    }
+
     // The callback is the payment rail: pass one only when Razorpay is wired,
     // otherwise createWorkspaceCheckout rides its dev-stub free activation.
     const intent = await createWorkspaceCheckout(

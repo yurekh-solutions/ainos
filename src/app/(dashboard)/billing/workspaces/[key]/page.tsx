@@ -19,6 +19,7 @@ interface SubState {
   billingCycle: string;
   currentPeriodEnd: string | null;
   seats: number;
+  renewalCancelled?: boolean;
 }
 
 interface RazorpayResponse {
@@ -141,6 +142,11 @@ export default function WorkspacePricingPage() {
   const monthlyTotal = priced.monthly;
   const chargeTotal = cycle === 'annual' ? monthlyTotal * ANNUAL_MONTHS_CHARGED : monthlyTotal;
   const alreadyUnlocked = sub?.status === 'active';
+
+  // India pays by Razorpay; every other market by Stripe or PayU. When this
+  // machine has no gateway keys the checkout auto-activates instead — say so
+  // honestly rather than showing a price that will never be charged.
+  const railsReady = country === 'IN' ? gateways.razorpay : gateways.stripe || gateways.payu;
 
   const handlePay = async () => {
     setBusy(true);
@@ -297,8 +303,9 @@ export default function WorkspacePricingPage() {
                 <p className="text-base font-bold text-green-700">Unlocked</p>
               </div>
               <p className="text-xs text-neutral-500 mb-5">
-                {sub?.billingCycle === 'annual' ? 'Annual' : 'Monthly'} plan
-                {sub?.currentPeriodEnd ? ` · renews ${new Date(sub.currentPeriodEnd).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
+                {sub?.renewalCancelled
+                  ? `Cancelled — access stays until ${sub?.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'the period ends'} · will not renew`
+                  : `${sub?.billingCycle === 'annual' ? 'Annual' : 'Monthly'} plan${sub?.currentPeriodEnd ? ` · renews ${new Date(sub.currentPeriodEnd).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`}
               </p>
               <Link href={vertical.landingHref}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold text-white"
@@ -306,6 +313,31 @@ export default function WorkspacePricingPage() {
                 Open {vertical.shortTitle} <ArrowRight className="w-4 h-4" />
               </Link>
               <p className="text-[11px] text-neutral-400 mt-3 text-center">Manage or cancel anytime from Billing.</p>
+            </>
+          ) : !loading && !railsReady ? (
+            <>
+              <div className="flex items-center gap-2.5 mb-4">
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(109,40,217,0.10)' }}>
+                  <Lock className="w-4 h-4" style={{ color: '#6d28d9' }} />
+                </span>
+                <p className="text-base font-bold text-neutral-900">Unlock {vertical.shortTitle}</p>
+              </div>
+
+              <div className="rounded-xl border border-purple-100 bg-purple-50/60 px-4 py-4 mb-5">
+                <p className="text-sm font-semibold text-neutral-900 mb-1">Payments not connected on this machine</p>
+                <p className="text-xs text-neutral-500 leading-relaxed">
+                  No payment gateway is configured here, so there is nothing to pay right now. Activating turns {vertical.shortTitle} on immediately for local testing — no card, no charge.
+                </p>
+              </div>
+
+              <button type="button" onClick={handlePay} disabled={busy || loading}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60"
+                style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                {busy ? 'Activating…' : `Activate ${vertical.shortTitle} for testing`}
+                {!busy && <ArrowRight className="w-4 h-4" />}
+              </button>
+              <p className="text-[11px] text-neutral-400 mt-3 text-center">The live checkout with real prices returns automatically once payment keys are connected.</p>
             </>
           ) : (
             <>

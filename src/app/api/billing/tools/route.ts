@@ -56,6 +56,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Select at least one tool' }, { status: 400 });
     }
 
+    // Same fail-closed rule as the workspace route: production never unlocks
+    // without a payment rail; local development keeps the dev-stub.
+    if (!isRazorpayConfigured && process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Payments are not configured yet — please try again later or contact support.' },
+        { status: 503 },
+      );
+    }
+
     // The callback is the payment rail: pass one only when Razorpay is wired,
     // otherwise createToolCheckout rides its dev-stub free activation.
     const intent = await createToolCheckout(
