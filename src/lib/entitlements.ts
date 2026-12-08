@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { isAdmin } from '@/lib/admin';
 import { isDeveloperEmail } from '@/lib/dev-access';
 import { findUserByEmail } from '@/lib/identity';
 import { ALL_VERTICAL_KEYS } from '@/lib/verticals';
@@ -48,7 +47,9 @@ export function getEffectiveVerticals(
   company: CompanyVerticalFields | null,
   email?: string | null,
 ): string[] {
-  if (isAdmin(email) || isDeveloperEmail(email)) return ALL_VERTICAL_KEYS;
+  // Only the developer allow-list bypasses gating — platform-admin status is a
+  // blog/site-view role, NOT a payment bypass. Everyone else pays to unlock.
+  if (isDeveloperEmail(email)) return ALL_VERTICAL_KEYS;
   const companySet = companyVerticalSet(company);
   if (user?.isAdmin || user?.role === 'owner' || user?.role === 'admin') return companySet;
   const userSet = user?.allowedVerticals?.length ? user.allowedVerticals : ALL_VERTICAL_KEYS;
@@ -61,7 +62,9 @@ export async function getVerticalsForUser(
   email?: string | null,
 ): Promise<string[]> {
   if (!user) return ALL_VERTICAL_KEYS;
-  if (isAdmin(email) || isDeveloperEmail(email)) return ALL_VERTICAL_KEYS;
+  // Only the developer allow-list bypasses gating — platform-admin status is a
+  // blog/site-view role, NOT a payment bypass. Everyone else pays to unlock.
+  if (isDeveloperEmail(email)) return ALL_VERTICAL_KEYS;
   let company: CompanyVerticalFields | null = null;
   if (user.companyId) {
     company = await prisma.company.findUnique({
@@ -75,7 +78,7 @@ export async function getVerticalsForUser(
 /** Single vertical check used by middleware and APIs. */
 export async function canAccessVertical(email: string | null | undefined, verticalKey: string): Promise<boolean> {
   if (!email || !verticalKey) return false;
-  if (isAdmin(email) || isDeveloperEmail(email)) return true;
+  if (isDeveloperEmail(email)) return true;
   const user = await findUserByEmail(email);
   if (!user) return false;
   const verticals = await getVerticalsForUser(user, user.email);
@@ -116,7 +119,7 @@ export function decideAccess(input: {
   now?: number;
 }): AccessDecision {
   const now = input.now ?? Date.now();
-  if (isAdmin(input.email) || isDeveloperEmail(input.email)) return { allowed: true, level: 3, reason: 'admin' };
+  if (isDeveloperEmail(input.email)) return { allowed: true, level: 3, reason: 'admin' };
 
   // Unknown capability (not in the catalog) is never locked by this engine.
   if (!input.capability) return { allowed: true, level: 2, reason: 'unknown' };
@@ -149,7 +152,7 @@ export async function resolveAccess(email: string | null | undefined, key: strin
   const capability = capabilityForKey(key);
   if (!capability) return { allowed: true, level: 2, reason: 'unknown' };
   if (!email) return { allowed: false, level: 0, reason: 'vertical' };
-  if (isAdmin(email) || isDeveloperEmail(email)) return { allowed: true, level: 3, reason: 'admin' };
+  if (isDeveloperEmail(email)) return { allowed: true, level: 3, reason: 'admin' };
   const user = await findUserByEmail(email);
   if (!user) return { allowed: false, level: 0, reason: 'vertical' };
   let company: CompanyAccessFields | null = null;
@@ -177,7 +180,7 @@ export function getLockedCapabilities(
   company: CompanyAccessFields | null,
   email?: string | null,
 ): string[] {
-  if (isAdmin(email) || isDeveloperEmail(email)) return [];
+  if (isDeveloperEmail(email)) return [];
   const verticals = getEffectiveVerticals(user, company, email);
   const locked: string[] = [];
   for (const c of CAPABILITIES) {
@@ -194,7 +197,7 @@ export async function getLockedCapabilitiesForUser(
   email?: string | null,
 ): Promise<string[]> {
   if (!user) return [];
-  if (isAdmin(email) || isDeveloperEmail(email)) return [];
+  if (isDeveloperEmail(email)) return [];
   let company: CompanyAccessFields | null = null;
   if (user.companyId) {
     company = await prisma.company.findUnique({

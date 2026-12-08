@@ -20,9 +20,10 @@ function access(overrides: Partial<Parameters<typeof decideAccess>[0]> = {}) {
 }
 
 describe('decideAccess — decision matrix', () => {
-  it('admin bypasses every lock at level 3', () => {
+  it('platform admin does not bypass locks; the dev allow-list still does', () => {
     const company = { capabilityAccess: { '/invoices': { level: 0 } } as CapabilityAccessMap };
-    expect(access({ email: ADMIN, company })).toEqual({ allowed: true, level: 3, reason: 'admin' });
+    expect(access({ email: ADMIN, company })).toEqual({ allowed: false, level: 0, reason: 'locked' });
+    expect(access({ email: DEV, company })).toEqual({ allowed: true, level: 3, reason: 'admin' });
   });
 
   it('unknown capability (not in catalog) is never locked', () => {
@@ -98,9 +99,8 @@ describe('decideAccess — decision matrix', () => {
 });
 
 describe('getEffectiveVerticals', () => {
-  it('admin sees all verticals', () => {
-    const all = getEffectiveVerticals({ role: 'member' }, { enabledVerticals: ['crm'] }, ADMIN);
-    expect(all.length).toBeGreaterThan(1);
+  it('platform admin does NOT bypass workspace locks (only the dev allow-list does)', () => {
+    expect(getEffectiveVerticals({ role: 'owner' }, { enabledVerticals: ['crm'] }, ADMIN)).toEqual(['crm']);
   });
   it('owner inherits the company set', () => {
     expect(getEffectiveVerticals({ role: 'owner' }, { enabledVerticals: ['finance', 'crm'] }, 'a@b.co')).toEqual(['finance', 'crm']);
@@ -127,9 +127,9 @@ describe('getLockedCapabilities', () => {
     expect(locked).toContain('/invoices');
     expect(locked).not.toContain('/crm/leads');
   });
-  it('returns nothing for admin', () => {
+  it('capability locks apply to the platform admin too', () => {
     const company = { enabledVerticals: ['finance'], capabilityAccess: { '/invoices': { level: 0 } } as CapabilityAccessMap };
-    expect(getLockedCapabilities({ role: 'owner' }, company, ADMIN)).toEqual([]);
+    expect(getLockedCapabilities({ role: 'owner' }, company, ADMIN)).toEqual(['/invoices']);
   });
   it('leads capability in an enabled vertical with no grant is not locked', () => {
     const company = { enabledVerticals: ['crm'], capabilityAccess: {} } as const;

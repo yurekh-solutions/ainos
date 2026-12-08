@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { ALL_VERTICAL_KEYS } from '@/lib/verticals';
 import {
   WORKSPACE_OFFERINGS,
   getWorkspaceOffering,
@@ -61,6 +62,18 @@ export async function syncCompanyWorkspaces(companyId: string): Promise<string[]
     select: { aLaCarteEnabled: true },
   });
   if (!company?.aLaCarteEnabled) return [];
+
+  // A PAID AINOS One bundle opens every workspace — the whole-suite promise.
+  // Trial rows ('trialing') grant nothing: access begins only after payment.
+  const bundle = await prisma.subscription.findFirst({
+    where: { companyId, plan: 'one', status: 'active' },
+    select: { currentPeriodEnd: true },
+  });
+  if (bundle && (!bundle.currentPeriodEnd || bundle.currentPeriodEnd.getTime() > Date.now())) {
+    const all = [...ALL_VERTICAL_KEYS];
+    await prisma.company.update({ where: { id: companyId }, data: { enabledVerticals: all } });
+    return all;
+  }
 
   const subs = await prisma.workspaceSubscription.findMany({ where: { companyId } });
   const now = Date.now();

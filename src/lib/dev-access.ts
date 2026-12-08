@@ -11,7 +11,6 @@
  */
 const DEVELOPER_EMAILS: string[] = [
   'soniajaiswal2222@gmail.com',
-  'info.ainosio@gmail.com',
 ];
 
 export function isDeveloperEmail(email?: string | null): boolean {
