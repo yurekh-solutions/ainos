@@ -347,7 +347,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Yurekh Solutions — the company powering AINOS Private Limited, the technology and marketing brand. */}
+      {/* Yurekh Solutions — the company powering AINOS Private Limited, the agentic business suite. */}
       <section className="border-b border-purple-100/70 bg-white py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -387,7 +387,7 @@ export default function AboutPage() {
               <SectionHeading
                 eyebrow="The Yurekh brand"
                 title="One partner. Complete execution."
-                description="AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
+                description="AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
               />
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
                 Teams that want one accountable partner from first launch to global scale get Yurekh's consulting and

@@ -24,6 +24,7 @@ export const SITE_NAV: readonly NavEntry[] = [
         links: [
           { label: 'Agentic business suite', href: '/business-suite', note: 'AI agents on every module, one login' },
           { label: 'All features', href: '/features', note: 'The full tool list' },
+          { label: 'Corporate card', href: '/card', note: 'Prepaid team cards on one wallet' },
           { label: 'Solutions', href: '/solutions' },
           { label: 'Industries', href: '/industries' },
           { label: 'Compare', href: '/compare' },
@@ -98,6 +99,7 @@ export const FOOTER_GROUPS = [
     links: [
       { label: 'Business suite', href: '/business-suite' },
       { label: 'All features', href: '/features' },
+      { label: 'Corporate card', href: '/card' },
       { label: 'Solutions', href: '/solutions' },
       { label: 'Industries', href: '/industries' },
       { label: 'Compare', href: '/compare' },
@@ -134,6 +136,15 @@ export const FOOTER_GROUPS = [
 /** Static public pages that belong in the XML sitemap. */
 export const MARKETING_ROUTES = [
   { path: '/business-suite', priority: 0.95, changeFrequency: 'weekly' as const },
+  { path: '/card', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/card/corporate-expense-card', priority: 0.85, changeFrequency: 'monthly' as const },
+  { path: '/card/spend-controls', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/card/limits-and-fees', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/card/gift-cards', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/card/integrations', priority: 0.75, changeFrequency: 'monthly' as const },
+  { path: '/card/security', priority: 0.75, changeFrequency: 'monthly' as const },
+  { path: '/card/compare', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/card/onboarding', priority: 0.75, changeFrequency: 'monthly' as const },
   { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/solutions', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/industries', priority: 0.9, changeFrequency: 'monthly' as const },

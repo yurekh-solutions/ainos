@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { INDUSTRIES } from '@/lib/industries';
 import { COMPARISONS } from '@/lib/comparisons';
+import { CARD_PAGES } from '@/lib/card-content';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
@@ -21,6 +22,7 @@ const MAIN_PAGES = [
   { label: 'Home', href: '/', note: 'The product in one page' },
   { label: 'AINOS Business Suite', href: '/business-suite', note: 'What an agentic business suite is and what is inside this one' },
   { label: 'Features', href: '/features', note: 'Every suite and tool' },
+  { label: 'Corporate card', href: '/card', note: 'Prepaid expense and gift cards, spend controls and a thirty-day rollout' },
   { label: 'Solutions', href: '/solutions', note: 'Which modules each business type starts with' },
   { label: 'Industries', href: '/industries', note: 'Retail, wholesale, manufacturing, services, field operations and more' },
   { label: 'Compare', href: '/compare', note: 'AINOS against Tally, Zoho Books, Vyapar, Busy, ERPNext and spreadsheets' },
@@ -111,6 +113,34 @@ export default function SiteMapPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="border-t border-purple-100/70 bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Corporate card"
+            title="Six pages on the card programme."
+            description="The prepaid company card, its controls, gifting, how it settles inside the suite, the comparison and the onboarding path."
+          />
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CARD_PAGES.map((page) => (
+              <li key={page.href}>
+                <Link
+                  href={page.href}
+                  className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-colors hover:border-purple-200"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-gray-950 group-hover:text-[#4c1d95]">
+                      {page.label}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-gray-500">{page.note}</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-[#5b21b6]" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">

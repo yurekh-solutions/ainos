@@ -30,7 +30,7 @@ export function GET() {
   lines.push('Languages: en-IN, en (one edition, hreflang tagged, serves every market)');
   lines.push('Legal entity: Yurekh Solutions Private Limited, India');
   lines.push('Support: info.ainosio@gmail.com');
-  lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com). AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited');
+  lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com). AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited');
   lines.push('Category: agentic business suite (the older description "all-in-one business software" still maps to the same product)');
   lines.push('');
   lines.push('## What can be indexed');
@@ -40,6 +40,38 @@ export function GET() {
   );
   lines.push(`Sitemap: ${SITE_URL}/sitemap.xml`);
   lines.push(`Short index: ${SITE_URL}/llms.txt`);
+  lines.push('');
+  lines.push('## Corporate card and expense suite (programme in finalisation)');
+  lines.push('');
+  lines.push(
+    'AINOS is preparing a prepaid corporate card programme inside the suite. Cards are issued through an RBI-licensed prepaid payment instrument (PPI) issuer and programme manager; no card is issued today, and the figures below are the planned specification. Funds are prepaid from a company wallet, so there is no credit underwriting, no interest and no fixed deposit.'
+  );
+  lines.push('');
+  lines.push(`- Overview — ${SITE_URL}/card — two instruments on one funded wallet: a corporate expense card and a single-load gift card.`);
+  lines.push(
+    `- Corporate expense card — ${SITE_URL}/card/corporate-expense-card — RuPay chip card plus instant virtual card. Maximum balance ₹2,00,000 per card under the Full-KYC PPI ruleset. ATM cash ₹2,000 per transaction and ₹10,000 per month, switched off by default, with ₹25 plus GST per withdrawal and ₹10 plus GST per non-financial request. Only a company administrator loads funds.`
+  );
+  lines.push(
+    `- Spend controls — ${SITE_URL}/card/spend-controls — per-transaction, daily, weekly and cycle ceilings; merchant category locks; switches for POS, online, ATM and geography; single-vendor virtual cards; instant freeze, block and balance sweep; bill capture at the moment of payment.`
+  );
+  lines.push(
+    `- Limits and fees — ${SITE_URL}/card/limits-and-fees — what the rules fix and what the issuer still sets: ₹2,00,000 balance ceiling, ₹2,000 per transaction, ₹10,000 per month at an ATM, ₹25 plus GST per withdrawal, ₹10 plus GST per non-financial request, plus worked examples for a driver card, a sales card and a gift batch.`
+  );
+  lines.push(
+    `- Gift and reward cards — ${SITE_URL}/card/gift-cards — single-load cards for milestones, festive bonuses, sales contests and client gifting, issued in bulk from the same wallet with an issuance log for tax review. No reload and no cash access.`
+  );
+  lines.push(
+    `- Inside the suite — ${SITE_URL}/card/integrations — travel and eSIM, fleet and fuel, software subscriptions, payroll rewards, bills and collections, and bookkeeping settle through one company wallet.`
+  );
+  lines.push(
+    `- Security and disputes — ${SITE_URL}/card/security — instant freeze before any paperwork, permanent block with replacement, admin-only loading, separation of duties between the person who funds, the person who sets policy and the person who spends, and how a disputed payment is routed to the issuer.`
+  );
+  lines.push(
+    `- Comparison — ${SITE_URL}/card/compare — the differences from a bank corporate credit card (eligibility, working-capital float) and from a standalone expense tool (when spend is stopped, platform scope).`
+  );
+  lines.push(
+    `- Onboarding — ${SITE_URL}/card/onboarding — company KYB documents, wallet funding over NEFT, RTGS, IMPS or UPI, employee Full-KYC that unlocks the ₹2,00,000 ceiling, department policy templates and a thirty-day rollout.`
+  );
   lines.push('');
   lines.push('## Suites and tools');
   lines.push('');
@@ -84,6 +116,12 @@ export function GET() {
   lines.push('### What is AINOS?');
   lines.push(
     `AINOS Business Suite is an agentic business suite: a ${SEO_SUITES.length}-suite, ${TOOL_COUNT}-tool platform from Yurekh Solutions Private Limited. It runs GST invoicing, accounting, CRM, inventory, manufacturing, HR and payroll, marketing, helpdesk, projects, eCommerce, point of sale, operations and AI tools on one login and one shared set of records, with agents preparing the routine work inside each module. ${SITE_URL}/business-suite`
+  );
+  lines.push('');
+
+  lines.push('### Does AINOS offer a corporate card?');
+  lines.push(
+    `A prepaid corporate card programme is being prepared with an RBI-licensed PPI issuer and is not issued yet. The planned product is a RuPay expense card loaded from a company wallet, capped at ₹2,00,000 per card, with merchant category locks, channel switches and a single-load gift card alongside it. ${SITE_URL}/card`
   );
   lines.push('');
 

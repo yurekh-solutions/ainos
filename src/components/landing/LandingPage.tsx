@@ -1209,8 +1209,13 @@ export default function AinosLandingPage() {
                 </span>
               </div>
 
-              {/* AINOS ONE entity card — stacked under the product window below xl, overlaid on it at xl */}
-              <div className="relative z-20 mx-auto mt-6 w-full max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a1150] via-[#1c0a33] to-[#341463] p-5 text-white shadow-xl shadow-black/50 ring-1 ring-white/20 sm:mt-8 xl:absolute xl:-bottom-6 xl:-left-1 xl:mt-0 xl:w-72 xl:max-w-none xl:p-4">
+              {/* AINOS ONE entity card — stacked under the product window below xl, overlaid on it at xl.
+                  The card is the doorway to the corporate card section. */}
+              <Link
+                href="/card"
+                aria-label="AINOS ONE entity card — open the corporate card programme"
+                className="group relative z-20 mx-auto mt-6 block w-full max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a1150] via-[#1c0a33] to-[#341463] p-5 text-white shadow-xl shadow-black/50 ring-1 ring-white/20 transition duration-300 hover:-translate-y-0.5 hover:ring-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 sm:mt-8 xl:absolute xl:-bottom-6 xl:-left-1 xl:mt-0 xl:w-72 xl:max-w-none xl:p-4"
+              >
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.1)_1px,transparent_1px)] [background-size:14px_14px] [mask-image:radial-gradient(ellipse_85%_85%_at_25%_20%,black,transparent)]" />
 
                 <div className="relative flex items-start justify-between gap-2">
@@ -1251,7 +1256,7 @@ export default function AinosLandingPage() {
                     Coming soon
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {/* Mobile app */}
               <div className="absolute -bottom-6 right-2 z-20 hidden w-40 rounded-[1.9rem] bg-[#150a22] p-1.5 shadow-2xl shadow-black/50 ring-1 ring-white/25 xl:right-0 xl:block xl:w-44">

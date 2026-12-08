@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
           Private Limited</strong>, a company headquartered in Mumbai, India that owns and operates AINOS Business Suite
           (&ldquo;Yurekh&rdquo;, the &ldquo;Company&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) for the
           use of ainossuite.com and every AINOS application, tool and related service (together, the &ldquo;Service&rdquo;).
-          AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited.
+          AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited.
         </p>
         <p>
           By creating an account, clicking to accept, or using the Service, you agree to these Terms and to our{' '}

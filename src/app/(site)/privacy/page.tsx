@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
           when you visit ainossuite.com, create an account, or use any AINOS application, tool or related service (together,
           the &ldquo;Service&rdquo;). The Service is owned and operated by <strong>Yurekh Solutions Private Limited</strong>,
           a company headquartered in Mumbai, India (&ldquo;Yurekh&rdquo;, the &ldquo;Company&rdquo;, &ldquo;we&rdquo;,
-          &ldquo;us&rdquo; or &ldquo;our&rdquo;). AINOS Private Limited is the technology and marketing brand powered by
+          &ldquo;us&rdquo; or &ldquo;our&rdquo;). AINOS Private Limited is Agentic Business Suite powered by
           Yurekh Solutions Private Limited.
         </p>
         <p>

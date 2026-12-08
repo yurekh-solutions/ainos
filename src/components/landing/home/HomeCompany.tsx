@@ -28,7 +28,7 @@ export default function HomeCompany() {
               The company has worked on business systems since 2018. AINOS carries that experience into one
               workspace — invoices, shared stock, payroll settings, approvals and the reports an owner
               reads on a Monday morning — so a growing business does not rebuild its records every time it adds a
-              tool. AINOS Private Limited is the technology and marketing brand powered by Yurekh Solutions Private Limited.
+              tool. AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited.
             </p>
           </div>
 

@@ -76,10 +76,16 @@ const ORG_JSON_LD = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: "AINOS",
-      alternateName: ["AINOS Business Suite", "AINOS Suite", "ainossuite"],
+      alternateName: [
+        "AINOS Business Suite",
+        "AINOS Suite",
+        "AINOS Agentic Business Suite",
+        "ainossuite",
+        "ainossuite.com",
+      ],
       legalName: "AINOS Private Limited",
-      // AINOS Private Limited is the technology and marketing brand powered by
-      // Yurekh Solutions Private Limited — parentOrganization encodes that
+      // AINOS Private Limited is Agentic Business Suite powered by Yurekh
+      // Solutions Private Limited — parentOrganization encodes that
       // "powered by" relationship for search engines and AI answer engines.
       parentOrganization: {
         "@type": "Organization",
@@ -97,6 +103,10 @@ const ORG_JSON_LD = {
       },
       image: `${SITE_URL}/icon.png`,
       description: SITE_DESCRIPTION,
+      // The exact brand line the company publishes, so a search for the phrase
+      // returns this entity rather than an unrelated company.
+      disambiguatingDescription:
+        "AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited.",
       slogan: "One login. Every business workspace.",
       brand: { "@id": `${SITE_URL}/#brand` },
       // sameAs is what lets Google and AI answers treat these profiles as the
@@ -142,7 +152,7 @@ const ORG_JSON_LD = {
       "@type": "Brand",
       "@id": `${SITE_URL}/#brand`,
       name: "AINOS",
-      alternateName: "AINOS Business Suite",
+      alternateName: ["AINOS Business Suite", "AINOS Suite", "ainossuite"],
       slogan: "One login. Every business workspace.",
       logo: `${SITE_URL}/icon.png`,
     },

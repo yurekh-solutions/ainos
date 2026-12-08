@@ -1,7 +1,7 @@
 # AINOS Business Suite
 
-> AINOS Business Suite is an all-in-one agentic business suite built by AINOS
-> Private Limited in India. One login connects GST invoicing
+> AINOS Business Suite is an all-in-one agentic business suite built by Yurekh
+> Solutions Private Limited in India. One login connects GST invoicing
 > and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk,
 > projects, online stores, point of sale, field operations and AI tools on one
 > shared set of customers, products, employees and documents. Agentic means the
@@ -11,8 +11,9 @@
 > and used by teams in other markets over the web.
 
 Brand names in use: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (domain
-ainossuite.com), and Yurekh, powered by AINOS Private Limited. Legal entity:
-AINOS Private Limited, India. Support: info.ainosio@gmail.com.
+ainossuite.com), and Yurekh. AINOS Private Limited is Agentic Business Suite
+powered by Yurekh Solutions Private Limited, which operates the service. Legal
+entity: Yurekh Solutions Private Limited, India. Support: info.ainosio@gmail.com.
 
 Full product reference with every suite, every tool and direct answers:
 https://ainossuite.com/llms-full.txt
@@ -21,6 +22,9 @@ Every public URL, in order: https://ainossuite.com/sitemap.xml
 ## Product
 
 - [Business suite overview](https://ainossuite.com/business-suite): what an agentic business suite is, what AINOS includes, and how it compares with separate point tools.
+- [Corporate card](https://ainossuite.com/card): the prepaid company card programme planned inside the suite — a RuPay expense card, spend controls, gift and reward cards, limits and fees, security and disputes, a comparison and a thirty-day rollout. Cards are issued through an RBI-licensed prepaid payment instrument issuer; nothing is issued today and the figures are the planned specification.
+- [Card limits and fees](https://ainossuite.com/card/limits-and-fees): the statutory balance ceiling of ₹2,00,000 per card, the ₹2,000 per-transaction and ₹10,000 per-month ATM ceilings, the withdrawal and non-financial charges, and the charges the issuer still sets.
+- [Card security and disputes](https://ainossuite.com/card/security): freezing before paperwork, blocking and replacement, admin-only loading, separation of duties, and how a disputed payment is routed to the issuer.
 - [All features](https://ainossuite.com/features): 13 suites and 76 tools, each with a dedicated page at /features/<suite> and /features/<suite>/<tool>.
 - [AINOS Finance](https://ainossuite.com/features/finance): GST invoices, quotations, challans, expenses, purchase orders, payment reminders, Tally and Excel export.
 - [AINOS Accounting](https://ainossuite.com/features/accounting): day book, profit reports, GSTR-1 and GSTR-3B-ready summaries, recurring invoices, credit and debit notes.
