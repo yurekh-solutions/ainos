@@ -40,7 +40,9 @@ export const WORKSPACE_OFFERINGS: WorkspaceOffering[] = [
   { key: 'workspace', label: 'AINOS Workspace', monthlyUsd: 15, monthlyInr: 499 },
   { key: 'finance', label: 'AINOS Finance', monthlyUsd: 39, monthlyInr: 1299 },
   { key: 'billing', label: 'AINOS Accounting', monthlyUsd: 29, monthlyInr: 999 },
-  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 45, monthlyInr: 1499 },
+  // Launch offer (temporary): Marketing sells for ₹1 so the whole module can be
+  // tried end to end. List price to restore: monthlyUsd 45 / monthlyInr 1499.
+  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 1, monthlyInr: 1 },
   { key: 'ecommerce', label: 'AINOS eCommerce', monthlyUsd: 29, monthlyInr: 999 },
   { key: 'pos', label: 'AINOS Point of Sale', monthlyUsd: 15, monthlyInr: 499 },
   { key: 'manufacturing', label: 'AINOS Manufacturing', monthlyUsd: 32, monthlyInr: 1499 },
