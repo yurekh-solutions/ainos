@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 // Google ignores lastmod values that change on every fetch, so static pages carry
 // the date their content last changed. Bump these when the copy is edited.
-const MARKETING_UPDATED = new Date('2026-12-08');
+const MARKETING_UPDATED = new Date('2026-12-09');
 const LEGAL_UPDATED = new Date('2026-11-20');
 
 /**
@@ -39,7 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: route.priority,
       alternates: languages(route.path),
     })),
-    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.9, alternates: languages('/blog') },
+    // /blog is appended below, anchored to its newest post:
+    // a lastmod that moves on every fetch is ignored as untrustworthy.
     { url: `${SITE_URL}/auth/register`, lastModified: MARKETING_UPDATED, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/auth/signin`, lastModified: MARKETING_UPDATED, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified: LEGAL_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
@@ -88,12 +89,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // A database blip must not take the whole sitemap down with it; the static and
   // feature URLs are still worth serving on their own.
   let blogPages: MetadataRoute.Sitemap = [];
+  let newestPostUpdate: Date | null = null;
   try {
     const posts = await prisma.blogPost.findMany({
       where: { status: 'published', ...ainosBlogWhere, ...liveNow() },
       select: { slug: true, publishedAt: true, updatedAt: true },
       orderBy: { publishedAt: 'desc' },
     });
+    newestPostUpdate = posts.reduce<Date | null>((latest, post) => {
+      const stamp = post.updatedAt || post.publishedAt;
+      return stamp && (!latest || stamp > latest) ? stamp : latest;
+    }, null);
     blogPages = posts.map(post => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: post.updatedAt || post.publishedAt || now,
@@ -105,5 +111,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('sitemap: blog posts unavailable', error);
   }
 
-  return [...staticPages, ...industryPages, ...comparisonPages, ...featurePages, ...blogPages];
+  const blogIndex = {
+    url: `${SITE_URL}/blog`,
+    lastModified: newestPostUpdate || MARKETING_UPDATED,
+    changeFrequency: 'daily' as const,
+    priority: 0.9,
+    alternates: languages('/blog'),
+  };
+
+  return [...staticPages, blogIndex, ...industryPages, ...comparisonPages, ...featurePages, ...blogPages];
 }
