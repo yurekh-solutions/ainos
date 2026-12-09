@@ -79,6 +79,7 @@ const ORG_JSON_LD = {
       alternateName: [
         "AINOS Business Suite",
         "AINOS Suite",
+        "AINOSSUITE",
         "AINOS Agentic Business Suite",
         "ainossuite",
         "ainossuite.com",
@@ -161,7 +162,7 @@ const ORG_JSON_LD = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: ["AINOS", "ainossuite"],
+      alternateName: ["AINOS", "AINOSSUITE", "ainossuite", "ainossuite.com"],
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: ["en-IN", "en"],
       about: { "@id": `${SITE_URL}/#organization` },

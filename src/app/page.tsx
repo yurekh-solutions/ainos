@@ -7,11 +7,15 @@ import LandingPage from '@/components/landing/LandingPage';
 
 // Server entry for the home page so it carries its own canonical and social card;
 // the interactive landing UI itself is a client component.
+//
+// The title leads with AINOSSUITE because that is the token people type: the
+// site is at ainossuite.com, so the one-word brand has to be in the title and
+// the description or Google reads the query as a misspelling.
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
+    title: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR',
     description:
-      'AINOS is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+      'AINOSSUITE (ainossuite.com) is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
     path: '/',
     keywords: [
       'agentic business suite',
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
     ],
   }),
   // The page title already carries the brand.
-  title: { absolute: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation' },
+  title: { absolute: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR' },
 };
 
 // FAQPage is the signal answer engines read to quote the home page directly.
@@ -52,9 +56,9 @@ const WEBPAGE_JSON_LD = {
   '@type': 'WebPage',
   '@id': `${absoluteUrl('/')}#webpage`,
   url: absoluteUrl('/'),
-  name: 'AINOS Agentic Business Suite — GST, CRM, HR & Automation',
+  name: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR',
   description:
-    'AINOS is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+    'AINOSSUITE (ainossuite.com) is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
   about: { '@id': `${absoluteUrl('/')}#organization` },
   isPartOf: { '@id': `${absoluteUrl('/')}#organization` },
   speakable: {

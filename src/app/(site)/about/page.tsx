@@ -24,7 +24,7 @@ import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHe
 export const metadata: Metadata = pageMetadata({
   title: 'About AINOS — Business Suite by Yurekh Solutions Private Limited',
   description:
-    'AINOS is a unified business suite built by Yurekh Solutions Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOSSUITE (ainossuite.com) is a unified business suite built by Yurekh Solutions Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
   path: '/about',
   keywords: ['about AINOS', 'Yurekh Solutions Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
@@ -129,7 +129,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AINOS"
         title="One agentic system should replace seven disconnected tools."
-        description="AINOS is built by Yurekh Solutions Private Limited. Every app works from the same customer, product and money records."
+        description="AINOSSUITE (ainossuite.com) is built by Yurekh Solutions Private Limited. Every app works from the same customer, product and money records."
         breadcrumbs={[
           { name: 'Home', href: '/' },
           { name: 'About', href: '/about' },
