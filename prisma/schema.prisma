@@ -709,6 +709,9 @@ model BlogPost {
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   category      String?
+  // Set on translated copies so a Hindi/Marathi/Spanish version of a post is
+  // distinguishable from a duplicate. Null means the post is in the source language.
+  language      String?
   featuredImage String?        @map("featured_image")
   scheduledAt   DateTime?      @map("scheduled_at")
   // Analytics fields (added so blog-analytics + conversion-tracking routes compile)

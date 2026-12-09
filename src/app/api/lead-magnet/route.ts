@@ -6,6 +6,24 @@ import { isAdmin } from '@/lib/admin';
 import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
 
 // AI Lead Magnet Generator - converts blog into checklist/cheatsheet/template
+
+/** Accepts a bare JSON payload or one wrapped in a markdown fence. */
+function parseStructured(raw: string): unknown | null {
+  const candidates = [raw, raw.replace(/```(?:json)?/gi, '')];
+  const braced = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  if (braced) candidates.push(braced[0]);
+
+  for (const candidate of candidates) {
+    try {
+      const value = JSON.parse(candidate.trim());
+      if (value && typeof value === 'object') return value;
+    } catch {
+      // try the next shape
+    }
+  }
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(req);
@@ -76,11 +94,23 @@ Return as JSON: { "title": "...", "description": "...", "fields": [{ "label": ".
 
     const result = await generateAIText(systemPrompt, userPrompt, { json: true });
 
+    // The prompts ask for JSON, but the provider sometimes answers with prose or
+    // a fenced block. Check before billing: handing raw text to a caller that
+    // expects structured data is a broken contract, and it must not cost 20 credits.
+    const parsed = parseStructured(result);
+    if (parsed === null) {
+      return NextResponse.json(
+        { error: 'The model did not return usable structured output. Nothing was charged - please try again.' },
+        { status: 502 }
+      );
+    }
+
     const charge = await chargeToolRun(companyId, 'lead-magnet', `Lead magnet (${magnetType})`);
     return NextResponse.json({
       type: magnetType,
       blogTitle: post.title,
       content: result,
+      data: parsed,
       creditsUsed: charge.cost,
       creditsBalance: charge.balance
     });

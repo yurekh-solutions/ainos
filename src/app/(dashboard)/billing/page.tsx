@@ -146,7 +146,7 @@ const MARKETING_PLANS: PlanDef[] = [
     monthlyUsd: 39, annualUsd: 390,
     creditsIncluded: 1500,
     popular: true,
-    features: ['Everything in Starter', 'Competitor Analysis', 'Drip Campaigns', 'Content Repurpose', 'Lead Magnets', '1,500 credits/mo', 'Priority Support'],
+    features: ['Everything in Starter', 'Competitor Analysis', 'Content Ideas', '1,500 credits/mo', 'Priority Support'],
   },
   {
     tier: 'enterprise', name: 'Enterprise',
@@ -194,8 +194,6 @@ const TOOL_COSTS = [
   { name: 'Email Campaign (100)', credits: 10, cat: 'semi' },
   { name: 'SEO Audit', credits: 30, cat: 'ai' },
   { name: 'Social Caption', credits: 10, cat: 'ai' },
-  { name: 'Content Repurpose', credits: 18, cat: 'ai' },
-  { name: 'Lead Magnet', credits: 20, cat: 'ai' },
 ];
 
 const CAT_COLORS: Record<string, string> = {

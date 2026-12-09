@@ -71,48 +71,46 @@ Content:
 ${content}`;
 
     const translated = await generateAIText(systemPrompt, userPrompt);
-    const charge = await chargeToolRun(companyId, 'ai-blog-translate', 'Blog translation');
 
     // Check if translation already exists
     const existingSlug = `${post.slug}-${targetLang}`;
     const existing = await prisma.blogPost.findFirst({ where: { slug: existingSlug, ...scope } });
 
+    // Charge only once the copy is actually stored. A model that answers but a
+    // write that fails must not cost the company 15 credits for nothing.
+    let updated = false;
+
     if (existing) {
       // Update existing translation
       await prisma.blogPost.update({
         where: { id: existing.id },
-        data: { content: translated, publishedAt: new Date() }
+        data: { content: translated, language: targetLang, publishedAt: new Date() },
       });
-      return NextResponse.json({
-        success: true,
-        slug: existingSlug,
-        updated: true,
-        creditsUsed: charge.cost,
-        creditsBalance: charge.balance,
+      updated = true;
+    } else {
+      // Create new translation, tagged with the language it was translated into
+      await prisma.blogPost.create({
+        data: {
+          title: post.title,
+          slug: existingSlug,
+          content: translated,
+          excerpt: post.excerpt,
+          category: post.category,
+          tags: post.tags ?? undefined,
+          language: targetLang,
+          status: 'published',
+          companyId: post.companyId,
+          featuredImage: post.featuredImage,
+        },
       });
     }
 
-    // Create new translation
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (prisma.blogPost.create as any)({
-      data: {
-        title: post.title,
-        slug: existingSlug,
-        content: translated,
-        excerpt: post.excerpt,
-        category: post.category,
-        tags: post.tags,
-        language: targetLang,
-        status: 'published',
-        companyId: post.companyId,
-        featuredImage: post.featuredImage
-      }
-    });
-
+    const charge = await chargeToolRun(companyId, 'ai-blog-translate', 'Blog translation');
     return NextResponse.json({
       success: true,
       slug: existingSlug,
-      updated: false,
+      language: targetLang,
+      updated,
       creditsUsed: charge.cost,
       creditsBalance: charge.balance,
     });

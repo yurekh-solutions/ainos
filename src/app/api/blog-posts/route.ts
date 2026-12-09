@@ -176,7 +176,26 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
     if (!user?.companyId) return NextResponse.json({ error: 'Company not found' }, { status: 404 });
 
-    const { websiteId, ...body } = await req.json();
+    const raw = await req.json();
+    const { websiteId } = raw;
+    // The blog screen hands the generated object straight back, and that object
+    // carries analysis fields (seoScore, seoTips) plus the billing receipt
+    // (creditsUsed, creditsBalance). Prisma rejects any key that is not a
+    // column, so the writable fields are picked out instead of spread.
+    const body = {
+      title: typeof raw.title === 'string' ? raw.title.trim() : '',
+      slug: typeof raw.slug === 'string' ? raw.slug.trim() : '',
+      content: typeof raw.content === 'string' ? raw.content : null,
+      excerpt: typeof raw.excerpt === 'string' ? raw.excerpt : null,
+      category: typeof raw.category === 'string' ? raw.category : null,
+      tags: raw.tags ?? null,
+      featuredImage: typeof raw.featuredImage === 'string' ? raw.featuredImage : null,
+      language: typeof raw.language === 'string' ? raw.language : null,
+      status: typeof raw.status === 'string' ? raw.status : 'draft',
+      publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : (null as string | null),
+      scheduledAt: typeof raw.scheduledAt === 'string' ? raw.scheduledAt : null,
+    };
+    if (!body.title) return NextResponse.json({ error: 'Title is required' }, { status: 400 });
     let website = null;
     if (websiteId) {
       website = await prisma.connectedWebsite.findFirst({
@@ -238,6 +257,14 @@ export async function PUT(req: NextRequest) {
     if (!owned) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     const body = await req.json();
+    // The reader and status controls post the stored row back. Strip anything
+    // that is not a column so a stray analysis or receipt field cannot make
+    // Prisma reject the whole update.
+    for (const key of ['id', 'companyId', 'createdAt', 'updatedAt', 'company',
+      'schedules', 'views', 'ctaClicks', 'conversions', 'seoScore', 'seoTips',
+      'creditsUsed', 'creditsBalance']) {
+      delete body[key];
+    }
     if (body.title && !body.slug) {
       body.slug = body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     }

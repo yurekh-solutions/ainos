@@ -69,7 +69,7 @@ export const MARKETING_PLANS: Record<TierKey, ModulePlan> = {
     name: 'Marketing Professional',
     monthlyUsd: 39, annualUsd: 390,
     creditsIncluded: 1500,
-    features: ['Everything in Starter', 'Competitor Analysis', 'Drip Campaigns', 'Content Repurpose', 'Lead Magnets', 'Priority Support'],
+    features: ['Everything in Starter', 'Competitor Analysis', 'Content Ideas', 'Priority Support'],
   },
   enterprise: {
     module: 'marketing', tier: 'enterprise',
