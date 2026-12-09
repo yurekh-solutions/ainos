@@ -17,6 +17,7 @@ import {
 import { isRazorpayConfigured } from '@/lib/razorpay';
 import { isStripeConfigured } from '@/lib/stripe';
 import { isPayuConfigured } from '@/lib/payu';
+import { billingCountryForCompany } from '@/lib/pricing-currencies';
 
 // GET /api/billing — current subscription + app catalog
 export async function GET(req: NextRequest) {
@@ -47,19 +48,27 @@ export async function GET(req: NextRequest) {
     };
 
     if (!user?.companyId) {
-      return NextResponse.json({ subscription: null, apps: appsList, bundle, gateways });
+      return NextResponse.json({ subscription: null, apps: appsList, bundle, gateways, billingCountry: 'IN' });
     }
 
     const owner = session.user.id || session.user.email;
-    const [sub, ai] = await Promise.all([
+    const [sub, ai, company] = await Promise.all([
       prisma.subscription.findFirst({
         where: { companyId: user.companyId },
         orderBy: { createdAt: 'desc' },
       }),
       getAiUsage(owner),
+      // The company's own country decides the billing market. A country picked
+      // on the public pricing page is a browsing preference and must never
+      // outrank the tenant's profile.
+      prisma.company.findUnique({
+        where: { id: user.companyId },
+        select: { country: true, currency: true },
+      }),
     ]);
 
     return NextResponse.json({
+      billingCountry: billingCountryForCompany(company),
       subscription: sub
         ? {
             plan: sub.plan || null,

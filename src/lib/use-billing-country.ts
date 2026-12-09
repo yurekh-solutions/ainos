@@ -48,3 +48,50 @@ export function useBillingCountry(): string {
 
   return country;
 }
+
+// One request per page load, shared by every in-app consumer.
+let companyCountryRequest: Promise<string> | null = null;
+
+function fetchCompanyCountry(): Promise<string> {
+  companyCountryRequest ??= fetch('/api/billing', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => (typeof data?.billingCountry === 'string' ? data.billingCountry : DEFAULT_COUNTRY_CODE))
+    .catch(() => DEFAULT_COUNTRY_CODE);
+  return companyCountryRequest;
+}
+
+/**
+ * The billing country INSIDE the product, which is the company's own market
+ * from the server — not the country a browser last picked on the public
+ * pricing page. A visitor browsing from Dubai must not turn an Indian
+ * company's invoice into dollars.
+ *
+ * A country changed in the app still applies immediately across the open
+ * screens through the same change event, so the selector stays live.
+ */
+export function useCompanyBillingCountry(): [string, (code: string) => void] {
+  const [country, setCountry] = useState(DEFAULT_COUNTRY_CODE);
+
+  useEffect(() => {
+    let alive = true;
+    fetchCompanyCountry().then((code) => { if (alive) setCountry(code); });
+
+    const onCurrencyChange = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail && COUNTRY_PRICING.some((c) => c.code === detail)) setCountry(detail);
+    };
+    window.addEventListener(CURRENCY_CHANGE_EVENT, onCurrencyChange);
+    return () => {
+      alive = false;
+      window.removeEventListener(CURRENCY_CHANGE_EVENT, onCurrencyChange);
+    };
+  }, []);
+
+  const choose = (code: string) => {
+    setCountry(code);
+    window.dispatchEvent(new CustomEvent<string>(CURRENCY_CHANGE_EVENT, { detail: code }));
+  };
+
+  return [country, choose];
+}
+

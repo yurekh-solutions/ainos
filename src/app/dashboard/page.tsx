@@ -10,7 +10,7 @@ import { CARD, CONTAINER, HOVER, PAGE, fadeUp, IconCircle } from '@/components/d
 import { VERTICALS, verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
 import { getWorkspaceOffering, workspaceMonthlyForCountry } from '@/lib/workspace-pricing';
-import { useBillingCountry } from '@/lib/use-billing-country';
+import { useCompanyBillingCountry } from '@/lib/use-billing-country';
 import { workspaceHref } from '@/lib/workspace-guides';
 
 const PLAN_LABELS: Record<string, string> = {
@@ -74,7 +74,8 @@ const TONE_CHIP: Record<string, string> = {
  * and the arrow appears on hover.
  */
 function WorkspaceRow({ verticalKey, locked, index }: { verticalKey: string; locked: boolean; index: number }) {
-  const country = useBillingCountry();
+  // The tenant's own market, so the price here matches the invoice it leads to.
+  const [country] = useCompanyBillingCountry();
   const vertical = verticalByKey(verticalKey);
   if (!vertical) return null;
   const Icon = vertical.icon;

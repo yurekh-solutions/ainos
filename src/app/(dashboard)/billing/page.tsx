@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Receipt, Mail, Crown, CheckCircle, Clock, Coins, Workflow, ArrowRight, Star, TrendingUp, CreditCard, Copy, Check, MessageCircle, Landmark, Component, Layers, Globe } from 'lucide-react';
-import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl } from '@/lib/pricing-currencies';
+import { useCompanyBillingCountry } from '@/lib/use-billing-country';
 import { startPayuCheckout } from '@/lib/payu-redirect';
 
 type RazorpayInstance = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
@@ -236,24 +237,13 @@ export default function BillingPage() {
   const [rupeeBusy, setRupeeBusy] = useState(false);
   const [rupeeError, setRupeeError] = useState<string | null>(null);
   const [transferClaim, setTransferClaim] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
-  const [country, setCountry] = useState('IN');
   const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
+
+  // The tenant's market, not the last country a browser picked on the public
+  // site. Picking another country here still updates the open screens at once.
+  const [country, changeCountry] = useCompanyBillingCountry();
   const countryPricing = getCountryPricing(country);
   const isIndia = country === 'IN';
-
-  // The marketing pricing page stores the same key, so the country a visitor
-  // picked on the site carries into the dashboard and back.
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (saved && COUNTRY_PRICING.some((c) => c.code === saved)) setCountry(saved);
-    } catch { /* private mode */ }
-  }, []);
-
-  const changeCountry = (code: string) => {
-    setCountry(code);
-    try { window.localStorage.setItem(CURRENCY_STORAGE_KEY, code); } catch { /* private mode */ }
-  };
 
   /** International card rail: Stripe Checkout redirects, the browser verify call settles. */
   const startStripeCheckout = async (payload: Record<string, unknown>) => {

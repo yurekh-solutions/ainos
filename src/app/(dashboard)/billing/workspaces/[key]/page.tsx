@@ -8,7 +8,8 @@ import { ArrowRight, ArrowLeft, Check, Lock, ShieldCheck, Loader2, Users, Refres
 import { verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
 import { getWorkspaceOffering, ANNUAL_MONTHS_CHARGED, toolBlurb, workspaceMonthlyForCountry } from '@/lib/workspace-pricing';
-import { COUNTRY_PRICING, getCountryPricing, flagUrl, CURRENCY_STORAGE_KEY } from '@/lib/pricing-currencies';
+import { COUNTRY_PRICING, getCountryPricing, flagUrl } from '@/lib/pricing-currencies';
+import { useCompanyBillingCountry } from '@/lib/use-billing-country';
 import { startPayuCheckout } from '@/lib/payu-redirect';
 import { fadeUp } from '@/components/dashboard/kit';
 
@@ -68,23 +69,12 @@ export default function WorkspacePricingPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
-  const [country, setCountry] = useState('IN');
   const [gateways, setGateways] = useState({ razorpay: false, stripe: false, payu: false });
 
-  // Shared key with the marketing pricing page and the billing screen, so the
-  // chosen country follows the user across surfaces. India stays on Razorpay;
-  // every other market pays by card through Stripe.
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (saved && COUNTRY_PRICING.some((c) => c.code === saved)) setCountry(saved);
-    } catch { /* private mode */ }
-  }, []);
-
-  const changeCountry = (code: string) => {
-    setCountry(code);
-    try { window.localStorage.setItem(CURRENCY_STORAGE_KEY, code); } catch { /* private mode */ }
-  };
+  // The company's own market, not a country a browser picked on the public
+  // site: an Indian tenant bills in India even after browsing the EU prices.
+  // Changing it here still updates the other open billing screens immediately.
+  const [country, setCountry] = useCompanyBillingCountry();
 
   const refresh = useCallback(async () => {
     try {
@@ -323,7 +313,7 @@ export default function WorkspacePricingPage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-base font-bold text-neutral-900">Unlock {vertical.shortTitle}</p>
-                  <p className="text-xs text-neutral-500">{countryName} · billed in {priced.currency}</p>
+                  <p className="text-xs text-neutral-500">{countryName}</p>
                 </div>
               </div>
 
@@ -403,7 +393,7 @@ export default function WorkspacePricingPage() {
                 <img src={flagUrl(getCountryPricing(country).flag, 40)} alt="" className="w-5 h-auto rounded-sm" />
                 <select
                   value={country}
-                  onChange={(e) => changeCountry(e.target.value)}
+                  onChange={(e) => setCountry(e.target.value)}
                   className="bg-transparent text-sm font-medium outline-none text-neutral-900"
                   aria-label="Billing country"
                 >

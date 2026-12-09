@@ -30,6 +30,36 @@ export function getCountryPricing(code: string | null | undefined): CountryPrici
   return COUNTRY_PRICING.find((country) => country.code === code) ?? COUNTRY_PRICING[0];
 }
 
+/** Match a stored country name or ISO code against the pricing markets. */
+export function countryCodeFor(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const needle = value.trim().toLowerCase();
+  if (!needle) return null;
+  const hit = COUNTRY_PRICING.find(
+    (country) => country.code.toLowerCase() === needle || country.name.toLowerCase() === needle,
+  );
+  return hit ? hit.code : null;
+}
+
+/**
+ * The billing market for a company, read from its own profile.
+ *
+ * Country beats currency because the profile stores a name ("India"), and
+ * a company with no profile data bills as India — the default market — rather
+ * than inheriting whatever country a browser last picked on the public site.
+ */
+export function billingCountryForCompany(
+  company: { country?: string | null; currency?: string | null } | null | undefined,
+): string {
+  if (!company) return DEFAULT_COUNTRY_CODE;
+  const byCountry = countryCodeFor(company.country);
+  if (byCountry) return byCountry;
+  const byCurrency = company.currency
+    ? COUNTRY_PRICING.find((c) => c.currency === company.currency)
+    : undefined;
+  return byCurrency ? byCurrency.code : DEFAULT_COUNTRY_CODE;
+}
+
 // "₹3,999" / "$49" / "AED 179" — no decimals on a marketing price point.
 export function formatOnePrice(country: CountryPricing): string {
   return `${country.symbol}${country.price.toLocaleString(country.locale)}`;
