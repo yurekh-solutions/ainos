@@ -237,12 +237,12 @@ export default function AinosLandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.6 }}
-              className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[44px] xl:text-[48px] leading-[1.2] xl:leading-[1.25] font-semibold lg:font-bold max-w-[610px] xl:max-w-none mt-5 tracking-tight text-balance"
+              className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[36px] xl:text-[40px] leading-[1.2] xl:leading-[1.25] font-semibold lg:font-bold max-w-[610px] xl:max-w-none mt-5 tracking-tight text-balance xl:[text-wrap:wrap]"
             >
-              One agentic workspace to{' '}
-              {/* Desktop shows exactly two lines: "One agentic workspace to" / "run your entire business" */}
+              AINOS — one agentic workspace{' '}
+              {/* Desktop shows exactly two lines: "AINOS — one agentic workspace" / "to run your entire business" */}
               <br className="hidden xl:inline" />
-              run your{' '}
+              to run your{' '}
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
             </motion.h1>
 
@@ -252,7 +252,7 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.2, duration: 0.5 }}
               className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 xl:mt-6 font-light leading-relaxed"
             >
-              The agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
+              AINOS is the agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
             </motion.p>
 
             <motion.form
