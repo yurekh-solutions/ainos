@@ -66,6 +66,16 @@ interface SubscriptionInfo {
   trialEndsAt?: string;
 }
 
+/** Mirrors planWindow() in src/lib/billing.ts — the same reading the tool gates use. */
+interface PlanWindowInfo {
+  state: 'trial' | 'active' | 'expired' | 'pending' | 'none';
+  live: boolean;
+  fullSuite: boolean;
+  trialEnded: boolean;
+  endsAt?: string | null;
+  daysLeft: number;
+}
+
 interface ToolEditionInfo { level: number; name: string; priceMonthlyUsd: number }
 interface ToolInfo {
   key: string;
@@ -206,6 +216,7 @@ const CAT_COLORS: Record<string, string> = {
 
 export default function BillingPage() {
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
+  const [plan, setPlan] = useState<PlanWindowInfo | null>(null);
   const [cycle, setCycle] = useState<'monthly' | 'annual'>('monthly');
   const [loading, setLoading] = useState(true);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -269,6 +280,7 @@ export default function BillingPage() {
       fetch('/api/billing/credits').then(r => r.ok ? r.json() : Promise.resolve({})),
     ]);
     setSubscription((billData as { subscription?: SubscriptionInfo }).subscription || null);
+    setPlan((billData as { plan?: PlanWindowInfo }).plan || null);
     setGateways((billData as { gateways?: { razorpay: boolean; stripe: boolean; payu: boolean } }).gateways || { razorpay: false, stripe: false, payu: false });
     setCreditBalance((credData as { balance?: number }).balance || 0);
   };
@@ -487,6 +499,7 @@ export default function BillingPage() {
       fetch('/api/billing/workspaces').then(r => r.ok ? r.json() : Promise.resolve({})),
     ]).then(([billData, credData, packsData, toolsData, wsData]) => {
       setSubscription((billData as { subscription?: SubscriptionInfo }).subscription || null);
+      setPlan((billData as { plan?: PlanWindowInfo }).plan || null);
       setBundle((billData as { bundle?: BundleInfo }).bundle ?? null);
       setAppCatalog(Array.isArray((billData as { apps?: AppCatalogEntry[] }).apps) ? (billData as { apps: AppCatalogEntry[] }).apps : []);
       setCreditBalance((credData as { balance?: number }).balance || 0);
@@ -618,9 +631,14 @@ export default function BillingPage() {
             <p className="text-xs uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>Current Subscription</p>
             <p className="text-lg font-medium" style={{ color: 'hsl(var(--foreground))' }}>{currentLabel}</p>
           </div>
-          {subscription.status === 'trialing' && (
+          {plan?.state === 'trial' && (
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-500 border border-purple-500/30">
-              <Clock className="w-3.5 h-3.5" /> Trial ends {formatDate(subscription.trialEndsAt)}
+              <Clock className="w-3.5 h-3.5" /> Trial · {plan.daysLeft} {plan.daysLeft === 1 ? 'day' : 'days'} left · ends {formatDate(subscription.trialEndsAt)}
+            </span>
+          )}
+          {plan?.trialEnded && (
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 border border-amber-500/30">
+              <Clock className="w-3.5 h-3.5" /> Trial ended {formatDate(subscription.trialEndsAt)}
             </span>
           )}
           {subscription.status === 'active' && (
@@ -628,6 +646,32 @@ export default function BillingPage() {
               <CheckCircle className="w-3.5 h-3.5" /> Active until {formatDate(subscription.currentPeriodEnd)}
             </span>
           )}
+        </div>
+      )}
+
+      {/* ── Trial window ───────────────────────────────────────
+          A running trial is the whole suite and says so; once it ends the wall
+          is stated plainly, including that nothing was deleted. */}
+      {plan?.state === 'trial' && (
+        <div className="rounded-xl border p-4" style={{ borderColor: 'rgba(109,40,217,0.35)', background: 'rgba(109,40,217,0.05)' }}>
+          <p className="text-sm" style={{ color: 'hsl(var(--foreground))' }}>
+            <span className="font-semibold">Trial · {plan.daysLeft} {plan.daysLeft === 1 ? 'day' : 'days'} left.</span>{' '}
+            <span style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Every app and every tool is unlocked until then. Subscribing before it ends keeps the remaining
+              trial days on top of the paid month.
+            </span>
+          </p>
+        </div>
+      )}
+      {plan?.trialEnded && (
+        <div className="rounded-xl border p-4" style={{ borderColor: 'rgba(245,158,11,0.45)', background: 'rgba(245,158,11,0.08)' }}>
+          <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            Your 14-day trial ended on {formatDate(plan.endsAt || subscription?.trialEndsAt)}.
+          </p>
+          <p className="mt-1 text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            The apps and tools are locked until a plan is active. Nothing was deleted — your records stay here
+            and open again the moment you subscribe, and the days you had left are added to the paid month.
+          </p>
         </div>
       )}
 

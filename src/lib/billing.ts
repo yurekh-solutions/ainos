@@ -350,6 +350,102 @@ export function hasLiveAccess(
   return false;
 }
 
+export type PlanState = 'trial' | 'active' | 'expired' | 'pending' | 'none';
+
+export interface PlanWindow {
+  state: PlanState;
+  /** A trial or a paid period is running right now. */
+  live: boolean;
+  /** Every app and every tool is unlocked: a running trial, or AINOS One. */
+  fullSuite: boolean;
+  /** The trial ran out (status still 'trialing'), so the 14 days are over. */
+  trialEnded: boolean;
+  endsAt: Date | null;
+  /** Whole days left, rounded up; 0 once the period has passed. */
+  daysLeft: number;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * One reading of a subscription row, shared by every gate — the tool runner, the
+ * workspace entitlements and the billing screen. While those three disagreed,
+ * the trial existed only as a date on the billing page: tools stayed on the
+ * legacy 3-runs-a-month flags and nothing expired at day 14.
+ */
+export function planWindow(
+  sub: {
+    status: string;
+    plan?: string | null;
+    trialEndsAt: Date | null;
+    currentPeriodEnd: Date | null;
+  } | null,
+  now = new Date(),
+): PlanWindow {
+  const none: PlanWindow = { state: 'none', live: false, fullSuite: false, trialEnded: false, endsAt: null, daysLeft: 0 };
+  if (!sub) return none;
+
+  const daysLeft = (end: Date) => Math.max(0, Math.ceil((end.getTime() - now.getTime()) / DAY_MS));
+
+  if (sub.status === 'trialing') {
+    const endsAt = sub.trialEndsAt;
+    const live = Boolean(endsAt && endsAt > now);
+    return {
+      state: live ? 'trial' : 'expired',
+      live,
+      // A trial is the whole suite on purpose: it is the product, not a sample.
+      fullSuite: live,
+      trialEnded: !live,
+      endsAt,
+      daysLeft: live && endsAt ? daysLeft(endsAt) : 0,
+    };
+  }
+
+  if (sub.status === 'active') {
+    const endsAt = sub.currentPeriodEnd;
+    const live = Boolean(endsAt && endsAt > now);
+    return {
+      state: live ? 'active' : 'expired',
+      live,
+      fullSuite: live && sub.plan === 'one',
+      trialEnded: false,
+      endsAt,
+      daysLeft: live && endsAt ? daysLeft(endsAt) : 0,
+    };
+  }
+
+  if (sub.status === 'pending') {
+    return { ...none, state: 'pending' };
+  }
+
+  // Cancelled or anything else: no live access, and the period is over.
+  return { ...none, state: 'expired', endsAt: sub.trialEndsAt ?? sub.currentPeriodEnd };
+}
+
+/** Load the newest subscription row and read it as a trial/paid window. */
+export async function getPlanWindow(companyId: string, now = new Date()): Promise<PlanWindow> {
+  const sub = await prisma.subscription.findFirst({
+    where: { companyId },
+    orderBy: { createdAt: 'desc' },
+    select: { status: true, plan: true, trialEndsAt: true, currentPeriodEnd: true },
+  });
+  return planWindow(sub, now);
+}
+
+/**
+ * Where a newly paid period starts. Unused trial days are kept rather than
+ * thrown away, so paying on day 3 gives 11 trial days plus the paid month.
+ */
+export function paidPeriodBase(
+  sub: { status: string; trialEndsAt: Date | null; currentPeriodEnd: Date | null } | null,
+  now: Date,
+): Date {
+  let base = now;
+  if (sub?.status === 'trialing' && sub.trialEndsAt && sub.trialEndsAt > base) base = sub.trialEndsAt;
+  if (sub?.status === 'active' && sub.currentPeriodEnd && sub.currentPeriodEnd > base) base = sub.currentPeriodEnd;
+  return base;
+}
+
 /**
  * Returns the set of apps a company can currently use.
  * - active requires currentPeriodEnd in the future
@@ -426,12 +522,15 @@ export async function activateSubscription(
   selection: PlanSelection,
   months = 1
 ): Promise<ISubscription> {
-  const currentPeriodEnd = new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000);
-
   const existing = await prisma.subscription.findFirst({
     where: { companyId },
     orderBy: { createdAt: 'desc' },
   });
+
+  // Start the paid period where the trial ends (or where a live paid period
+  // ends), so subscribing early never burns the days already earned.
+  const base = paidPeriodBase(existing, new Date());
+  const currentPeriodEnd = new Date(base.getTime() + months * 30 * 24 * 60 * 60 * 1000);
 
   if (existing) {
     const updateData: Record<string, unknown> = {
@@ -487,10 +586,10 @@ export async function settleOneSubscriptionPayment(
   if (sub.paymentId === paymentRef) return { activated: false };
 
   const now = new Date();
-  const base =
-    sub.status === 'active' && sub.currentPeriodEnd && sub.currentPeriodEnd > now
-      ? sub.currentPeriodEnd
-      : now;
+  // A trial that has not run out yet keeps its remaining days on top of the
+  // paid month; an active renewal extends from the current period end; a lapsed
+  // subscription restarts from now.
+  const base = paidPeriodBase(sub, now);
   const currentPeriodEnd = new Date(base);
   currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + 1);
 

@@ -10,6 +10,7 @@ import {
   PAYMENT_DETAILS,
   priceForSelection,
   hasLiveAccess,
+  planWindow,
   getAiUsage,
   type AppKey,
 } from '@/lib/billing';
@@ -68,6 +69,9 @@ export async function GET(req: NextRequest) {
             trialEndsAt: sub.trialEndsAt,
           }
         : null,
+      // The screen renders the trial countdown and the post-trial wall from this
+      // one reading, so it can never disagree with what the tool runner allows.
+      plan: planWindow(sub),
       apps: appsList,
       bundle,
       gateways,

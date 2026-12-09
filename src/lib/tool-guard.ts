@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import { prisma } from '@/lib/prisma';
-import { getActiveApps } from '@/lib/billing';
+import { getActiveApps, getPlanWindow } from '@/lib/billing';
 
 export type ToolName =
   | 'autoBlog'
@@ -143,6 +143,25 @@ export async function resolveToolAccess(
     return { allowed: true, level: ACCESS_LEVELS.PREMIUM, creditsRequired: 0 };
   }
 
+  // The 14-day trial is the whole suite, and day 15 is the end of it. Both
+  // answers come before the legacy int flags because this is the one gate every
+  // tool run passes through, so the trial cannot drift from the billing screen.
+  const plan = await getPlanWindow(companyId);
+  if (plan.live && plan.fullSuite) {
+    return { allowed: true, level: ACCESS_LEVELS.PREMIUM, creditsRequired: 0 };
+  }
+  if (plan.trialEnded) {
+    return {
+      allowed: false,
+      level: ACCESS_LEVELS.LOCKED,
+      creditsRequired: 0,
+      status: 402,
+      requiredTool: FLAG_BY_SLUG[slug] ?? 'emailMarketing',
+      requiredPlan: 'one',
+      blockedReason: 'Your 14-day trial has ended. Choose a plan to keep using the tools.',
+    };
+  }
+
   // Non-gated tools: keep the credits-only behaviour (level 2 semantics).
   if (!isMarketingSlug(slug) && !FLAG_BY_SLUG[slug]) {
     return { allowed: true, level: ACCESS_LEVELS.SUBSCRIBED, creditsRequired: creditCost };
@@ -239,6 +258,26 @@ export async function summarizeAccess(companyId: string | null, email?: string) 
   if (!companyId) return null;
   const company = await readLevels(companyId);
   if (!company) return null;
+
+  // The listing has to show what the runner will actually allow: every tool
+  // open during the trial, every tool locked once the trial is over.
+  const plan = await getPlanWindow(companyId);
+  if (plan.live && plan.fullSuite) {
+    return {
+      company: { autoBlog: 3, invoiceGen: 3, crmAccess: 3, inventoryMgmt: 3, hrPayroll: 3, emailMarketing: 3, aiAssistant: 3, websiteGen: 3, capabilityAccess: company.capabilityAccess },
+      aiStudio: true,
+      marketingLevel: ACCESS_LEVELS.PREMIUM,
+      dev: false,
+    };
+  }
+  if (plan.trialEnded) {
+    return {
+      company: { autoBlog: 0, invoiceGen: 0, crmAccess: 0, inventoryMgmt: 0, hrPayroll: 0, emailMarketing: 0, aiAssistant: 0, websiteGen: 0, capabilityAccess: company.capabilityAccess },
+      aiStudio: false,
+      marketingLevel: ACCESS_LEVELS.LOCKED,
+      dev: false,
+    };
+  }
   const apps = await getActiveApps(companyId);
   const aiStudio = apps.has('ai_studio');
   const marketingLevel = aiStudio

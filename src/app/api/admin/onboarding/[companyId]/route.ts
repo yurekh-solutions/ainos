@@ -5,6 +5,7 @@ import { isAdmin } from '@/lib/admin';
 import { sendEmail } from '@/lib/email';
 import { SITE_URL } from '@/lib/seo';
 import { ALL_VERTICAL_KEYS } from '@/lib/verticals';
+import { TRIAL_DAYS } from '@/lib/billing';
 
 // Send onboarding notification email via the shared sendEmail util (Brevo / SMTP)
 async function sendOnboardingEmail(params: {
@@ -81,6 +82,24 @@ export async function POST(
         onboardingRejectionReason: action === 'reject' ? reason : action === 'approve' ? null : undefined,
       },
     });
+
+    // The 14-day trial starts when the company can actually sign in, not at
+    // signup. The registration form creates the trial row straight away, so a
+    // few days spent waiting for approval would otherwise be burnt before the
+    // account ever opened. Only the first approval resets the clock.
+    if (action === 'approve' && company.onboardingStatus !== 'approved') {
+      const trial = await prisma.subscription.findFirst({
+        where: { companyId, status: 'trialing' },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true },
+      });
+      if (trial) {
+        await prisma.subscription.update({
+          where: { id: trial.id },
+          data: { trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000) },
+        });
+      }
+    }
 
     // If specific documents are being approved/rejected
     if (documentIds && documentIds.length > 0) {
