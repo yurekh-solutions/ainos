@@ -8,6 +8,8 @@ import {
   type WorkspaceSelectionInput,
   type WorkspaceCycle,
 } from '@/lib/workspace-subscriptions';
+import { getVerticalsForUser } from '@/lib/entitlements';
+import { findUserByEmail } from '@/lib/identity';
 
 async function resolveCompanyId(req: NextRequest): Promise<{ email: string; companyId: string } | NextResponse> {
   const session = await getServerSession(req);
@@ -18,12 +20,22 @@ async function resolveCompanyId(req: NextRequest): Promise<{ email: string; comp
 }
 
 // GET /api/billing/workspaces — workspace catalog + this company's live subs.
+// Each row also carries `open`, the access the gates themselves would grant
+// (paid row, trial, AINOS One or a company grant). Access is per workspace and
+// is read from the entitlement engine, never from the country on the screen, so
+// changing the billing market can only move money — never a workspace.
 export async function GET(req: NextRequest) {
   const ctx = await resolveCompanyId(req);
   if (ctx instanceof NextResponse) return ctx;
   try {
-    const workspaces = await listWorkspaceOfferingsForCompany(ctx.companyId);
-    return NextResponse.json({ workspaces });
+    const [workspaces, user] = await Promise.all([
+      listWorkspaceOfferingsForCompany(ctx.companyId),
+      findUserByEmail(ctx.email),
+    ]);
+    const openKeys = new Set(await getVerticalsForUser(user, ctx.email));
+    return NextResponse.json({
+      workspaces: workspaces.map((w) => ({ ...w, open: openKeys.has(w.key) })),
+    });
   } catch (error) {
     console.error('Error listing workspace subscriptions:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -70,24 +82,30 @@ export async function POST(req: NextRequest) {
 
     // The callback is the payment rail: pass one only when Razorpay is wired,
     // otherwise createWorkspaceCheckout rides its dev-stub free activation.
+    // Razorpay always settles in INR, so the amount it was actually opened with
+    // is echoed back — the browser must never pair an INR order with the USD
+    // catalog figure.
+    const settled: { chargeAmountMinor?: number; chargeCurrency?: string } = {};
     const intent = await createWorkspaceCheckout(
       ctx.companyId,
       selections,
       isRazorpayConfigured
         ? async (amountMinor, receipt, currency) => {
-            // Razorpay settles in INR. India intents already carry INR paise; USD
-            // intents convert at the configured rate so a $25 workspace is not
-            // charged as Rs.25 (the credit-pack flow does the same via packAmountMinor).
+            // India intents already carry INR paise; USD intents convert at the
+            // configured rate so a $25 workspace is not charged as Rs.25 (the
+            // credit-pack flow does the same via packAmountMinor).
             const chargeMinor = currency === 'INR'
               ? amountMinor
               : Math.round((amountMinor / 100) * USD_INR_RATE) * 100;
             const order = await createOrder(chargeMinor, receipt);
+            settled.chargeAmountMinor = chargeMinor;
+            settled.chargeCurrency = 'INR';
             return { id: order.id };
           }
         : undefined,
     );
 
-    return NextResponse.json({ ok: true, companyId: ctx.companyId, ...intent });
+    return NextResponse.json({ ok: true, companyId: ctx.companyId, ...intent, ...settled });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Internal server error';
     console.error('Error creating workspace checkout:', error);

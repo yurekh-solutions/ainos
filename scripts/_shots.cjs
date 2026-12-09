@@ -121,7 +121,7 @@ async function main() {
           {
             name: pair.slice(0, index).trim(),
             value: pair.slice(index + 1).trim(),
-            domain: '127.0.0.1',
+            domain: process.env.SHOT_DOMAIN || '127.0.0.1',
             path: '/',
             httpOnly: true,
             sameSite: 'Lax',
@@ -145,6 +145,18 @@ async function main() {
       await cdp.send('Page.navigate', { url: `${BASE}${route}` }, sessionId);
       for (let i = 0; i < 150 && !loaded; i += 1) await wait(100);
       await wait(Number(flags.settle || 900));
+
+      // --scrollTo=<heading text> frames one section instead of the page top.
+      if (flags.scrollTo) {
+        await cdp.send('Runtime.enable', {}, sessionId);
+        await cdp.send('Runtime.evaluate', {
+          expression: `(() => { const t = ${JSON.stringify(flags.scrollTo)};`
+            + ` const nodes = [...document.querySelectorAll('h1,h2,h3,h4')];`
+            + ` const el = nodes.find(n => n.textContent.trim() === t) || nodes.find(n => n.textContent.includes(t));`
+            + ' if (!el) return false; el.scrollIntoView({ block: \'start\' }); return true; })()',
+        }, sessionId);
+        await wait(600);
+      }
 
       const shot = await cdp.send(
         'Page.captureScreenshot',

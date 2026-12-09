@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { capabilityForKey, type Capability } from '@/lib/capabilities';
 import type { CapabilityAccessMap } from '@/lib/entitlements';
+import { USD_INR_RATE } from '@/lib/razorpay';
 
 /**
  * PER-TOOL SUBSCRIPTIONS (Phase 4 — Zoho-style à la carte billing).
@@ -334,7 +335,9 @@ export interface ToolSubscriptionView {
   label: string;
   vertical: string;
   monthlyUsd: number;
-  editions: { level: ToolEdition; name: string; priceMonthlyUsd: number }[];
+  // Both currencies travel with the catalog: the screen quotes the buyer's own
+  // market, and the rupee figure is the same conversion the order charges.
+  editions: { level: ToolEdition; name: string; priceMonthlyUsd: number; priceMonthlyInr: number }[];
   subscription: {
     status: string;
     edition: number;
@@ -356,7 +359,15 @@ export async function listToolOfferingsForCompany(companyId: string): Promise<To
       label: o.label,
       vertical: o.vertical,
       monthlyUsd: o.baseMonthlyUsd,
-      editions: TOOL_EDITIONS.map((e) => ({ level: e.level, name: e.name, priceMonthlyUsd: toolMonthlyUsd(o, e.level) })),
+      editions: TOOL_EDITIONS.map((e) => {
+        const usd = toolMonthlyUsd(o, e.level);
+        return {
+          level: e.level,
+          name: e.name,
+          priceMonthlyUsd: usd,
+          priceMonthlyInr: Math.round(usd * USD_INR_RATE),
+        };
+      }),
       subscription: s
         ? {
             status: live ? 'active' : s.status,

@@ -6,6 +6,7 @@ import {
   Receipt, Mail, Crown, CheckCircle, Clock, Coins, Workflow, ArrowRight, Star, TrendingUp, CreditCard, Copy, Check, MessageCircle, Landmark, Component, Layers, Globe } from 'lucide-react';
 import { COUNTRY_PRICING, getCountryPricing, formatOnePrice, flagUrl } from '@/lib/pricing-currencies';
 import { useCompanyBillingCountry } from '@/lib/use-billing-country';
+import { verticalByKey } from '@/lib/verticals';
 import { startPayuCheckout } from '@/lib/payu-redirect';
 
 type RazorpayInstance = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
@@ -77,7 +78,7 @@ interface PlanWindowInfo {
   daysLeft: number;
 }
 
-interface ToolEditionInfo { level: number; name: string; priceMonthlyUsd: number }
+interface ToolEditionInfo { level: number; name: string; priceMonthlyUsd: number; priceMonthlyInr: number }
 interface ToolInfo {
   key: string;
   label: string;
@@ -92,6 +93,9 @@ interface WorkspaceInfo {
   label: string;
   monthlyUsd: number;
   monthlyInr: number;
+  // Access already granted for this workspace — paid row, trial, AINOS One or
+  // a company grant — so the card can say "Included" instead of selling it again.
+  open?: boolean;
   subscription: { status: string; billingCycle: string; currentPeriodEnd?: string | null; seats: number; renewalCancelled?: boolean } | null;
 }
 
@@ -224,7 +228,6 @@ export default function BillingPage() {
   const [showToolCosts, setShowToolCosts] = useState(false);
   const [creditPacks, setCreditPacks] = useState<CreditPack[]>([]);
   const [creditBalance, setCreditBalance] = useState(0);
-  const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [toolSubs, setToolSubs] = useState<ToolInfo[]>([]);
   const [busyTool, setBusyTool] = useState<string | null>(null);
   const [toolSeats, setToolSeats] = useState<Record<string, number>>({});
@@ -257,13 +260,6 @@ export default function BillingPage() {
     window.location.href = data.url;
   };
 
-  // Marketing UI tiers map to the activate-tools plan keys (category-level plan).
-  const MARKETING_PLAN_KEYS: Record<string, string> = {
-    starter: 'marketing_starter',
-    professional: 'marketing_growth',
-    enterprise: 'marketing_pro',
-  };
-
   const loadSnapshot = async () => {
     const [billData, credData] = await Promise.all([
       fetch('/api/billing').then(r => r.ok ? r.json() : Promise.resolve({})),
@@ -283,33 +279,6 @@ export default function BillingPage() {
   const refreshWorkspaces = async () => {
     const data = await fetch('/api/billing/workspaces').then(r => r.ok ? r.json() : Promise.resolve({}));
     setWsSubs(Array.isArray((data as { workspaces?: WorkspaceInfo[] }).workspaces) ? (data as { workspaces: WorkspaceInfo[] }).workspaces : []);
-  };
-
-  const subscribeMarketing = async (tier: string) => {
-    const planKey = MARKETING_PLAN_KEYS[tier];
-    if (!planKey) return;
-    setBusyPlan(tier);
-    try {
-      // NOTE: Razorpay merchant account is not connected yet, so paymentId is a
-      // placeholder — the backend verifyPayment() stub accepts it. Replace this
-      // call with a real Razorpay checkout order once the account is live.
-      const res = await fetch('/api/billing/activate-tools', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planKey, paymentId: `pay_pending_${Date.now()}` }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        await loadSnapshot();
-        alert(`${data.subscription?.planName || 'Marketing plan'} activated — tools unlocked and monthly credits granted.`);
-      } else {
-        alert(data.error || 'Activation failed');
-      }
-    } catch {
-      alert('Activation failed');
-    } finally {
-      setBusyPlan(null);
-    }
   };
 
   const seatCountFor = (key: string, tool: ToolInfo): number =>
@@ -537,6 +506,11 @@ export default function BillingPage() {
   const getPrice = (monthly: number, annual: number) =>
     cycle === 'annual' ? annual : monthly;
 
+  // One price, two currencies: the catalog carries both, and the screen quotes
+  // the market this company bills in.
+  const money = (usd: number, inr: number) =>
+    isIndia ? `₹${inr.toLocaleString('en-IN')}` : `$${usd.toLocaleString('en-US')}`;
+
   const currentLabel = useMemo(() => {
     if (!subscription) return '';
     if (subscription.plan === 'one') return 'AINOS One — every app included';
@@ -753,7 +727,11 @@ export default function BillingPage() {
             </div>
           </div>
 
-          {appCatalog.length > 0 && (
+          {/* The app picker is the rupee bank-transfer order, so it is offered
+              only on that rail. A card market buys the same apps from the
+              Workspaces grid above in its own currency instead of reading
+              rupee labels beside a dollar price. */}
+          {appCatalog.length > 0 && (isIndia || !gateways.stripe) && (
             <div className="mt-5 pt-5 border-t" style={{ borderColor: 'hsl(var(--border))' }}>
               <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Need only part of the suite? Tap the apps you want — each price is shown on its
@@ -900,29 +878,48 @@ export default function BillingPage() {
             // Cancelled rows keep access until the paid period ends — show that
             // honestly instead of a plain "Active" that hides the cancellation.
             const renewalCancelled = active && w.subscription?.renewalCancelled === true;
+            // Access belongs to this workspace alone: its own paid row, a running
+            // trial, AINOS One, or a grant. The country picked above only re-prices
+            // it — it can never open or close a workspace here.
+            const included = !active && w.open === true;
+            const unlocked = active || included;
+            const href = unlocked ? (verticalByKey(w.key)?.landingHref ?? '/dashboard') : `/billing/workspaces/${w.key}`;
             return (
-              <div key={w.key} className="rounded-xl border p-5 flex flex-col" style={{ borderColor: active ? 'rgba(16,185,129,0.4)' : 'hsl(var(--border))', background: 'hsl(var(--card))' }}>
+              <div key={w.key} className="rounded-xl border p-5 flex flex-col" style={{ borderColor: unlocked ? 'rgba(16,185,129,0.4)' : 'hsl(var(--border))', background: 'hsl(var(--card))' }}>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <h3 className="text-base font-bold" style={{ color: 'hsl(var(--foreground))' }}>{w.label}</h3>
                   {renewalCancelled ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/30">
                       <Clock className="w-3 h-3" /> Cancelled
                     </span>
-                  ) : active && (
+                  ) : active ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
                       <CheckCircle className="w-3 h-3" /> Active
                     </span>
-                  )}
+                  ) : included ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/30">
+                      <CheckCircle className="w-3 h-3" /> Included
+                    </span>
+                  ) : null}
                 </div>
-                <p className="text-sm font-bold mb-4" style={{ color: 'hsl(var(--foreground))' }}>{isIndia ? `₹${w.monthlyInr.toLocaleString('en-IN')}` : `$${w.monthlyUsd.toLocaleString('en-US')}`}<span className="text-xs font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>/mo</span></p>
+                {included ? (
+                  <p className="text-sm mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    Open on your current plan — no separate charge.
+                  </p>
+                ) : (
+                  <p className="text-sm font-bold mb-4" style={{ color: 'hsl(var(--foreground))' }}>
+                    {money(w.monthlyUsd, w.monthlyInr)}
+                    <span className="text-xs font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>/mo</span>
+                  </p>
+                )}
                 {renewalCancelled && (
                   <p className="text-[11px] mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Access stays until {formatDate(w.subscription?.currentPeriodEnd || undefined)} — will not renew.</p>
                 )}
                 <div className="mt-auto flex items-center gap-2">
-                  <Link href={`/billing/workspaces/${w.key}`}
+                  <Link href={href}
                     className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-white"
                     style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
-                    {active ? 'Manage' : 'Unlock'} <ArrowRight className="w-3.5 h-3.5" />
+                    {active ? 'Manage' : included ? 'Open' : 'Unlock'} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   {active && !renewalCancelled && (
                     <button onClick={() => cancelWorkspace(w.key)} disabled={busyWs === `cancel:${w.key}`}
@@ -968,7 +965,10 @@ export default function BillingPage() {
                 <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {active
                     ? `${tool.editions.find(e => e.level === activeEdition)?.name || 'Plan'} · ${activeSeats} user${activeSeats > 1 ? 's' : ''} · renews ${formatDate(tool.subscription?.currentPeriodEnd || undefined)}`
-                    : `${tool.vertical} · from $${Math.min(...tool.editions.map(e => e.priceMonthlyUsd))}/user/mo`}
+                    : `${tool.vertical} · from ${money(
+                        Math.min(...tool.editions.map(e => e.priceMonthlyUsd)),
+                        Math.min(...tool.editions.map(e => e.priceMonthlyInr)),
+                      )}/user/mo`}
                 </p>
                 {!active && (
                   <div className="flex items-center justify-between rounded-lg border px-3 py-2 mb-2" style={{ borderColor: 'hsl(var(--border))' }}>
@@ -991,12 +991,13 @@ export default function BillingPage() {
                 <div className="flex-1 space-y-2 mb-4">
                   {tool.editions.map((ed) => {
                     const total = ed.priceMonthlyUsd * seats;
+                    const totalInr = Math.round(ed.priceMonthlyInr * seats);
                     return (
                       <div key={ed.level} className="flex items-center justify-between rounded-lg border px-3 py-2" style={{ borderColor: 'hsl(var(--border))' }}>
                         <div>
                           <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{ed.name}</p>
                           <p className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            ${ed.priceMonthlyUsd}/user/mo · ${total}/mo{cycle === 'annual' ? ' · billed yearly' : ''}
+                            {money(ed.priceMonthlyUsd, ed.priceMonthlyInr)}/user/mo · {money(total, totalInr)}/mo{cycle === 'annual' ? ' · billed yearly' : ''}
                           </p>
                         </div>
                         <button
@@ -1094,19 +1095,21 @@ export default function BillingPage() {
                     </li>
                   ))}
                 </ul>
-                <button
-                  onClick={() => subscribeMarketing(plan.tier)}
-                  disabled={busyPlan === plan.tier}
-                  className="w-full py-2.5 rounded-lg text-sm font-semibold transition-colors bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-60"
+                {/* Buying a module goes through that module's own checkout, so
+                    the price here is never a second, unpayable quote. */}
+                <Link
+                  href="/billing/workspaces/marketing"
+                  className="w-full inline-flex items-center justify-center py-2.5 rounded-lg text-sm font-semibold bg-purple-600 text-white hover:bg-purple-700"
                 >
-                  {busyPlan === plan.tier ? 'Activating…' : 'Get Started'}
-                </button>
+                  Get Started
+                </Link>
               </div>
             );
           })}
         </div>
         <p className="mt-3 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Checkout is stubbed until the payment account is connected — activating grants access + credits immediately.
+          The Marketing workspace is priced once, on its own page — every tool inside is included,
+          and buying it never opens any other workspace.
         </p>
       </div>
 
@@ -1220,7 +1223,7 @@ export default function BillingPage() {
       {/* ── Footer ────────────────────────────────────────── */}
       <div className="text-center space-y-2">
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          All prices in USD. Credits never expire. Cancel anytime — your subscription stays active until the end of the paid period.
+          Plan prices follow the country selected above; credits are priced in USD. Credits never expire. Cancel anytime — your subscription stays active until the end of the paid period.
         </p>
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Need a custom plan? <a href="mailto:connect@ainossuite.com" className="text-purple-500 font-semibold hover:underline">Contact us</a>

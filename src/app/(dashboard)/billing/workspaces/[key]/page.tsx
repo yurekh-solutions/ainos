@@ -66,6 +66,10 @@ export default function WorkspacePricingPage() {
   const [cycle, setCycle] = useState<Cycle>('monthly');
   const [seats, setSeats] = useState(1);
   const [sub, setSub] = useState<SubState | null>(null);
+  // Access granted outside a paid row for this workspace: a running trial,
+  // AINOS One, or a company grant. It belongs to this one workspace and is
+  // never touched by the billing country below.
+  const [included, setIncluded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -90,6 +94,7 @@ export default function WorkspacePricingPage() {
       const data = await wsRes.json();
       const found = (data.workspaces ?? []).find((w: { key: string }) => w.key === key);
       if (found?.subscription) setSub(found.subscription);
+      setIncluded(found?.open === true);
     } catch {
       /* ignore — pricing still renderable without live status */
     }
@@ -134,18 +139,28 @@ export default function WorkspacePricingPage() {
   const countryName = getCountryPricing(country).name;
   const alreadyUnlocked = sub?.status === 'active';
 
-  // India pays by Razorpay; every other market by Stripe or PayU. With no rail
-  // for the chosen country nothing can be charged, so the card below offers the
-  // price and an honest hold instead of a checkout that would fail.
-  const railsReady = country === 'IN' ? gateways.razorpay : gateways.stripe || gateways.payu;
+  // One rail per market. Razorpay is the universal fallback: it settles the USD
+  // catalog in rupees, so a market whose card rail is not connected yet can still
+  // pay instead of hitting a dead end. Picking a country therefore never removes
+  // the ability to buy — it only changes the currency.
+  const rail: 'razorpay' | 'stripe' | 'payu' | null = country === 'IN'
+    ? (gateways.razorpay ? 'razorpay' : null)
+    : gateways.stripe
+      ? 'stripe'
+      : gateways.payu
+        ? 'payu'
+        : gateways.razorpay
+          ? 'razorpay'
+          : null;
+  const railsReady = rail !== null;
 
   const handlePay = async () => {
     setBusy(true);
     setNotice(null);
     try {
       // Outside India the identical order is paid by card through Stripe Checkout,
-      // falling back to Razorpay (INR equivalent) until Stripe keys are added.
-      if (country !== 'IN' && gateways.stripe) {
+      // falling back to PayU, then to Razorpay in its rupee equivalent.
+      if (rail === 'stripe') {
         const res = await fetch('/api/billing/stripe/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -158,7 +173,7 @@ export default function WorkspacePricingPage() {
       }
       // PayU sits between Stripe and the Razorpay fallback — the card rail
       // that accepts Indian businesses without Stripe's invite wall.
-      if (country !== 'IN' && gateways.payu) {
+      if (rail === 'payu') {
         const started = await startPayuCheckout(
           { kind: 'workspaces', selections: [{ key, cycle, seats: safeSeats }] },
           (message) => setNotice({ ok: false, text: message }),
@@ -190,8 +205,8 @@ export default function WorkspacePricingPage() {
       const Razorpay = (window as unknown as { Razorpay: RazorpayConstructor }).Razorpay;
       const checkout = new Razorpay({
         key: data.keyId,
-        amount: data.amountMinor,
-        currency: data.currency || 'USD',
+        amount: data.chargeAmountMinor ?? data.amountMinor,
+        currency: data.chargeCurrency || data.currency || 'INR',
         name: 'AINOS',
         description: `${vertical.title} — ${cycle}`,
         order_id: data.orderId,
@@ -305,6 +320,29 @@ export default function WorkspacePricingPage() {
               </Link>
               <p className="text-[11px] text-neutral-400 mt-3 text-center">Manage or cancel anytime from Billing.</p>
             </>
+          ) : included ? (
+            <>
+              {/* Access came from the plan, not from buying this workspace here.
+                  Saying "Unlock" over something already open is how a billing
+                  screen starts lying about what a company owns. */}
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-green-100">
+                  <Check className="w-4 h-4 text-green-600" />
+                </span>
+                <p className="text-base font-bold text-green-700">Included in your plan</p>
+              </div>
+              <p className="text-xs text-neutral-500 mb-5">
+                {vertical.shortTitle} is already open for your company, so there is nothing to pay
+                for it here. Changing the billing country only changes the currency and the card
+                rail — it never opens or closes a workspace.
+              </p>
+              <Link href={vertical.landingHref}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold text-white"
+                style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
+                Open {vertical.shortTitle} <ArrowRight className="w-4 h-4" />
+              </Link>
+              <p className="text-[11px] text-neutral-400 mt-3 text-center">Manage your plan anytime from Billing.</p>
+            </>
           ) : !loading && !railsReady ? (
             <>
               <div className="flex items-center gap-2.5 mb-4">
@@ -331,9 +369,9 @@ export default function WorkspacePricingPage() {
               </p>
 
               <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4">
-                <p className="text-sm font-semibold text-neutral-900">Card and UPI checkout opens shortly in {countryName}</p>
+                <p className="text-sm font-semibold text-neutral-900">Card and UPI checkout opens shortly</p>
                 <p className="text-xs text-neutral-600 leading-relaxed mt-1">
-                  Nothing has been charged. Until the gateway for {countryName} goes live, our billing team opens
+                  Nothing has been charged. Until our card gateway is connected, our billing team opens
                   {' '}{vertical.shortTitle} for your company directly, usually within one working day.
                 </p>
                 <ul className="mt-3 space-y-1.5">
@@ -443,18 +481,18 @@ export default function WorkspacePricingPage() {
                 <p className="text-[11px] text-neutral-400 mt-2">Taxes, where applicable, are shown at payment.</p>
               </div>
 
-              {/* What the buyer will find inside the gateway window in this market. */}
+              {/* What the buyer will find inside the gateway window for the rail in use. */}
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                {(priced.currency === 'INR'
-                  ? ['Visa', 'Mastercard', 'RuPay', 'UPI', 'Netbanking']
-                  : ['Visa', 'Mastercard', 'Amex']
+                {(rail === 'stripe'
+                  ? ['Visa', 'Mastercard', 'Amex']
+                  : ['Visa', 'Mastercard', 'RuPay', 'UPI', 'Netbanking']
                 ).map((method) => (
                   <span key={method} className="rounded-md border border-neutral-200 px-2 py-1 text-[10px] font-semibold tracking-wide text-neutral-500">
                     {method}
                   </span>
                 ))}
                 <span className="text-[10px] text-neutral-400">
-                  via {country === 'IN' ? 'Razorpay' : gateways.stripe ? 'Stripe' : 'PayU'}
+                  via {rail === 'razorpay' ? 'Razorpay' : rail === 'stripe' ? 'Stripe' : 'PayU'}
                 </span>
               </div>
 

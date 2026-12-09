@@ -61,13 +61,39 @@ function fetchCompanyCountry(): Promise<string> {
 }
 
 /**
+ * Persist the market on the company itself.
+ *
+ * The price on screen has to be the price the gateway charges, so the country
+ * a buyer picks inside the product is written to their own company profile —
+ * not just kept in this tab. Both the profile's country name and its currency
+ * are sent; the server reads country first.
+ */
+async function saveCompanyCountry(code: string): Promise<boolean> {
+  const market = COUNTRY_PRICING.find((c) => c.code === code);
+  if (!market) return false;
+  try {
+    const res = await fetch('/api/company', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ country: market.name, currency: market.currency }),
+    });
+    if (!res.ok) return false;
+    companyCountryRequest = null; // the next read asks the server again
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The billing country INSIDE the product, which is the company's own market
  * from the server — not the country a browser last picked on the public
  * pricing page. A visitor browsing from Dubai must not turn an Indian
  * company's invoice into dollars.
  *
- * A country changed in the app still applies immediately across the open
- * screens through the same change event, so the selector stays live.
+ * Choosing a country here saves it on the company and re-prices every open
+ * screen through the same change event. It only ever moves money: which
+ * workspaces and tools are open stays with each one's own subscription.
  */
 export function useCompanyBillingCountry(): [string, (code: string) => void] {
   const [country, setCountry] = useState(DEFAULT_COUNTRY_CODE);
@@ -90,6 +116,7 @@ export function useCompanyBillingCountry(): [string, (code: string) => void] {
   const choose = (code: string) => {
     setCountry(code);
     window.dispatchEvent(new CustomEvent<string>(CURRENCY_CHANGE_EVENT, { detail: code }));
+    void saveCompanyCountry(code);
   };
 
   return [country, choose];
