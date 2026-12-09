@@ -9,7 +9,8 @@ import { ArrowRight, ChevronRight, Lock, X } from 'lucide-react';
 import { CARD, CONTAINER, HOVER, PAGE, fadeUp, IconCircle } from '@/components/dashboard/kit';
 import { VERTICALS, verticalByKey } from '@/lib/verticals';
 import { NAV_GROUPS } from '@/components/layout/navigation';
-import { getWorkspaceOffering } from '@/lib/workspace-pricing';
+import { getWorkspaceOffering, workspaceMonthlyForCountry } from '@/lib/workspace-pricing';
+import { useBillingCountry } from '@/lib/use-billing-country';
 import { workspaceHref } from '@/lib/workspace-guides';
 
 const PLAN_LABELS: Record<string, string> = {
@@ -34,6 +35,10 @@ type PlanInfo = { label: string; credits: number | null; window: PlanWindowInfo 
 
 const shortDate = (value: string | null) =>
   value ? new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : null;
+
+// The row price speaks the buyer's currency: ₹ for India, dollars elsewhere.
+const money = (n: number, currency: string) =>
+  currency === 'INR' ? `₹${n.toLocaleString('en-IN')}` : `$${n.toLocaleString('en-US')}`;
 
 /** The one line of plan truth shown at the top of the page. */
 function planLine(plan: PlanInfo): { title: string; detail: string; tone: 'trial' | 'active' | 'ended' | 'none' } {
@@ -69,6 +74,7 @@ const TONE_CHIP: Record<string, string> = {
  * and the arrow appears on hover.
  */
 function WorkspaceRow({ verticalKey, locked, index }: { verticalKey: string; locked: boolean; index: number }) {
+  const country = useBillingCountry();
   const vertical = verticalByKey(verticalKey);
   if (!vertical) return null;
   const Icon = vertical.icon;
@@ -78,7 +84,8 @@ function WorkspaceRow({ verticalKey, locked, index }: { verticalKey: string; loc
   const subtitle = items.length > 1
     ? `${items.slice(0, 3).map((i) => i.label).join(' · ')}${items.length > 3 ? ` · ${items.length - 3} more` : ''}`
     : vertical.tagline;
-  const price = getWorkspaceOffering(vertical.key)?.monthlyUsd ?? null;
+  // Locked rows quote the market price the checkout page will charge.
+  const priced = getWorkspaceOffering(vertical.key) ? workspaceMonthlyForCountry(country, vertical.key, 1) : null;
   const href = locked ? `/billing/workspaces/${vertical.key}` : workspaceHref(vertical.key);
 
   return (
@@ -97,9 +104,9 @@ function WorkspaceRow({ verticalKey, locked, index }: { verticalKey: string; loc
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
-          {locked && price != null && (
+          {locked && priced && (
             <span className="text-[13px] tabular-nums text-neutral-500">
-              ${price.toLocaleString('en-US')}
+              {money(priced.monthly, priced.currency)}
               <span className="text-neutral-400">/mo</span>
             </span>
           )}

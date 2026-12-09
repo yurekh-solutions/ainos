@@ -141,6 +141,7 @@ export default function WorkspacePricingPage() {
   const priced = workspaceMonthlyForCountry(country, key, safeSeats);
   const monthlyTotal = priced.monthly;
   const chargeTotal = cycle === 'annual' ? monthlyTotal * ANNUAL_MONTHS_CHARGED : monthlyTotal;
+  const countryName = getCountryPricing(country).name;
   const alreadyUnlocked = sub?.status === 'active';
 
   // India pays by Razorpay; every other market by Stripe or PayU. With no rail
@@ -320,53 +321,55 @@ export default function WorkspacePricingPage() {
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'rgba(109,40,217,0.10)' }}>
                   <Lock className="w-4 h-4" style={{ color: '#6d28d9' }} />
                 </span>
-                <p className="text-base font-bold text-neutral-900">Unlock {vertical.shortTitle}</p>
+                <div className="min-w-0">
+                  <p className="text-base font-bold text-neutral-900">Unlock {vertical.shortTitle}</p>
+                  <p className="text-xs text-neutral-500">{countryName} · billed in {priced.currency}</p>
+                </div>
               </div>
 
-              {/* A buyer on the live site must never read a developer note. The
-                  checkout API already refuses without a payment rail in production,
-                  so the price and an honest hold replace the free test activation. */}
-              <p className="text-2xl font-bold text-neutral-900 mb-1">
+              {/* No rail for this market yet. A card form we could not submit
+                  would be a lie and a developer note has no place on a sales
+                  page: keep the price, explain the state, end on a real action. */}
+              <p className="text-3xl font-extrabold tracking-tight text-neutral-900">
                 {fmtMoney(monthlyTotal, priced.currency)}
-                <span className="text-xs font-medium text-neutral-400"> / seat / month</span>
+                <span className="text-sm font-medium text-neutral-400"> / seat / month</span>
               </p>
-              <p className="text-xs text-neutral-500 mb-5">
+              <p className="text-xs text-neutral-500 mt-1 mb-5">
                 {cycle === 'annual'
-                  ? `${fmtMoney(chargeTotal, priced.currency)} for 12 months, charged once instead of 12 payments.`
+                  ? `${fmtMoney(chargeTotal, priced.currency)} for 12 months, charged once.`
                   : `Billed monthly · ${safeSeats} seat${safeSeats === 1 ? '' : 's'} · cancel anytime.`}
               </p>
 
-              {process.env.NODE_ENV === 'production' ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-4">
-                  <p className="text-sm font-semibold text-neutral-900 mb-1">Card checkout is not switched on yet</p>
-                  <p className="text-xs text-neutral-600 leading-relaxed">
-                    Nothing has been charged. Write to connect@ainossuite.com and the team opens {vertical.shortTitle} for
-                    your company directly, usually the same day.
-                  </p>
-                  <a href="mailto:connect@ainossuite.com"
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold"
-                    style={{ color: '#6d28d9' }}>
-                    Email connect@ainossuite.com <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              ) : (
-                <>
-                  <div className="rounded-xl border border-purple-100 bg-purple-50/60 px-4 py-4 mb-5">
-                    <p className="text-sm font-semibold text-neutral-900 mb-1">Payments not connected on this machine</p>
-                    <p className="text-xs text-neutral-500 leading-relaxed">
-                      No payment gateway is configured here, so there is nothing to pay right now. Activating turns {vertical.shortTitle} on immediately for local testing — no card, no charge.
-                    </p>
-                  </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4">
+                <p className="text-sm font-semibold text-neutral-900">Card and UPI checkout opens shortly in {countryName}</p>
+                <p className="text-xs text-neutral-600 leading-relaxed mt-1">
+                  Nothing has been charged. Until the gateway for {countryName} goes live, our billing team opens
+                  {' '}{vertical.shortTitle} for your company directly, usually within one working day.
+                </p>
+                <ul className="mt-3 space-y-1.5">
+                  {['Invoice or bank transfer instead of a card', 'No card details are taken on this page', 'Cancel anytime from Billing'].map((line) => (
+                    <li key={line} className="flex items-start gap-2 text-xs text-neutral-600">
+                      <Check className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" style={{ color: '#6d28d9' }} />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={`mailto:connect@ainossuite.com?subject=${encodeURIComponent(`Activate ${vertical.title} — ${countryName}`)}&body=${encodeURIComponent(`Please activate ${vertical.title} for my company.\n\nBilling: ${cycle}, ${safeSeats} seat(s), ${countryName}.\nAmount: ${fmtMoney(chargeTotal, priced.currency)} per ${cycle === 'annual' ? 'year' : 'month'}.`)}`}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white"
+                  style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}
+                >
+                  Request activation <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
 
-                  <button type="button" onClick={handlePay} disabled={busy || loading}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60"
-                    style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
-                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                    {busy ? 'Activating…' : `Activate ${vertical.shortTitle} for testing`}
-                    {!busy && <ArrowRight className="w-4 h-4" />}
-                  </button>
-                  <p className="text-[11px] text-neutral-400 mt-3 text-center">Development only. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to run the real checkout.</p>
-                </>
+              {/* Local machines have no gateway either; the checkout API keeps its
+                  free stub there only, so the shortcut stays off the live site. */}
+              {process.env.NODE_ENV !== 'production' && (
+                <button type="button" onClick={handlePay} disabled={busy || loading}
+                  className="mt-3 w-full text-xs font-semibold text-neutral-500 hover:text-neutral-800 disabled:opacity-60">
+                  {busy ? 'Activating…' : 'Local testing: activate on this machine'}
+                </button>
               )}
             </>
           ) : (
@@ -427,17 +430,49 @@ export default function WorkspacePricingPage() {
                 </span>
               </div>
 
-              {/* Price */}
+              {/* Order summary — exactly the figures the gateway will charge. */}
               <div className="border-t border-neutral-100 pt-4 mb-4">
-                <p className="text-3xl font-extrabold tracking-tight text-neutral-900">{fmtMoney(monthlyTotal, priced.currency)}</p>
-                <p className="text-xs text-neutral-500 mt-0.5">{cycle === 'annual' ? 'per month · billed yearly' : 'per month'}</p>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-3xl font-extrabold tracking-tight text-neutral-900">{fmtMoney(monthlyTotal, priced.currency)}</p>
+                  <span className="text-xs font-medium text-neutral-400">/ seat / month</span>
+                </div>
+                <dl className="mt-3 space-y-1.5 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-neutral-500">{vertical.shortTitle} × {safeSeats} seat{safeSeats === 1 ? '' : 's'}</dt>
+                    <dd className="tabular-nums text-neutral-700">{fmtMoney(monthlyTotal, priced.currency)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-neutral-500">Billing</dt>
+                    <dd className="text-neutral-700">{cycle === 'annual' ? 'Annual · 10 months charged' : 'Monthly'}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2 border-t border-neutral-100 pt-2 mt-2">
+                    <dt className="font-semibold text-neutral-900">Due today</dt>
+                    <dd className="font-semibold tabular-nums text-neutral-900">{fmtMoney(chargeTotal, priced.currency)}</dd>
+                  </div>
+                </dl>
+                <p className="text-[11px] text-neutral-400 mt-2">Taxes, where applicable, are shown at payment.</p>
+              </div>
+
+              {/* What the buyer will find inside the gateway window in this market. */}
+              <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                {(priced.currency === 'INR'
+                  ? ['Visa', 'Mastercard', 'RuPay', 'UPI', 'Netbanking']
+                  : ['Visa', 'Mastercard', 'Amex']
+                ).map((method) => (
+                  <span key={method} className="rounded-md border border-neutral-200 px-2 py-1 text-[10px] font-semibold tracking-wide text-neutral-500">
+                    {method}
+                  </span>
+                ))}
+                <span className="text-[10px] text-neutral-400">
+                  via {country === 'IN' ? 'Razorpay' : gateways.stripe ? 'Stripe' : 'PayU'}
+                </span>
               </div>
 
               <button type="button" onClick={handlePay} disabled={busy || loading}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60"
                 style={{ background: 'linear-gradient(90deg, #4c1d95, #6d28d9)' }}>
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {busy ? 'Processing…' : `Pay ${fmtMoney(chargeTotal, priced.currency)}`}
+                {busy ? 'Opening secure checkout…' : `Pay ${fmtMoney(chargeTotal, priced.currency)} securely`}
                 {!busy && <ArrowRight className="w-4 h-4" />}
               </button>
 
