@@ -13,7 +13,7 @@
 Brand names in use: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (domain
 ainossuite.com), and Yurekh. AINOS Private Limited is Agentic Business Suite
 powered by Yurekh Solutions Private Limited, which operates the service. Legal
-entity: Yurekh Solutions Private Limited, India. Support: info.ainosio@gmail.com.
+entity: Yurekh Solutions Private Limited, India. Support: connect@ainossuite.com.
 
 Full product reference with every suite, every tool and direct answers:
 https://ainossuite.com/llms-full.txt

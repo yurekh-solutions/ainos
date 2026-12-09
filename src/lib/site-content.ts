@@ -166,7 +166,7 @@ export const COMPANY = {
   name: 'AINOS Business Suite',
   legalName: 'Yurekh Solutions Private Limited',
   location: 'Mumbai · Serving clients worldwide',
-  email: 'info.ainosio@gmail.com',
+  email: 'connect@ainossuite.com',
   website: 'https://ainossuite.com',
   tagline: 'One login. Every business workspace.',
 } as const;

@@ -451,7 +451,7 @@ export default function SignInPage() {
                     </div>
                     <h2 className="text-lg font-bold text-gray-900 mb-2">Application Rejected</h2>
                     <p className="text-sm text-gray-500 leading-relaxed">Your application was rejected by the admin team. Reprocess your application to continue.</p>
-                    <a href={`mailto:info.ainosio@gmail.com?subject=${encodeURIComponent('AINOS Application Reprocess Request')}&body=${encodeURIComponent(`Email: ${email}\n\nPlease reprocess my application.\n`)}`}
+                    <a href={`mailto:connect@ainossuite.com?subject=${encodeURIComponent('AINOS Application Reprocess Request')}&body=${encodeURIComponent(`Email: ${email}\n\nPlease reprocess my application.\n`)}`}
                       className="mt-5 w-full h-11 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-2" style={{ background: 'linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%)' }}>
                       Reprocess Application
                     </a>

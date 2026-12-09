@@ -143,7 +143,7 @@ const ORG_JSON_LD = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "info.ainosio@gmail.com",
+        email: "connect@ainossuite.com",
         availableLanguage: ["en", "hi"],
         areaServed: "Worldwide",
       },

@@ -29,7 +29,7 @@ export function GET() {
   lines.push(`Tools: ${TOOL_COUNT}`);
   lines.push('Languages: en-IN, en (one edition, hreflang tagged, serves every market)');
   lines.push('Legal entity: Yurekh Solutions Private Limited, India');
-  lines.push('Support: info.ainosio@gmail.com');
+  lines.push('Support: connect@ainossuite.com');
   lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com). AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited');
   lines.push('Category: agentic business suite (the older description "all-in-one business software" still maps to the same product)');
   lines.push('');

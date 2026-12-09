@@ -13,7 +13,7 @@ async function sendOnboardingEmail(params: {
   html: string;
 }) {
   try {
-    const recipients = Array.from(new Set([...params.to, 'info.ainosio@gmail.com']));
+    const recipients = Array.from(new Set([...params.to, 'connect@ainossuite.com']));
     for (const to of recipients) {
       await sendEmail({ to, subject: params.subject, html: params.html });
     }

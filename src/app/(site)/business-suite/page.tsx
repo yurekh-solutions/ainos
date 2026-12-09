@@ -694,7 +694,7 @@ export default function BusinessSuitePage() {
         <SectionHeading
           eyebrow="Questions"
           title="Business suite questions, answered directly."
-          description="If a question is missing, write to info.ainosio@gmail.com and it will be added here."
+          description="If a question is missing, write to connect@ainossuite.com and it will be added here."
           align="center"
         />
         <div className="mt-8">

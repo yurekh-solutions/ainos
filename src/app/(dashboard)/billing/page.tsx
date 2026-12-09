@@ -1189,7 +1189,7 @@ export default function BillingPage() {
           All prices in USD. Credits never expire. Cancel anytime — your subscription stays active until the end of the paid period.
         </p>
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Need a custom plan? <a href="mailto:info@ainosio.com" className="text-purple-500 font-semibold hover:underline">Contact us</a>
+          Need a custom plan? <a href="mailto:connect@ainossuite.com" className="text-purple-500 font-semibold hover:underline">Contact us</a>
         </p>
       </div>
     </div>

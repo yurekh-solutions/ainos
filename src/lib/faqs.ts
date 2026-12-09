@@ -138,19 +138,19 @@ export const CREDITS: FaqItem = {
 export const CHANGE_PLAN: FaqItem = {
   question: 'Can I change or cancel my plan?',
   answer:
-    'You can move to a different app selection as your team changes. For cancellation, billing adjustments or a custom plan, contact info.ainosio@gmail.com and the team will confirm the options under the Terms and Conditions.',
+    'You can move to a different app selection as your team changes. For cancellation, billing adjustments or a custom plan, contact connect@ainossuite.com and the team will confirm the options under the Terms and Conditions.',
 };
 
 export const CUSTOM_PLAN: FaqItem = {
   question: 'Do you offer a custom or enterprise plan?',
   answer:
-    'Yes. Multi-branch operations, custom integrations, API access and dedicated account management can be scoped for larger teams. Email info.ainosio@gmail.com with your requirements.',
+    'Yes. Multi-branch operations, custom integrations, API access and dedicated account management can be scoped for larger teams. Email connect@ainossuite.com with your requirements.',
 };
 
 const SUPPORT: FaqItem = {
   question: 'How do I get support?',
   answer:
-    'Email info.ainosio@gmail.com with your company name, the screen involved and what you expected to happen. Include a screenshot where possible so the team can reproduce the issue faster.',
+    'Email connect@ainossuite.com with your company name, the screen involved and what you expected to happen. Include a screenshot where possible so the team can reproduce the issue faster.',
 };
 
 const IMPORT_TIME: FaqItem = {

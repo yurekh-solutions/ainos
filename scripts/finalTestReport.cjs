@@ -52,7 +52,7 @@ async function finalTest() {
   console.log('─'.repeat(60));
   const features = [
     { name: 'Multi-Website Policy (1 email = 1 website)', status: '✅' },
-    { name: 'Support Email Message (support@ainos.com)', status: '✅' },
+    { name: 'Support Email Message (connect@ainossuite.com)', status: '✅' },
     { name: 'In-App Notifications (on blog publish)', status: '✅' },
     { name: 'Email Notifications (Resend integration)', status: '✅ Ready (needs API key)' },
     { name: 'AI Audio Blog Player', status: '✅' },

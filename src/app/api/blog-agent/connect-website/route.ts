@@ -58,8 +58,8 @@ export async function POST(req: NextRequest) {
     if (activeCount >= 1) {
       return NextResponse.json({ 
         error: 'Your account already has a connected website (one website per account).',
-        supportMessage: 'Need to connect another website? Email us at support@ainos.com to upgrade your plan for multi-website support.',
-        supportEmail: 'support@ainos.com'
+        supportMessage: 'Need to connect another website? Email us at connect@ainossuite.com to upgrade your plan for multi-website support.',
+        supportEmail: 'connect@ainossuite.com'
       }, { status: 409 });
     }
 

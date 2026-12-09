@@ -276,7 +276,7 @@ POST /api/tools/execute
 
 ### Contact
 - **OCR.space API**: https://ocr.space/support
-- **AINOS support**: support@ainos.com
+- **AINOS support**: connect@ainossuite.com
 
 ---
 

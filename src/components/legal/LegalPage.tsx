@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export const LEGAL_CONTACT_EMAIL = 'info.ainosio@gmail.com';
+export const LEGAL_CONTACT_EMAIL = 'connect@ainossuite.com';
 
 export interface LegalSection {
   id: string;

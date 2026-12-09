@@ -176,7 +176,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <Link
-              href="mailto:info.ainosio@gmail.com?subject=AINOS%20custom%20plan"
+              href="mailto:connect@ainossuite.com?subject=AINOS%20custom%20plan"
               className="mt-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
             >
               Contact sales <ArrowRight className="h-4 w-4" />
