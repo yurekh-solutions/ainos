@@ -986,3 +986,67 @@ export const INDUSTRY_SLUGS = INDUSTRIES.map((industry) => industry.slug);
 export function getIndustry(slug: string): Industry | undefined {
   return INDUSTRIES.find((industry) => industry.slug === slug);
 }
+
+/**
+ * Each industry page shows its own photograph of the place the records are
+ * kept, so no two pages repeat the same image. Alt text describes the picture,
+ * not the product claim.
+ */
+export const INDUSTRY_ART: Record<string, { image: string; alt: string }> = {
+  'retail-and-ecommerce': {
+    image: '/art/ainos/industry-retail.webp',
+    alt: 'A boutique counter with a point-of-sale tablet, a row of packed product boxes and a paper bag',
+  },
+  'wholesale-distribution': {
+    image: '/art/ainos/industry-wholesale.webp',
+    alt: 'A pallet of cartons in a warehouse aisle with a handheld scanner and a clipboard resting on the stack',
+  },
+  manufacturing: {
+    image: '/art/ainos/industry-manufacturing.webp',
+    alt: 'A workshop bench with machined parts, a folded drawing and a tablet showing a bill of materials',
+  },
+  'agencies-and-professional-services': {
+    image: '/art/ainos/industry-agencies.webp',
+    alt: 'A desk with a laptop on a project timeline, a closed contract folder, a coffee cup and a pen',
+  },
+  'startups-and-new-businesses': {
+    image: '/art/ainos/industry-startups.webp',
+    alt: 'Two laptops on a small table in front of a glass board marked with planning squares and a flow',
+  },
+  'logistics-and-field-operations': {
+    image: '/art/ainos/industry-logistics.webp',
+    alt: 'A driver at the open rear of a white van scanning parcels with a handheld device',
+  },
+  'restaurants-and-cafes': {
+    image: '/art/ainos/industry-restaurants.webp',
+    alt: 'A café pass with an order screen, a stack of plates, a cup and a clipped order-ticket strip',
+  },
+  'pharmacies-and-medical-stores': {
+    image: '/art/ainos/industry-pharmacies.webp',
+    alt: 'A pharmacy counter with a scanner, a tray of blister strips and an amber bottle, shelves behind',
+  },
+  'construction-and-contracting': {
+    image: '/art/ainos/industry-construction.webp',
+    alt: 'A hard hat, rolled plans and gloves on a site table beside a tablet showing a checklist',
+  },
+  'education-and-coaching': {
+    image: '/art/ainos/industry-education.webp',
+    alt: 'Empty classroom desks facing a wall display of an attendance grid, notebooks on the front desk',
+  },
+  'printing-and-packaging': {
+    image: '/art/ainos/industry-printing.webp',
+    alt: 'A fanned stack of blank colour swatch cards over unprinted kraft boxes on a press bench',
+  },
+  'automobile-service-and-repair': {
+    image: '/art/ainos/industry-automobile.webp',
+    alt: 'A car raised on a service lift with a tool trolley holding a wrench, a parts box and a job card',
+  },
+  'agri-input-dealers': {
+    image: '/art/ainos/industry-agri.webp',
+    alt: 'Seed sacks stacked on a wooden pallet beside a tray of grain and a tablet showing stock rows',
+  },
+  'it-and-software-companies': {
+    image: '/art/ainos/industry-it.webp',
+    alt: 'Two monitors on a quiet engineering desk, one on a code layout and one on a dashboard',
+  },
+};

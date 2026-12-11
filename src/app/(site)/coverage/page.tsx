@@ -155,8 +155,8 @@ export default function CoveragePage() {
       />
 
       <PageHero
-        image="/marketing/coverage-checklist.png"
-        imageAlt="A laptop and a checklist clipboard on a bright desk, mapping what the suite covers"
+        image="/art/ainos/coverage.webp"
+        imageAlt="A coverage checklist with every requirement ticked and the progress ring complete"
         eyebrow="Coverage"
         title="Everything the business has to bill, pay, move and file."
         description="Twelve areas, each one owned by a module you switch on. Start where the work hurts and leave the rest switched off until you need them."

@@ -103,8 +103,8 @@ export default function CareersPage() {
       />
 
       <PageHero
-        image="/marketing/careers.png"
-        imageAlt="A team collaborating in a bright modern office with laptops"
+        image="/art/ainos/careers.webp"
+        imageAlt="The AINOS team planning work on a whiteboard in one room"
         eyebrow="Careers"
         title="Build the system a business runs on, not another dashboard."
         description="AINOS is built by a small, focused team. Every module touches money, tax or payroll for a real company, which sets the standard."

@@ -111,7 +111,13 @@ export function PageHero({
         {image ? (
           <figure className="relative min-w-0 lg:col-span-5">
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
-              <Image src={image} alt={imageAlt ?? ''} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+              <Image
+                src={image}
+                alt={imageAlt ?? ''}
+                fill
+                sizes="(min-width: 1024px) 460px, 100vw"
+                className="object-cover"
+              />
             </div>
           </figure>
         ) : (

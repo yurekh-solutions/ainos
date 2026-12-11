@@ -95,8 +95,8 @@ export default function SecurityPage() {
       />
 
       <PageHero
-        image="/marketing/security.png"
-        imageAlt="A sleek white server cabinet with violet indicator lights in a clean secure room"
+        image="/art/ainos/security.webp"
+        imageAlt="A violet shield over two server racks, standing for the protected record layer"
         eyebrow="Security and data"
         title="Security is a product requirement, not a footer link."
         description="The platform holds invoices, customer records and payroll. Access, transport and data ownership are part of how it is built, not a disclaimer."

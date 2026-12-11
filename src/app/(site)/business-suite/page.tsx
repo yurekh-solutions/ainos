@@ -32,7 +32,7 @@ const SUITE_COUNT = SEO_SUITES.length;
 
 export const metadata: Metadata = pageMetadata({
   title: 'All-in-One Agentic Business Suite',
-  description: `AINOS Business Suite is an all-in-one agentic business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI agents — on one login.`,
+  description: `An agentic all-in-one business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI agents on one login.`,
   path: '/business-suite',
   keywords: [
     'agentic business suite',
@@ -330,8 +330,8 @@ export default function BusinessSuitePage() {
       />
 
       <PageHero
-        image="/marketing/workspace-desk.png"
-        imageAlt="A tidy top-down desk with a laptop, phone and notebook ready for the workday"
+        image="/art/ainos/business-suite.webp"
+        imageAlt="A laptop showing the AINOS dashboard with suite cards floating out of the screen"
         eyebrow="Business Suite"
         title="One business suite for the whole company, not one login per department."
         description="AINOS Business Suite connects billing, accounting, sales, stock, people, support and marketing on one set of records — so the same customer, product and invoice stay consistent everywhere."
@@ -718,8 +718,8 @@ export default function BusinessSuitePage() {
           <SplitShowcase
             eyebrow="One connected workspace"
             title="The apps are separate. The records never are."
-            image="/marketing/module-flow.png"
-            imageAlt="A laptop with floating module cards showing the connected suite"
+            image="/art/ainos/suite-record-flow.webp"
+            imageAlt="Three module cards feeding one shared record, confirmed by a check seal"
             href="/features"
             linkLabel="Explore every suite and tool"
           >

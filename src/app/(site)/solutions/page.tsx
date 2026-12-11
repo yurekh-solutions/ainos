@@ -194,8 +194,8 @@ export default function SolutionsPage() {
       />
 
       <PageHero
-        image="/marketing/solutions-path.png"
-        imageAlt="A bright meeting area with a large screen showing an abstract dashboard"
+        image="/art/ainos/solutions.webp"
+        imageAlt="Four AINOS milestones rising from captured work to reporting"
         eyebrow="Solutions"
         title="Start from the business you run, not a blank workspace."
         description="Six business types and six desks. Pick the closest match and see which modules that team turns on first."

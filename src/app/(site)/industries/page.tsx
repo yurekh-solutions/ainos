@@ -8,9 +8,9 @@ import { StepsTimeline } from '@/components/marketing/PageBlocks';
 import { INDUSTRIES } from '@/lib/industries';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Industries — Retail, Wholesale, Manufacturing and More',
+  title: 'Industries — Retail, Wholesale, Manufacturing',
   description:
-    'How fourteen business types use AINOS for GST billing, stock, projects and payroll: retail, wholesale, manufacturing, agencies, startups, field operations, pharmacies, construction and more.',
+    'Fourteen business types run GST billing, stock, projects and payroll on AINOS: retail, wholesale, manufacturing, agencies, startups, pharmacies and more.',
   path: '/industries',
   keywords: ['agentic business suite by industry', 'GST billing for retail', 'manufacturing software India', 'wholesale distribution software'],
 });
@@ -70,8 +70,8 @@ export default function IndustriesPage() {
       />
 
       <PageHero
-        image="/marketing/shop-counter.png"
-        imageAlt="A bright retail shop counter with a tablet and a card payment terminal"
+        image="/art/ainos/industries-hub.webp"
+        imageAlt="Six trade objects — a shop bell, a parcel box, a bolt, a cup, a seedling and a hard hat — laid around one violet disc"
         eyebrow="Industries"
         title="An agentic suite that matches how your industry actually earns."
         description="A garment distributor, a fabrication unit and a design studio need different screens. AINOS keeps tax, customers and money common, and each business enables the workflows it runs."

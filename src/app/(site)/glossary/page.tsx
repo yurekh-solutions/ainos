@@ -324,8 +324,8 @@ export default function GlossaryPage() {
       />
 
       <PageHero
-        image="/marketing/glossary-notes.png"
-        imageAlt="An open notebook and pen on a bright desk, ready for definitions"
+        image="/art/ainos/glossary.webp"
+        imageAlt="A stack of AINOS glossary cards with one definition open at the letter A"
         eyebrow="Glossary"
         title="The business, tax and platform terms, defined without jargon."
         description={`${DEFINED_TERMS.length} terms that come up when a team moves onto a business suite — GST documents, accounting records, sales stages, inventory, payroll and platform concepts.`}

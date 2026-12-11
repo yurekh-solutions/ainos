@@ -5,7 +5,7 @@ import { ArrowRight, CircleAlert, Compass } from 'lucide-react';
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
-import { INDUSTRIES, INDUSTRY_SLUGS, getIndustry } from '@/lib/industries';
+import { INDUSTRIES, INDUSTRY_ART, INDUSTRY_SLUGS, getIndustry } from '@/lib/industries';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -35,6 +35,8 @@ export default async function IndustryPage({ params }: Props) {
 
   const path = `/industries/${industry.slug}`;
   const related = INDUSTRIES.filter((item) => item.slug !== industry.slug).slice(0, 3);
+  // Every industry has its own artwork; the first entry only covers an unmapped slug.
+  const art = INDUSTRY_ART[industry.slug] ?? INDUSTRY_ART[INDUSTRY_SLUGS[0]];
 
   return (
     <>
@@ -85,8 +87,8 @@ export default async function IndustryPage({ params }: Props) {
       />
 
       <PageHero
-        image="/marketing/industries.png"
-        imageAlt="A business owner in this industry working with the AINOS suite on a tablet"
+        image={art.image}
+        imageAlt={art.alt}
         eyebrow={industry.eyebrow}
         title={industry.headline}
         description={industry.intro}

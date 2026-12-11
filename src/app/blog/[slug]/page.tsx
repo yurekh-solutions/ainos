@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/seo';
+import { SITE_URL, clampDescription, clampTitle } from '@/lib/seo';
 import { liveNow } from '@/lib/site-health';
 import { ainosBlogWhere, isAinosPost, seoTitleFor, AINOS_BLOG_AUTHOR } from '@/lib/ainos-blog';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
@@ -37,9 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: 'Not Found' };
 
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
-  const contentPreview = summarize(post.excerpt || post.content || post.title);
+  const contentPreview = clampDescription(summarize(post.excerpt || post.content || post.title));
   // Search results cut titles at roughly 60 characters, so only add the brand when it fits.
-  const searchTitle = seoTitleFor(post.slug, post.title);
+  // Headlines are written by editors and can run past that window, so the tag itself is
+  // clamped before the brand suffix is considered.
+  const searchTitle = clampTitle(seoTitleFor(post.slug, post.title));
   const branded = `${searchTitle} | AINOS Blog`;
   const tags = Array.isArray(post.tags) ? (post.tags as string[]) : [];
 

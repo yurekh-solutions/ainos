@@ -68,10 +68,10 @@ export default function HomeIntegrations() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/data-path.png"
-                alt="Paper documents beside a tablet showing the same record digitally, illustrating imports entering AINOS and filing-ready documents leaving"
-                width={1536}
-                height={1024}
+                src="/art/ainos/home-integrations.webp"
+                alt="The AINOS workspace at the centre of the tools a business already uses, joined by connector lines"
+                width={1200}
+                height={800}
                 sizes="(min-width: 1024px) 480px, 100vw"
                 className="h-auto w-full"
               />

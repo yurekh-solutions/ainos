@@ -71,10 +71,10 @@ export default function HomeIndustries() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/industries.png"
-                alt="A shop owner at the counter checking the day's sales on a tablet in a bright minimal store"
-                width={1536}
-                height={1024}
+                src="/art/ainos/home-industries.webp"
+                alt="A shop counter, a conveyor line and an office desk photographed side by side, all running on the same AINOS records"
+                width={1200}
+                height={800}
                 sizes="(min-width: 1024px) 480px, 100vw"
                 className="h-auto w-full"
               />

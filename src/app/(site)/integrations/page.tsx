@@ -168,8 +168,8 @@ export default function IntegrationsPage() {
       />
 
       <PageHero
-        image="/marketing/integration-dock.png"
-        imageAlt="A laptop, tablet and phone connected through a clean docking station"
+        image="/art/ainos/integrations.webp"
+        imageAlt="A supplier list and an app grid joined through a central AINOS connector hub"
         eyebrow="Integrations"
         title="Connect the systems you already pay for, then remove the ones you do not need."
         description="Take data in from an existing ledger, send it back out for the accountant, and keep the records the team uses daily in one workspace."

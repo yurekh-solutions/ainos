@@ -78,8 +78,8 @@ export default function HomeAutomation() {
             <figure className="min-w-0 lg:col-span-6">
               <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] lg:rotate-1">
                 <Image
-                  src="/marketing/automation-suite.png"
-                  alt="A laptop showing the AINOS dashboard with floating cards for an invoice, a reply and a chart, connected by a violet line"
+                  src="/art/ainos/home-automation.webp"
+                  alt="A lead turning into an invoice and a matched payment, with the AINOS agent in the middle"
                   fill
                   sizes="(min-width: 1024px) 560px, 100vw"
                   className="object-cover"

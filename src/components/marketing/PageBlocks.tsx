@@ -49,7 +49,13 @@ export function SplitShowcase({
       </div>
       <figure className={`min-w-0 lg:col-span-5 ${reverse ? 'lg:order-1' : ''}`}>
         <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
-          <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+          <Image
+            src={image}
+            alt={imageAlt}
+            fill
+            sizes="(min-width: 1024px) 460px, 100vw"
+            className="object-cover"
+          />
         </div>
         {caption && <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">{caption}</figcaption>}
       </figure>
@@ -145,7 +151,13 @@ export function ImageBand({ src, alt, caption }: { src: string; alt: string; cap
   return (
     <figure>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[2rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
-        <Image src={src} alt={alt} fill sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(min-width: 1280px) 1280px, 100vw"
+          className="object-cover"
+        />
       </div>
       {caption && <figcaption className="mt-4 text-center text-xs leading-relaxed text-gray-500">{caption}</figcaption>}
     </figure>

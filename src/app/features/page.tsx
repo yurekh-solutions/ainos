@@ -72,8 +72,8 @@ export default function FeaturesHubPage() {
       />
 
       <PageHero
-        image="/marketing/tool-console.png"
-        imageAlt="A minimal desk with a wide monitor showing the tool directory as a grid of app tiles"
+        image="/art/ainos/features-apps.webp"
+        imageAlt="A window of app tiles laid out as the AINOS tool directory"
         eyebrow="AINOS Features"
         title="Every tool your business runs on, in one platform"
         description={`${SEO_SUITES.length} suites and ${TOOL_COUNT} tools — from GST invoicing and payroll to inventory, POS and AI — sharing one set of customers, products and books.`}
@@ -175,8 +175,8 @@ export default function FeaturesHubPage() {
           />
           <div className="mt-8">
             <ImageBand
-              src="/marketing/apps-screen.png"
-              alt="A laptop screen showing the suite as a clean grid of app tiles"
+              src="/art/ainos/features-tools.webp"
+              alt="An AINOS tool console beside the output it produced and a usage meter"
               caption="One workspace: the directory on this site maps directly to the apps inside AINOS."
             />
           </div>

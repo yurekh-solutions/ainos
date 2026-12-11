@@ -61,8 +61,8 @@ export default function CardIntegrationsPage() {
       />
 
       <PageHero
-        image="/marketing/integration-dock.png"
-        imageAlt="A tidy desk with a laptop and a docked phone, the setup where one workspace replaces separate tools"
+        image="/art/ainos/card-suite-flow.webp"
+        imageAlt="A matte violet corporate card on a desk beside a receipt strip, a luggage tag and a closed notebook"
         eyebrow="Inside the suite"
         title="The card settles what the other modules decide."
         description="Travel knows the trip budget. Fleet knows the fuel log. People knows who joined. The card is where those decisions become payments, and the expense record is created at the same moment."

@@ -71,10 +71,10 @@ export default function HomeCatalogue() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/suite-grid.png"
-                alt="Minimal workspace photographed from above, with a laptop showing an AINOS business dashboard beside a phone and a notebook"
-                width={1536}
-                height={1024}
+                src="/art/ainos/home-suites.webp"
+                alt="AINOS suite tiles laid out in a grid, each tile holding a short label and a small chart"
+                width={1200}
+                height={800}
                 sizes="(min-width: 1024px) 480px, 100vw"
                 className="h-auto w-full"
               />

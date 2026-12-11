@@ -35,8 +35,8 @@ export default function HomeCompany() {
           <figure className="min-w-0 lg:col-span-5">
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/company-india-2.png"
-                alt="The city skyline on a bright morning, where the AINOS suite is designed and built"
+                src="/art/ainos/home-india.webp"
+                alt="A modern Indian business district of white and glass office towers in soft morning haze"
                 fill
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"
@@ -81,8 +81,8 @@ export default function HomeCompany() {
           <figure className="order-2 min-w-0 lg:order-1 lg:col-span-5">
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
               <Image
-                src="/marketing/company-office.png"
-                alt="The team behind AINOS working together in a bright modern office with laptops and a shared dashboard screen"
+                src="/art/ainos/home-office.webp"
+                alt="The team behind AINOS working together in one room with a shared dashboard on the wall screen"
                 fill
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"
