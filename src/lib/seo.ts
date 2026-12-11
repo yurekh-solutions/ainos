@@ -62,6 +62,28 @@ export function metaDescription(base: string, extras: string[] = [], max = 155):
   return out.length > max ? `${out.slice(0, out.lastIndexOf(' ', max - 1))}…` : out;
 }
 
+/**
+ * Cuts at a word boundary so a trimmed string never ends mid-word.
+ * Google truncates a title around 60 characters and rewrites a description it
+ * considers too long, so an over-length string is a lost slot, not a soft fail.
+ */
+function clampAtWord(text: string, max: number, ellipsis = true): string {
+  const value = text.replace(/\s+/g, ' ').trim();
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  const head = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:—–-]+$/, '');
+  return ellipsis ? `${head}…` : head;
+}
+
+/**
+ * No ellipsis on a title: the browser tab, the Open Graph card and the JSON-LD
+ * `name` all read it, and a title that ends in "…" looks broken outside a SERP.
+ * Google draws its own truncation mark.
+ */
+export const clampTitle = (text: string, max = 60): string => clampAtWord(text, max, false);
+export const clampDescription = (text: string, max = 155): string => clampAtWord(text, max);
+
 // The root layout appends "| AINOS" to every page title. Pages that already
 // name the brand in their own title would render it twice ("About AINOS |
 // AINOS"), so those keep their title verbatim and skip the template.
@@ -79,7 +101,13 @@ export function pageMetadata(opts: {
   keywords?: string[];
   noindex?: boolean;
 }): Metadata {
-  const { title, description, path, keywords, noindex } = opts;
+  // Both strings are clamped here rather than at each call site: a page whose
+  // description runs long gets its snippet rewritten by Google from whatever
+  // text sits early in the body, which is how a compliance footnote ended up
+  // as the home page's search description.
+  const title = clampTitle(opts.title);
+  const description = clampDescription(opts.description);
+  const { path, keywords, noindex } = opts;
   return {
     title: BRAND_IN_TITLE.test(title) ? { absolute: title } : title,
     description,

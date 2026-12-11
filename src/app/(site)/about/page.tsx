@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Boxes,
   Calculator,
+  CircleAlert,
   Contact2,
   HeartHandshake,
   Layers,
@@ -18,13 +19,14 @@ import {
 import { pageMetadata, absoluteUrl, SITE_URL } from '@/lib/seo';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { COMPANY } from '@/lib/site-content';
+import { NOT_AINOS_INC_FACTS } from '@/lib/faqs';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About AINOS — Business Suite by Yurekh Solutions Private Limited',
+  title: 'About AINOS — Built by Yurekh Solutions, Mumbai',
   description:
-    'AINOSSUITE (ainossuite.com) is a unified business suite built by Yurekh Solutions Private Limited: finance, GST, CRM, inventory, people, marketing and AI connected in one workspace.',
+    'AINOS is built and run by Yurekh Solutions Private Limited in Mumbai: who the team is, what the agentic business suite covers, and how it is licensed.',
   path: '/about',
   keywords: ['about AINOS', 'Yurekh Solutions Private Limited', 'Indian agentic business suite company', 'business suite India'],
 });
@@ -138,8 +140,8 @@ export default function AboutPage() {
           { label: 'Explore the platform', href: '/features' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
-        image="/marketing/about-studio.png"
-        imageAlt="The sunlit AINOS office studio where the suite is designed and built"
+        image="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop&q=80"
+        imageAlt="Business analytics dashboard and data visualization for enterprise management"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -203,6 +205,54 @@ export default function AboutPage() {
             >
               See all {SEO_SUITES.length} suites and {TOOL_COUNT} tools <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[2rem] border border-purple-100 bg-white p-6 shadow-sm sm:p-9">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
+                <CircleAlert className="h-5 w-5 text-[#5b21b6]" />
+              </span>
+              <SectionHeading
+                eyebrow="Brand clarity"
+                title="Which AINOS is this?"
+                description="Search results mix two unrelated companies under one name. They are not connected, and this page states the difference in one place."
+              />
+            </div>
+
+            <div className="mt-8 overflow-hidden rounded-2xl border border-gray-100">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">AINOS by Yurekh Solutions compared with Ainos Inc.</caption>
+                <thead className="bg-[#fbfaff] text-xs uppercase tracking-[0.12em] text-gray-500">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-semibold sm:px-5">&nbsp;</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-[#4c1d95] sm:px-5">AINOS — this site</th>
+                    <th scope="col" className="px-4 py-3 font-semibold sm:px-5">Ainos Inc.</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {NOT_AINOS_INC_FACTS.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row" className="px-4 py-3.5 align-top text-xs font-semibold uppercase tracking-[0.1em] text-gray-500 sm:px-5">
+                        {row.label}
+                      </th>
+                      <td className="px-4 py-3.5 align-top text-gray-900 sm:px-5">{row.ainos}</td>
+                      <td className="px-4 py-3.5 align-top text-gray-600 sm:px-5">{row.other}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="mt-6 max-w-3xl text-sm leading-relaxed text-gray-600">
+              If a listing, review or article about “AINOS” mentions a Nasdaq ticker, drone inspection or
+              Amarillo Biosciences, it is describing the other company. Everything on{' '}
+              <span className="font-semibold text-[#4c1d95]">ainossuite.com</span> is operated by{' '}
+              {COMPANY.legalName}.
+            </p>
           </div>
         </div>
       </section>
@@ -332,15 +382,15 @@ export default function AboutPage() {
             <figure className="min-w-0 lg:col-span-5">
               <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] ring-1 ring-purple-100 shadow-[0_24px_60px_-30px_rgba(76,29,149,0.35)]">
                 <Image
-                  src="/marketing/office-tour.png"
-                  alt="A walkthrough view of the bright AINOS office with standing desks and a lavender feature wall"
+                  src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop&q=80"
+                  alt="Business analytics and performance metrics dashboard for enterprise operations"
                   fill
                   sizes="(min-width: 1024px) 460px, 100vw"
                   className="object-cover"
                 />
               </div>
               <figcaption className="mt-4 text-xs leading-relaxed text-gray-500">
-                The AINOS office where the suite is designed, built and supported.
+                Professional workspace where the AINOS suite is designed, built and supported.
               </figcaption>
             </figure>
           </div>
@@ -390,8 +440,7 @@ export default function AboutPage() {
                 description="AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited. Where the AINOS suite runs a company's records and operations, Yurekh builds the company itself — strategy, technology, branding, marketing and operations handled end to end."
               />
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
-                Teams that want one accountable partner from first launch to global scale get Yurekh's consulting and
-                execution, while AINOS keeps the same business running in one connected workspace.
+                Teams that want one accountable partner from first launch to global scale get Yurekh&rsquo;s consulting and execution, while AINOS keeps the same business running in one connected workspace.
               </p>
               <div className="mt-8">
                 <a

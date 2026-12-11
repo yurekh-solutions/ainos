@@ -20,6 +20,8 @@
     "mobile:session": "node --env-file=.env scripts/mobile-session.cjs",
     "mobile:app": "node scripts/mobile-audit.cjs --routes=scripts/mobile-app-routes.txt --cookie=_mobile-cookie.txt --widths=390",
     "mobile:scan": "node scripts/mobile-scan.cjs",
+    "seo:indexnow": "node scripts/submit-indexnow.cjs",
+    "seo:indexnow:dry": "node scripts/submit-indexnow.cjs --dry-run",
     "postinstall": "prisma generate"
   },
   "dependencies": {

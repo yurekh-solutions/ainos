@@ -4,9 +4,11 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/lib/toast";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { KeepAppAlive } from "@/components/KeepAppAlive";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { Analytics } from '@/components/analytics/Analytics';
+import { LeadContextTracker } from '@/components/marketing/LeadContextTracker';
+import { KeepAppAlive } from '@/components/KeepAppAlive';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,6 +22,23 @@ const geistMono = Geist_Mono({
 
 // Kept under ~60 characters so Google shows it untruncated.
 const DEFAULT_TITLE = "AINOS — Agentic Business Suite for GST, CRM & HR";
+
+// Webmaster console meta tags. Bing and Naver have no dedicated key in Next's
+// Verification type, so their real tag names go through `other`. ChatGPT search
+// and Copilot answer from the Bing index, so Bing discovery is AI discovery.
+// A key only appears once the matching env var is set — never an empty tag.
+const BING_TAG = process.env.BING_SITE_VERIFICATION;
+const NAVER_TAG = process.env.NAVER_SITE_VERIFICATION;
+const VERIFICATION: NonNullable<Metadata['verification']> = {
+  google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  yandex: process.env.YANDEX_SITE_VERIFICATION || undefined,
+};
+if (BING_TAG || NAVER_TAG) {
+  VERIFICATION.other = {
+    ...(BING_TAG ? { 'msvalidate.01': BING_TAG } : {}),
+    ...(NAVER_TAG ? { 'naver-site-verification': NAVER_TAG } : {}),
+  };
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -60,15 +79,39 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
+  // Every webmaster console the site is submitted to. Each tag is optional and
+  // only rendered once the matching key is set in the environment, so an unset
+  // console cannot emit an empty meta tag.
+  verification: VERIFICATION,
+  // Declared so a crawler that reads the HTML head can find the plain-text
+  // product reference that answer engines are asked to consult.
+  other: {
+    'llms-txt': '/llms.txt',
+    'llms-full': '/llms-full.txt',
+  },
+  category: 'business software',
+  formatDetection: { email: false, address: false, telephone: false },
 };
 
 // Site-wide structured data: who publishes the site and what the product is.
 // Search engines and AI answer engines resolve "AINOS", "AINOS Business Suite"
 // and "ainossuite.com" to this one entity, so a brand mention anywhere in the
 // world reinforces the same listing.
+const SITE_NAVIGATION = [
+  { name: 'AINOS features', description: 'Every suite and tool in the AINOS agentic business suite.', url: '/features' },
+  { name: 'AINOS pricing', description: 'Plans, credits and what each AINOS workspace includes.', url: '/pricing' },
+  { name: 'Agentic business suite', description: 'What an agentic business suite is and what AINOS covers.', url: '/business-suite' },
+  { name: 'Industries', description: 'How each business type runs billing, stock and payroll on AINOS.', url: '/industries' },
+  { name: 'Solutions', description: 'AINOS set up by business type, from startup to distribution.', url: '/solutions' },
+  { name: 'Compare', description: 'AINOS against Tally, Zoho Books, Vyapar, Busy and ERPNext.', url: '/compare' },
+  { name: 'Integrations', description: 'Tally, payments, GST lookup and email connections.', url: '/integrations' },
+  { name: 'Security', description: 'Access control, data scoping and how AINOS protects records.', url: '/security' },
+  { name: 'FAQ', description: 'Direct answers on GST, pricing, data ownership, trials and support.', url: '/faq' },
+  { name: 'Blog', description: 'Guides on GST billing, CRM, payroll and business software choices.', url: '/blog' },
+  { name: 'Book a walkthrough', description: 'A working session on one real business workflow in AINOS.', url: '/demo' },
+  { name: 'About AINOS', description: 'The company behind AINOS: Yurekh Solutions Private Limited, Mumbai.', url: '/about' },
+];
+
 const ORG_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -96,7 +139,6 @@ const ORG_JSON_LD = {
       },
       url: SITE_URL,
       foundingDate: "2018",
-      numberOfEmployees: { "@type": "QuantitativeValue", minValue: 51, maxValue: 200 },
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/icon.png`,
@@ -105,9 +147,11 @@ const ORG_JSON_LD = {
       image: `${SITE_URL}/icon.png`,
       description: SITE_DESCRIPTION,
       // The exact brand line the company publishes, so a search for the phrase
-      // returns this entity rather than an unrelated company.
+      // returns this entity rather than an unrelated company. The second
+      // sentence names the collision explicitly: Google's entity panel and AI
+      // overviews have been merging this product with Ainos Inc.
       disambiguatingDescription:
-        "AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited.",
+        "AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited. It is business software at ainossuite.com, built in Mumbai, India. It is not Ainos Inc. (Nasdaq: AIMD), the US robotics company at ainos.com; the two are unrelated.",
       slogan: "One login. Every business workspace.",
       brand: { "@id": `${SITE_URL}/#brand` },
       // sameAs is what lets Google and AI answers treat these profiles as the
@@ -119,20 +163,33 @@ const ORG_JSON_LD = {
       ],
       address: {
         "@type": "PostalAddress",
+        // The city is stated on /privacy and /terms, so the entity carries the
+        // same wording rather than a street address the site never publishes.
+        addressLocality: "Mumbai",
+        addressRegion: "Maharashtra",
         addressCountry: "IN",
       },
+      email: "connect@ainossuite.com",
       // Built in India, sold everywhere. areaServed tells a search engine that
       // a query from outside India is still in scope for this business.
       foundingLocation: { "@type": "Place", name: "India" },
       areaServed: [
         { "@type": "Country", name: "India" },
+        { "@type": "Country", name: "United Arab Emirates" },
+        { "@type": "Country", name: "United Kingdom" },
+        { "@type": "Country", name: "United States" },
+        { "@type": "Country", name: "Australia" },
+        { "@type": "Country", name: "Singapore" },
         { "@type": "Place", name: "Worldwide" },
       ],
       knowsAbout: [
         "Agentic business suite",
         "AI agents for business operations",
         "GST invoicing",
+        "GSTR-1 and GSTR-3B ready reporting",
+        "e-invoicing and e-way bills",
         "Accounting and bookkeeping",
+        "Tally data import and export",
         "Customer relationship management",
         "Inventory and warehouse management",
         "Human resources and payroll",
@@ -141,19 +198,28 @@ const ORG_JSON_LD = {
         "Marketing automation",
         "Artificial intelligence for business",
       ],
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: "customer support",
-        email: "connect@ainossuite.com",
-        availableLanguage: ["en", "hi"],
-        areaServed: "Worldwide",
-      },
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "sales",
+          email: "connect@ainossuite.com",
+          availableLanguage: ["en", "hi"],
+          areaServed: "Worldwide",
+        },
+        {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "connect@ainossuite.com",
+          availableLanguage: ["en", "hi"],
+          areaServed: "Worldwide",
+        },
+      ],
     },
     {
       "@type": "Brand",
       "@id": `${SITE_URL}/#brand`,
       name: "AINOS",
-      alternateName: ["AINOS Business Suite", "AINOS Suite", "ainossuite"],
+      alternateName: ["AINOS Business Suite", "AINOS Suite", "AINOSSUITE", "ainossuite"],
       slogan: "One login. Every business workspace.",
       logo: `${SITE_URL}/icon.png`,
     },
@@ -169,8 +235,11 @@ const ORG_JSON_LD = {
     },
     {
       "@type": "SoftwareApplication",
+      // The /demo page and the answer engines both point at this id, so it has to
+      // exist; an unresolvable @id silently drops the relationship.
+      "@id": `${SITE_URL}/#software`,
       name: SITE_NAME,
-      alternateName: "AINOS",
+      alternateName: ["AINOS", "AINOSSUITE"],
       url: SITE_URL,
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Agentic all-in-one business suite",
@@ -178,6 +247,26 @@ const ORG_JSON_LD = {
       description: SITE_DESCRIPTION,
       publisher: { "@id": `${SITE_URL}/#organization` },
       brand: { "@id": `${SITE_URL}/#brand` },
+      // The words a buyer types, stated once on the product entity itself.
+      featureList: [
+        "GST invoicing and quotations",
+        "Accounting and day book",
+        "CRM and sales pipeline",
+        "Inventory and warehouse management",
+        "HR and payroll with PF, ESI and professional tax",
+        "Point of sale",
+        "eCommerce storefront",
+        "Projects, tasks and approvals",
+        "Helpdesk and knowledge base",
+        "Marketing campaigns and AI content",
+        "AI studio and business agents",
+        "Tally and Excel import and export",
+      ],
+      sameAs: [
+        `${SITE_URL}/features`,
+        `${SITE_URL}/pricing`,
+        `${SITE_URL}/business-suite`,
+      ],
       // Published prices, so the product entity carries an offer instead of
       // making a crawler infer one.
       offers: [
@@ -191,6 +280,17 @@ const ORG_JSON_LD = {
         },
       ],
     },
+    // The primary destinations, declared as entities. This is what a crawler
+    // uses to build the sitelinks under a brand result, and it keeps the
+    // product pages attached to the AINOS name instead of to a competitor's.
+    ...SITE_NAVIGATION.map((item) => ({
+      "@type": "SiteNavigationElement",
+      "@id": `${SITE_URL}${item.url}#navigation`,
+      name: item.name,
+      description: item.description,
+      url: `${SITE_URL}${item.url}`,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+    })),
   ],
 };
 
@@ -213,6 +313,12 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <JsonLd data={ORG_JSON_LD} />
+        {/* First-party measurement. Every tag is skipped unless its id is set,
+            so an environment without analytics still ships a clean head. */}
+        <Analytics />
+        {/* Records the referrer, UTM and landing path for the enquiry form. Reads
+            and writes sessionStorage only; no request leaves the browser. */}
+        <LeadContextTracker />
         {/* Mounted once at the root so the public marketing pages, the account
             screens and the dashboard all keep the Render instances awake. A
             visitor reading the home page for two minutes is enough to stop the

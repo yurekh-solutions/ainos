@@ -277,3 +277,108 @@ export function welcomeEmailTemplate(userName: string, companyName: string): str
     </div>
   `;
 }
+
+/**
+ * A website enquiry, as collected by the public lead form.
+ *
+ * `attribution` is assembled from first-party context only (landing page,
+ * referrer, UTM, device) so it survives without any consent banner.
+ */
+export interface WebsiteEnquiry {
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  message?: string;
+  intent: string;
+  attribution: string;
+  receivedAt: string;
+}
+
+function enquiryRows(enquiry: WebsiteEnquiry): string {
+  const row = (label: string, value: string) => `
+            <tr>
+              <td style="padding: 9px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">${label}</td>
+              <td style="padding: 9px 14px; font-size: 14px; color: #111827; border-bottom: 1px solid #f3f4f6; line-height: 1.6;">${value}</td>
+            </tr>`;
+
+  const rows = [
+    row('Name', enquiry.name),
+    row('Email', enquiry.email),
+    enquiry.phone ? row('Phone', enquiry.phone) : '',
+    enquiry.company ? row('Company', enquiry.company) : '',
+    row('Interested in', enquiry.intent),
+    row('Received', enquiry.receivedAt),
+    enquiry.message ? row('Message', enquiry.message.replace(/\r?\n/g, '<br>')) : '',
+  ].join('');
+
+  return `
+          <table style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">${rows}
+          </table>`;
+}
+
+/** Internal copy sent to the sales inbox the moment a form is submitted. */
+export function enquiryNotificationEmail(enquiry: WebsiteEnquiry): string {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 20px; background: #f8f7fc;">
+      <div style="background: white; border-radius: 16px; padding: 32px 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <img src="${brandLogoUrl()}" width="64" alt="AINOS" style="display: block; width: 64px; height: auto; margin: 0 auto 14px; border: 0;">
+          <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #111827;">New website enquiry</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #6b7280;">${enquiry.intent} — ainossuite.com</p>
+        </div>
+
+        ${enquiryRows(enquiry)}
+
+        <div style="background: #f3f4f6; border-radius: 8px; padding: 14px; margin: 20px 0 0;">
+          <p style="margin: 0; font-size: 12px; color: #6b7280; line-height: 1.6;">
+            <strong style="color: #111827;">Source context</strong><br>
+            ${enquiry.attribution || 'No first-party context captured.'}
+          </p>
+        </div>
+
+        <div style="text-align: center; margin-top: 26px;">
+          <a href="mailto:${enquiry.email}" style="display: inline-block; padding: 12px 26px; background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); color: #ffffff; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 14px;">Reply to ${enquiry.name}</a>
+        </div>
+
+        <div style="text-align: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+          <p style="margin: 0; font-size: 12px; color: #9ca3af;">AINOS Agentic Business Suite</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/** Automated acknowledgement so the person who applied gets something back. */
+export function enquiryReceiptEmail(enquiry: WebsiteEnquiry): string {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 20px; background: #f8f7fc;">
+      <div style="background: white; border-radius: 16px; padding: 36px 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+        <div style="text-align: center; margin-bottom: 26px;">
+          <img src="${brandLogoUrl()}" width="64" alt="AINOS" style="display: block; width: 64px; height: auto; margin: 0 auto 14px; border: 0;">
+          <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #111827;">Thanks, ${enquiry.name} — we have it.</h1>
+          <p style="margin: 8px 0 0; font-size: 14px; color: #6b7280;">Your request about ${enquiry.intent.toLowerCase()} is with the AINOS team.</p>
+        </div>
+
+        <p style="margin: 0 0 14px; font-size: 15px; color: #374151; line-height: 1.7;">
+          AINOS is the agentic business suite built by <strong>Yurekh Solutions</strong> in Mumbai — GST invoicing, CRM, inventory, HR, payroll, POS and AI agents on a single login. It is a different company from Ainos Inc. in the United States.
+        </p>
+        <p style="margin: 0 0 22px; font-size: 15px; color: #374151; line-height: 1.7;">
+          Someone from our team replies within one working day. Meanwhile you can look at what the suite actually does.
+        </p>
+
+        <div style="text-align: center; margin-bottom: 8px;">
+          <a href="${SITE_URL}/features" style="display: inline-block; padding: 13px 26px; background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); color: #ffffff; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 14px;">Explore the features</a>
+          <a href="${SITE_URL}/pricing" style="display: inline-block; padding: 13px 22px; margin-left: 10px; color: #4c1d95; text-decoration: none; border: 1px solid #ddd6fe; border-radius: 12px; font-weight: 600; font-size: 14px;">See pricing</a>
+        </div>
+
+        <div style="background: #f3f4f6; border-radius: 8px; padding: 14px; margin-top: 26px;">
+          <p style="margin: 0; font-size: 12px; color: #6b7280; line-height: 1.6;">
+            You received this because you submitted a form on ainossuite.com.<br>
+            AINOS — a product of Yurekh Solutions Private Limited, Mumbai.
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+}

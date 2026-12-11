@@ -11,11 +11,18 @@ import LandingPage from '@/components/landing/LandingPage';
 // The title leads with AINOSSUITE because that is the token people type: the
 // site is at ainossuite.com, so the one-word brand has to be in the title and
 // the description or Google reads the query as a misspelling.
+//
+// Both strings sit inside Google's SERP window (59 and 150 characters). The
+// description matters more than it looks: when it runs long, Google stops using
+// it and lifts a sentence out of the page body instead.
+const HOME_TITLE = 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR';
+const HOME_DESCRIPTION =
+  'AINOS (ainossuite.com) is an agentic business suite from Yurekh Solutions: GST invoicing, CRM, inventory, HR, payroll, POS and AI agents on one login.';
+
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR',
-    description:
-      'AINOSSUITE (ainossuite.com) is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     path: '/',
     keywords: [
       'agentic business suite',
@@ -31,7 +38,7 @@ export const metadata: Metadata = {
     ],
   }),
   // The page title already carries the brand.
-  title: { absolute: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR' },
+  title: { absolute: HOME_TITLE },
 };
 
 // FAQPage is the signal answer engines read to quote the home page directly.
@@ -56,9 +63,8 @@ const WEBPAGE_JSON_LD = {
   '@type': 'WebPage',
   '@id': `${absoluteUrl('/')}#webpage`,
   url: absoluteUrl('/'),
-  name: 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR',
-  description:
-    'AINOSSUITE (ainossuite.com) is a global agentic business suite from Yurekh Solutions Private Limited: GST invoicing, accounting, CRM, inventory, HR, payroll and AI agents in one workspace.',
+  name: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   about: { '@id': `${absoluteUrl('/')}#organization` },
   isPartOf: { '@id': `${absoluteUrl('/')}#organization` },
   speakable: {

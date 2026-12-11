@@ -189,8 +189,43 @@ const PAYMENT_LINK: FaqItem = {
     'A payment link carries the invoice amount, and the payer records the UPI reference after transferring. The reference and status stay attached to that invoice, so reconciliation does not depend on a screenshot.',
 };
 
+// Brand disambiguation. "AINOS" collides with Ainos Inc., a US listed company,
+// so search engines and AI assistants keep merging the two. The distinction has
+// to exist in indexed sentences on the site, not only in structured data.
+const NOT_AINOS_INC: FaqItem = {
+  question: 'Is AINOS the same company as Ainos Inc.?',
+  answer:
+    'No. AINOS — the agentic business suite at ainossuite.com — is a product of Yurekh Solutions Private Limited, incorporated in Mumbai, India. Ainos Inc. is a separate, US-listed company (Nasdaq: AIMD, formerly Amarillo Biosciences) building autonomous robots and drones for infrastructure inspection. The two share a name and nothing else: different owners, different countries, different products, and no partnership, licence or common investment.',
+};
+
+const WHY_AINOSSUITE_DOMAIN: FaqItem = {
+  question: 'Why is AINOS at ainossuite.com instead of ainos.com?',
+  answer:
+    'AINOS is sold and supported from ainossuite.com, and "AINOSSUITE" is the single-word brand form used for it. The ainos.com domain belongs to Ainos Inc., the US robotics company, which is unrelated. Any result, review or listing that points at ainos.com, at a Nasdaq ticker or at drone inspection is about that company, not this business suite.',
+};
+
+const WHO_BUILDS_AINOS: FaqItem = {
+  question: 'Who builds and operates AINOS?',
+  answer:
+    'AINOS Private Limited is the brand holder; the platform is built and operated by Yurekh Solutions Private Limited in Mumbai, which has been delivering software since 2018. Invoices, support and the Terms of Service are issued under the Yurekh Solutions entity, and enquiries reach connect@ainossuite.com.',
+};
+
+/**
+ * Side-by-side facts for the disambiguation block on /about. Every entry is a
+ * verifiable public fact about the other company, stated without opinion.
+ */
+export const NOT_AINOS_INC_FACTS: { label: string; ainos: string; other: string }[] = [
+  { label: 'Product', ainos: 'Agentic business suite: GST billing, accounting, CRM, inventory, HR, payroll, POS, AI agents.', other: 'Autonomous ground robots and drone-in-a-box systems for infrastructure inspection.' },
+  { label: 'Company', ainos: 'AINOS Private Limited, operated by Yurekh Solutions Private Limited.', other: 'Ainos Inc., a publicly listed corporation (Nasdaq: AIMD), formerly Amarillo Biosciences.' },
+  { label: 'Founded', ainos: 'Yurekh Solutions has been building software since 2018.', other: 'Previously named Amarillo Biosciences.' },
+  { label: 'Headquarters', ainos: 'Mumbai, India.', other: 'United States.' },
+  { label: 'Customers', ainos: 'Small and mid-sized businesses, CAs, retailers, distributors and service teams.', other: 'Enterprise and government infrastructure operators.' },
+  { label: 'Website', ainos: 'ainossuite.com', other: 'ainos.com' },
+];
+
 export const HOME_FAQS: FaqItem[] = [
   WHAT_IS_AINOS,
+  NOT_AINOS_INC,
   WHAT_IS_AGENTIC,
   WHICH_APPS,
   TALLY_IMPORT,
@@ -204,7 +239,13 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
     id: 'product',
     title: 'Product and platform',
     intro: 'What AINOS is, who it fits and how the apps work together.',
-    items: [WHAT_IS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
+    items: [WHAT_IS_AINOS, NOT_AINOS_INC, WHO_BUILDS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
+  },
+  {
+    id: 'brand',
+    title: 'The AINOS name',
+    intro: 'Which AINOS is which, and who stands behind the product.',
+    items: [NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS, WHAT_IS_AINOS],
   },
   {
     id: 'finance',
@@ -238,4 +279,11 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
   },
 ];
 
-export const ALL_FAQS: FaqItem[] = FAQ_CATEGORIES.flatMap((category) => category.items);
+/**
+ * Flattened for the FAQPage structured data on /faq. A question deliberately
+ * appears in more than one category, so duplicates are collapsed here — the same
+ * Question twice inside one FAQPage is what a rich-result report flags.
+ */
+export const ALL_FAQS: FaqItem[] = Array.from(
+  new Map(FAQ_CATEGORIES.flatMap((category) => category.items).map((item) => [item.question, item])).values(),
+);

@@ -8,6 +8,7 @@ import {
 import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { LeadForm } from '@/components/marketing/LeadForm';
 import CurrencyPicker from '@/components/marketing/CurrencyPicker';
 import OnePriceCard from '@/components/marketing/OnePriceCard';
 import WorkspacePricingGrid from '@/components/marketing/WorkspacePricingGrid';
@@ -137,8 +138,8 @@ export default function PricingPage() {
           { label: 'Start 14-day trial', href: '/auth/register' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
-        image="/marketing/pricing.png"
-        imageAlt="A tablet with a pricing table, a calculator and invoices on a clean white desk"
+        image="/art/ainos/pricing.webp"
+        imageAlt="Three AINOS plans side by side with the middle plan highlighted and a credit summary beside them"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -176,7 +177,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <Link
-              href="mailto:connect@ainossuite.com?subject=AINOS%20custom%20plan"
+              href="#quote"
               className="mt-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-purple-200 hover:bg-purple-50"
             >
               Contact sales <ArrowRight className="h-4 w-4" />
@@ -298,13 +299,37 @@ export default function PricingPage() {
         </div>
       </section>
 
+      <section id="quote" className="border-t border-gray-100 bg-white py-12 scroll-mt-24 sm:py-14">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="lg:col-span-5">
+            <SectionHeading
+              eyebrow="Plan sizing"
+              title="Get the number for your team, not a range."
+              description="Seat counts, which workspaces you actually need and whether annual billing is cheaper can be answered in one reply if the setup is described."
+            />
+            <p className="mt-6 text-sm leading-relaxed text-gray-600">
+              Include how many people need access, which workflows are live today and what you pay for now. The reply
+              names the plan, the monthly figure and what the 14-day trial covers.
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <LeadForm
+              intent="Pricing question"
+              title="Ask about a plan"
+              description="One form, one reply from a person. No call has to be booked to get a price."
+              submitLabel="Send enquiry"
+            />
+          </div>
+        </div>
+      </section>
+
       <CtaBand
         eyebrow="Start with the full picture"
         title="Use the trial to test the connected workflow."
         description="Line up the tools you already pay for next to the plan, then test the workflow that decides it."
         actions={[
           { label: 'Start 14-day trial', href: '/auth/register' },
-          { label: 'Ask a question', href: '/contact', variant: 'secondary' },
+          { label: 'Ask a question', href: '/contact#enquiry', variant: 'secondary' },
         ]}
       />
     </>

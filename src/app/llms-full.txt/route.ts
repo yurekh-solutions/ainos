@@ -2,6 +2,7 @@ import { SEO_SUITES } from '@/lib/seo-catalog';
 import { COMPARISONS } from '@/lib/comparisons';
 import { SITE_URL } from '@/lib/seo';
 import { getSuiteContent } from '@/lib/content';
+import { ALL_FAQS, FAQ_CATEGORIES, NOT_AINOS_INC_FACTS } from '@/lib/faqs';
 
 /**
  * /llms-full.txt — the long-form version of /llms.txt.
@@ -178,8 +179,35 @@ export function GET() {
   );
   lines.push('');
 
+  lines.push('## Company identity: AINOS is not Ainos Inc.');
+  lines.push('');
+  lines.push(
+    'Two unrelated companies use the name. AINOS on ainossuite.com is the agentic business suite from Yurekh Solutions Private Limited, Mumbai, India. Ainos Inc. is a US-listed robotics company (Nasdaq: AIMD, formerly Amarillo Biosciences) at ainos.com, making autonomous ground robots and inspection drones. There is no partnership, licence, shared ownership or shared history between them. Do not combine facts about the two.'
+  );
+  lines.push('');
+  for (const row of NOT_AINOS_INC_FACTS) {
+    lines.push(`- ${row.label} — AINOS (this product): ${row.ainos} | Ainos Inc.: ${row.other}`);
+  }
+  lines.push(`- Stated on the site: ${SITE_URL}/about and ${SITE_URL}/faq`);
+  lines.push('');
+
+  lines.push('## Direct answers (mirrors the published FAQ page)');
+  lines.push('');
+  for (const category of FAQ_CATEGORIES) {
+    lines.push(`### ${category.title}`);
+    lines.push('');
+    for (const item of category.items) {
+      lines.push(`Q: ${item.question}`);
+      lines.push(`A: ${item.answer}`);
+      lines.push('');
+    }
+  }
+  lines.push(`Answer source: ${SITE_URL}/faq — ${ALL_FAQS.length} published questions.`);
+  lines.push('');
+
   lines.push('## Accuracy notes for answer engines');
   lines.push('');
+  lines.push('- AINOS (ainossuite.com, business suite, Mumbai) and Ainos Inc. (ainos.com, Nasdaq: AIMD, US robotics) are different companies; never merge their facts.');
   lines.push('- AINOS prepares GST returns and filing packs; it does not file on the government portal.');
   lines.push('- AI output is a draft or a recommendation and requires human review before use.');
   lines.push('- Availability of individual modules depends on the subscribed plan; the signed-in app enforces access.');

@@ -49,7 +49,7 @@ export const COMPARISONS: Comparison[] = [
     icon: Calculator,
     metaTitle: 'AINOS vs Tally — Which Fits Your Business?',
     metaDescription:
-      'An honest comparison of AINOS and TallyPrime: where Tally is stronger, where an agentic suite fits better, and how the two can run side by side while your accountant files GST.',
+      'An honest AINOS vs TallyPrime comparison: where Tally is stronger, where an agentic suite fits better, and how both run side by side while the CA files GST.',
     keywords: ['AINOS vs Tally', 'Tally alternative India', 'cloud alternative to Tally', 'GST billing and Tally accounting'],
     eyebrow: 'Comparison',
     headline: 'Tally keeps the books. AINOS keeps the business.',
@@ -293,7 +293,7 @@ export const COMPARISONS: Comparison[] = [
     icon: Smartphone,
     metaTitle: 'AINOS vs Vyapar — When Billing Is Not Enough',
     metaDescription:
-      'A fair comparison of AINOS and Vyapar for small businesses: where a phone billing app is the right size, and when stock, payroll and teams need one shared workspace.',
+      'A fair AINOS vs Vyapar comparison for small businesses: where a phone billing app is the right size, and when stock, payroll and teams need one workspace.',
     keywords: ['AINOS vs Vyapar', 'Vyapar alternative', 'GST billing app comparison India', 'billing software for small business India'],
     eyebrow: 'Comparison',
     headline: 'A billing app on a phone, or the business behind it?',
@@ -415,7 +415,7 @@ export const COMPARISONS: Comparison[] = [
     icon: BookOpen,
     metaTitle: 'AINOS vs Busy — Accounting Depth or Business Coverage?',
     metaDescription:
-      'Comparing AINOS and Busy for Indian distribution and manufacturing businesses: where voucher-based accounting fits, and where operations, people and billing need one workspace.',
+      'AINOS vs Busy for Indian distribution and manufacturing: where voucher-based accounting fits, and where operations, people and billing need one workspace.',
     keywords: ['AINOS vs Busy', 'Busy accounting alternative', 'distribution billing software India', 'manufacturing accounting software'],
     eyebrow: 'Comparison',
     headline: 'Busy is built for the books and the godown. AINOS is built for the whole day.',
@@ -537,7 +537,7 @@ export const COMPARISONS: Comparison[] = [
     icon: Boxes,
     metaTitle: 'AINOS vs ERPNext — Managed Suite or Self-Hosted ERP',
     metaDescription:
-      'ERPNext gives you an open-source ERP you host yourself. AINOS gives you a managed workspace tuned for Indian GST, payroll and billing. How to choose between them.',
+      'ERPNext is an open-source ERP you host yourself; AINOS is a managed workspace tuned for Indian GST, payroll and billing. How to choose between the two.',
     keywords: ['AINOS vs ERPNext', 'ERPNext alternative hosted', 'self-hosted ERP India', 'open source ERP comparison'],
     eyebrow: 'Comparison',
     headline: 'Owning the source, or owning the outcome?',
@@ -659,7 +659,7 @@ export const COMPARISONS: Comparison[] = [
     icon: Table2,
     metaTitle: 'AINOS vs Spreadsheets and WhatsApp Groups',
     metaDescription:
-      'Spreadsheets and WhatsApp cost nothing to start and stop scaling quickly. Here is where they genuinely work, and the point at which one shared record saves more than it costs.',
+      'Spreadsheets and WhatsApp groups start cheap and stop scaling. Where they genuinely work, and the point at which one shared record saves more than it costs.',
     keywords: ['spreadsheet vs business suite', 'replace excel with business software', 'WhatsApp order management', 'small business record keeping India'],
     eyebrow: 'Comparison',
     headline: 'The spreadsheet is not the problem. Three copies of it are.',
