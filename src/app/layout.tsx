@@ -4,7 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/lib/toast";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, BRAND_TOKEN } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Analytics } from '@/components/analytics/Analytics';
 import { LeadContextTracker } from '@/components/marketing/LeadContextTracker';
@@ -20,8 +20,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Kept under ~60 characters so Google shows it untruncated.
-const DEFAULT_TITLE = "AINOS — Agentic Business Suite for GST, CRM & HR";
+// Kept under ~60 characters so Google shows it untruncated. Leads with the
+// one-word brand: this is the fallback title, the og:title and the twitter:title
+// for every page that does not set its own, so it is the widest single slot the
+// token has.
+const DEFAULT_TITLE = "AINOSSUITE — Agentic Business Suite for GST, CRM & HR";
 
 // Webmaster console meta tags. Bing and Naver have no dedicated key in Next's
 // Verification type, so their real tag names go through `other`. ChatGPT search
@@ -46,13 +49,16 @@ export const metadata: Metadata = {
   // ~60-character SERP cutoff, so pages truncated mid-word.
   title: { default: DEFAULT_TITLE, template: "%s | AINOS" },
   description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
+  // application-name and og:site_name are read on every page, so both carry the
+  // one-word brand. SITE_NAME stays as the Organization name in the schema below,
+  // because the registered entity is AINOS.
+  applicationName: BRAND_TOKEN,
   keywords: [
-    "AINOS", "AINOS Business Suite", "agentic business suite", "agentic AI for business",
-    "all-in-one business suite", "business suite India", "agentic GST billing",
-    "business software India", "GST billing software", "CRM software", "HR and payroll software",
-    "inventory management", "POS software India", "AI marketing tools", "Tally integration",
-    "ERP for small business",
+    "AINOS", "AINOSSUITE", "ainossuite.com", "AINOS Business Suite", "agentic business suite",
+    "agentic AI for business", "all-in-one business suite", "business suite India",
+    "agentic GST billing", "business software India", "GST billing software", "CRM software",
+    "HR and payroll software", "inventory management", "POS software India", "AI marketing tools",
+    "Tally integration", "ERP for small business",
   ],
   authors: [{ name: "AINOS" }],
   creator: "AINOS",
@@ -65,7 +71,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: SITE_NAME,
+    siteName: BRAND_TOKEN,
     title: DEFAULT_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -98,6 +104,9 @@ export const metadata: Metadata = {
 // and "ainossuite.com" to this one entity, so a brand mention anywhere in the
 // world reinforces the same listing.
 const SITE_NAVIGATION = [
+  // The home page is the document that should answer the brand query, so it is
+  // named with the one-word spelling rather than the display name.
+  { name: BRAND_TOKEN, description: 'AINOSSUITE is AINOS — the agentic business suite for GST invoicing, CRM, HR, payroll, inventory, POS and AI agents on one login.', url: '/' },
   // Listed first because it is the URL that answers the bare brand query and the
   // one an answer engine should cite for "what is AINOS".
   { name: 'What is AINOS?', description: 'AINOS is the agentic business suite by Yurekh Solutions Private Limited, Mumbai — the name, the maker and the product in one page.', url: '/ainos' },

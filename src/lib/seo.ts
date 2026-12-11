@@ -12,6 +12,17 @@ export const SITE_NAME = 'AINOS Business Suite';
 /** Short brand string used inside page titles and social cards. */
 export const SITE_SHORT_NAME = 'AINOS';
 
+/**
+ * The one-word form, spelled the way the domain and the query spell it.
+ *
+ * Google autocorrects "ainossuite" to "sonosuite" because the token has almost no
+ * corpus anywhere, so the count of times this exact string appears on the site
+ * matters more than any single placement of it. It goes wherever a brand string is
+ * rendered: title tags, image alt text, the accessible name of the logo link, and
+ * the site-name field social cards read.
+ */
+export const BRAND_TOKEN = 'AINOSSUITE';
+
 export const SITE_DESCRIPTION =
   'AINOS Business Suite is an agentic business suite: GST invoicing, accounting, CRM, HR, inventory, POS, marketing and AI agents in one workspace.';
 
@@ -23,8 +34,10 @@ export const SITE_DESCRIPTION =
  */
 export const BRAND_KEYWORDS = [
   'AINOS',
+  'AINOSSUITE',
   'AINOS Business Suite',
   'ainossuite',
+  'ainossuite.com',
   'agentic business suite',
   'agentic AI for business',
   'business suite',
@@ -42,9 +55,26 @@ export function withBrandKeywords(keywords: string[] = []): string[] {
 export const absoluteUrl = (path = '/'): string =>
   `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
+/**
+ * The label a breadcrumb gives the home page.
+ *
+ * "Home" carries no meaning to a search engine; the anchor text of a link is what
+ * Google associates with its target, and the domain root is the document that has to
+ * answer the brand query. Every trail therefore names the brand instead, and this one
+ * function is used by the visible crumbs and by the BreadcrumbList schema together so
+ * the two can never disagree.
+ */
+export const crumbName = (name: string): string => (name === 'Home' ? BRAND_TOKEN : name);
+
 // Root app/opengraph-image.tsx. Next drops it once a page sets its own openGraph,
-// so per-page cards reference it explicitly.
-const DEFAULT_OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: SITE_NAME };
+// so per-page cards reference it explicitly. The alt carries the one-word brand so
+// the token appears in the image description on every card the site shares.
+const DEFAULT_OG_IMAGE = {
+  url: '/opengraph-image',
+  width: 1200,
+  height: 630,
+  alt: `${BRAND_TOKEN} — ${SITE_NAME}`,
+};
 
 /**
  * Builds a meta description in Google's ~155-character snippet window: starts from
@@ -87,7 +117,10 @@ export const clampDescription = (text: string, max = 155): string => clampAtWord
 // The root layout appends "| AINOS" to every page title. Pages that already
 // name the brand in their own title would render it twice ("About AINOS |
 // AINOS"), so those keep their title verbatim and skip the template.
-const BRAND_IN_TITLE = /\bAINOS\b/i;
+//
+// The trailing word boundary is deliberately absent: with it, a title that says
+// only "AINOSSUITE" failed the test and came back as "AINOSSUITE … | AINOS".
+const BRAND_IN_TITLE = /\bAINOS/i;
 
 /**
  * Per-page metadata with a self-referencing canonical and matching Open Graph /
@@ -122,7 +155,10 @@ export function pageMetadata(opts: {
       title,
       description,
       url: path,
-      siteName: SITE_NAME,
+      // og:site_name is the field that states which site the page belongs to, and it
+      // is emitted on every page. It carries the one-word brand, not the display
+      // name, because that is the string the domain is spelled with.
+      siteName: BRAND_TOKEN,
       type: 'website',
       locale: 'en_IN',
       images: [DEFAULT_OG_IMAGE],

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Link2, Sparkles, Users } from 'lucide-react';
 import { SEO_SUITES, toolBySlugs } from '@/lib/seo-catalog';
-import { pageMetadata, absoluteUrl, metaDescription } from '@/lib/seo';
+import { pageMetadata, absoluteUrl, metaDescription, BRAND_TOKEN } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { FaqList } from '@/components/marketing/PageHero';
 import { faqPageJsonLd, getToolContent, getSuiteContent, resolveToolLinks } from '@/lib/content';
@@ -106,7 +106,9 @@ export default async function ToolPage({ params }: Props) {
       <section className="bg-gradient-to-b from-purple-50/70 to-white pb-12 pt-10 sm:pb-14 sm:pt-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="text-xs text-gray-500">
-            <Link href="/" className="hover:text-gray-900">Home</Link>
+            {/* The root crumb names the brand rather than saying "Home": 76 tool pages
+                link to the domain root, and this is the anchor text they pass with it. */}
+            <Link href="/" className="hover:text-gray-900">{BRAND_TOKEN}</Link>
             <span className="mx-1.5">/</span>
             <Link href="/features" className="hover:text-gray-900">Features</Link>
             <span className="mx-1.5">/</span>

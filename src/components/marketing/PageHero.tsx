@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { FaqItem } from '@/lib/faqs';
+import { crumbName } from '@/lib/seo';
 
 export type MarketingAction = {
   label: string;
@@ -46,15 +47,16 @@ export function Breadcrumbs({ items }: { items: { name: string; href: string }[]
     <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
       {items.map((item, index) => {
         const last = index === items.length - 1;
+        const name = crumbName(item.name);
         return (
           <span key={item.href} className="inline-flex items-center gap-1.5">
             {last ? (
               <span aria-current="page" className="font-medium text-gray-700">
-                {item.name}
+                {name}
               </span>
             ) : (
               <Link href={item.href} className="transition-colors hover:text-[#4c1d95]">
-                {item.name}
+                {name}
               </Link>
             )}
             {!last && <ChevronRight className="h-3 w-3 text-gray-300" />}

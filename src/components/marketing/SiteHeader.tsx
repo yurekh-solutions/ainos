@@ -137,10 +137,10 @@ export default function SiteHeader() {
       </a>
 
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center" aria-label="AINOS home">
+        <Link href="/" className="flex min-w-0 items-center" aria-label="AINOSSUITE home">
           <Image
             src="/ainos-wordmark.png"
-            alt="AINOS"
+            alt="AINOSSUITE"
             width={100}
             height={34}
             className="h-7 w-auto object-contain sm:h-8"
@@ -299,7 +299,7 @@ export default function SiteHeader() {
               className="ainos-drawer-in absolute right-0 top-0 flex h-[100dvh] w-[min(340px,88vw)] flex-col bg-white shadow-2xl"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-100 px-5">
-                <Image src="/ainos-wordmark.png" alt="AINOS" width={92} height={32} className="h-7 w-auto" />
+                <Image src="/ainos-wordmark.png" alt="AINOSSUITE" width={92} height={32} className="h-7 w-auto" />
                 <button
                   ref={closeRef}
                   type="button"

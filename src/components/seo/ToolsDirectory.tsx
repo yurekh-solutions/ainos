@@ -1,16 +1,21 @@
 import Link from 'next/link';
 import { SEO_SUITES } from '@/lib/seo-catalog';
+import { BRAND_TOKEN } from '@/lib/seo';
 
 /**
  * Footer directory linking every suite and every tool landing page. Shared by the
  * landing page and the /features pages so crawlers and visitors reach each tool
  * from anywhere on the public site.
+ *
+ * This block repeats on every public page, so the words above it sit next to 89
+ * links site-wide. Naming the brand there is the cheapest place on the site to put
+ * the one-word form into visible, repeated text.
  */
 export function ToolsDirectory({ className = '' }: { className?: string }) {
   return (
-    <nav aria-label="All AINOS tools" className={className}>
+    <nav aria-label={`All ${BRAND_TOKEN} tools`} className={className}>
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">All suites &amp; tools</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{`${BRAND_TOKEN} — all suites & tools`}</p>
         <Link href="/features" className="text-sm font-medium text-[#4c1d95] hover:text-[#3b0f78] transition-colors">
           View all features
         </Link>

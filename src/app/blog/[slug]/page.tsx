@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SITE_URL, clampDescription, clampTitle } from '@/lib/seo';
+import { SITE_URL, clampDescription, clampTitle, BRAND_TOKEN } from '@/lib/seo';
 import { liveNow } from '@/lib/site-health';
 import { ainosBlogWhere, isAinosPost, seoTitleFor, AINOS_BLOG_AUTHOR } from '@/lib/ainos-blog';
 import { blogToolMentions } from '@/lib/blog-tool-links';
@@ -39,24 +39,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
   const contentPreview = clampDescription(summarize(post.excerpt || post.content || post.title));
-  // Search results cut titles at roughly 60 characters, so only add the brand when it fits.
-  // Headlines are written by editors and can run past that window, so the tag itself is
-  // clamped before the brand suffix is considered.
-  const searchTitle = clampTitle(seoTitleFor(post.slug, post.title));
-  const branded = `${searchTitle} | AINOS Blog`;
+  // Search results cut titles at roughly 60 characters. The headline is clamped to what
+  // is left after the brand tail, not to the whole 60: clamping it first meant the
+  // branded string almost always overflowed, and the branch below dropped the brand.
+  const BRAND_SUFFIX = ` | ${BRAND_TOKEN}`;
+  const searchTitle = clampTitle(seoTitleFor(post.slug, post.title), 60 - BRAND_SUFFIX.length);
+  const branded = `${searchTitle}${BRAND_SUFFIX}`;
   const tags = Array.isArray(post.tags) ? (post.tags as string[]) : [];
 
   return {
     // Absolute: skip the root "| AINOS" template, the brand is handled above.
-    title: { absolute: branded.length <= 60 ? branded : searchTitle },
+    title: { absolute: branded },
     description: contentPreview,
-    keywords: [...tags, post.category, 'AINOS', 'India'].filter(Boolean).join(', '),
+    keywords: [...tags, post.category, 'AINOS', BRAND_TOKEN, 'India'].filter(Boolean).join(', '),
     authors: [{ name: post.authorName || post.author || AINOS_BLOG_AUTHOR }],
     openGraph: {
       title: post.title,
       description: contentPreview,
       url: postUrl,
-      siteName: 'AINOS Blog',
+      siteName: BRAND_TOKEN,
       images: post.featuredImage ? [{ url: post.featuredImage, width: 1200, height: 630 }] : ['/opengraph-image'],
       type: 'article',
       publishedTime: post.publishedAt?.toISOString(),

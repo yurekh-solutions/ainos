@@ -1,3 +1,5 @@
+import { crumbName } from '@/lib/seo';
+
 /** Renders schema.org structured data; `<` is escaped so content can never close the script tag. */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -15,7 +17,9 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]): Record
     itemListElement: items.map((item, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: item.name,
+      // Same label as the visible trail, so the structured data describes the page
+      // a crawler is actually looking at.
+      name: crumbName(item.name),
       item: item.url,
     })),
   };

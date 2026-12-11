@@ -239,8 +239,10 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.1, duration: 0.6 }}
               className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[36px] xl:text-[40px] leading-[1.2] xl:leading-[1.25] font-semibold lg:font-bold max-w-[610px] xl:max-w-none mt-5 tracking-tight text-balance xl:[text-wrap:wrap]"
             >
-              AINOS — one agentic workspace{' '}
-              {/* Desktop shows exactly two lines: "AINOS — one agentic workspace" / "to run your entire business" */}
+              AINOSSUITE — agentic workspace{' '}
+              {/* Desktop shows exactly two lines: "AINOSSUITE — agentic workspace" / "to run your entire business".
+                  The leading token costs one character over the old "AINOS — one agentic workspace", which is why
+                  "one" goes: the article carries no search weight and the line budget is what holds the shape. */}
               <br className="hidden xl:inline" />
               to run your{' '}
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
@@ -344,7 +346,7 @@ export default function AinosLandingPage() {
                 className="absolute inset-0 z-10 flex items-center justify-center"
               >
                 <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white shadow-2xl shadow-purple-500/20 ring-1 ring-gray-100 overflow-hidden flex items-center justify-center p-4">
-                  <Image src="/ainos-wordmark.png" alt="AINOS" width={220} height={80} className="w-full h-auto object-contain" priority />
+                  <Image src="/ainos-wordmark.png" alt="AINOSSUITE" width={220} height={80} className="w-full h-auto object-contain" priority />
                 </div>
               </motion.div>
 
@@ -1225,7 +1227,7 @@ export default function AinosLandingPage() {
                     </span>
                     <Image
                       src="/ainos-wordmark.png"
-                      alt="AINOS"
+                      alt="AINOSSUITE"
                       width={76}
                       height={24}
                       className="h-4 w-auto object-contain brightness-0 invert xl:h-3.5"

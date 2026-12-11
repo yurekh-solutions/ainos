@@ -67,10 +67,10 @@ export default function SiteFooter({
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-12">
             <div className="col-span-2 md:col-span-4">
-              <Link href="/" className="inline-flex items-center" aria-label="AINOS home">
+              <Link href="/" className="inline-flex items-center" aria-label="AINOSSUITE home">
                 <Image
                   src="/ainos-wordmark.png"
-                  alt="AINOS"
+                  alt="AINOSSUITE"
                   width={100}
                   height={34}
                   className="h-7 w-auto object-contain"

@@ -29,7 +29,7 @@ export function CardVisual({ className = '' }: { className?: string }) {
           </span>
           <Image
             src="/ainos-wordmark.png"
-            alt="AINOS"
+            alt="AINOSSUITE"
             width={76}
             height={24}
             className="h-4 w-auto object-contain brightness-0 invert sm:h-[18px]"
