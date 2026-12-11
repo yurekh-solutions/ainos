@@ -1,18 +1,20 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, BadgeCheck, Boxes, CircleAlert } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Boxes } from 'lucide-react';
 import { pageMetadata, absoluteUrl, SITE_URL } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 import { SEO_SUITES } from '@/lib/seo-catalog';
-import { BRAND_FAQS, NOT_AINOS_INC_FACTS } from '@/lib/faqs';
+import { BRAND_FAQS } from '@/lib/faqs';
 import { COMPANY } from '@/lib/site-content';
 
 /**
- * The brand page. The word "ainos" is shared with a US-listed robotics company,
- * so the only way this site can answer that query is with one page whose URL,
- * title, headings and body all state the brand plainly: what AINOS is, who makes
- * it, what it does, and which AINOS it is not.
+ * The brand page. The word "ainos" is not unique on the internet, so the only way
+ * this site can answer that query is with one page whose URL, title, headings and
+ * body all state the brand plainly: what AINOS is, who makes it, what it does, and
+ * which spelling belongs to this product. The unrelated company that shares the
+ * name is deliberately not named anywhere a customer reads - the distinction lives
+ * in structured data and the llms.txt files instead.
  *
  * Both spellings are carried here on purpose. "ainossuite" is what people type
  * because it is the domain, and an answer engine that finds the one-word form
@@ -31,7 +33,6 @@ export const metadata: Metadata = pageMetadata({
     'ainossuite',
     'AINOS login',
     'AINOS features',
-    'AINOS vs Ainos Inc',
   ],
 });
 
@@ -59,13 +60,6 @@ const MEANINGS = [
     href: '/features',
     linkLabel: 'See every app and tool',
   },
-  {
-    icon: CircleAlert,
-    title: 'Ainos Inc. — a different company',
-    body: 'Ainos Inc. (Nasdaq: AIMD, formerly Amarillo Biosciences) is a US-listed company building autonomous robots and drones for infrastructure inspection. It works from ainos.com and has no relationship with this business suite.',
-    href: '/about',
-    linkLabel: 'Read the full distinction',
-  },
 ];
 
 const TOOL_COUNT = SEO_SUITES.reduce((total, suite) => total + suite.tools.length, 0);
@@ -80,7 +74,7 @@ export default function AinosBrandPage() {
           '@id': absoluteUrl('/ainos'),
           name: 'AINOS — agentic business suite by Yurekh Solutions',
           description:
-            'A single page defining what AINOS is, who builds it, which apps it contains and how it differs from the unrelated US company Ainos Inc.',
+            'A single page defining what AINOS is, who builds it, which apps it contains and how the two spellings of the brand relate.',
           url: absoluteUrl('/ainos'),
           inLanguage: 'en-IN',
           isPartOf: { '@id': `${SITE_URL}/#website` },
@@ -108,7 +102,7 @@ export default function AinosBrandPage() {
       <PageHero
         eyebrow="The AINOS Name"
         title="AINOS is the agentic business suite built by Yurekh Solutions."
-        description="AINOS and AINOSSUITE are the same product. What the name means, who stands behind it, what runs inside it — and the unrelated company that shares the spelling."
+        description="AINOS and AINOSSUITE are one product, written two ways. What the name means, who stands behind it, and everything that runs inside a single login."
         breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'AINOS', href: '/ainos' }]}
         actions={[
           { label: 'Explore the suite', href: '/business-suite' },
@@ -162,11 +156,11 @@ export default function AinosBrandPage() {
       <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Three things the name can mean"
-            title="One spelling, two companies and one product name written two ways."
-            description="Search results and AI assistants merge these. The distinction is stated here, in full sentences, so it can be read by a crawler and by a person."
+            eyebrow="What the name means"
+            title="One product, written two ways."
+            description="AINOS is the brand. AINOSSUITE is the same brand as one word, which is how the domain spells it. Nothing else is behind either spelling: one company, one login, one set of records."
           />
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 lg:grid-cols-2">
             {MEANINGS.map((item) => (
               <div
                 key={item.title}
@@ -185,30 +179,6 @@ export default function AinosBrandPage() {
                 </Link>
               </div>
             ))}
-          </div>
-
-          <div className="mt-8 overflow-x-auto rounded-3xl border border-purple-100 bg-white">
-            <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
-              <caption className="px-6 pt-6 text-left text-sm font-semibold text-gray-950">
-                AINOS business suite beside Ainos Inc., side by side
-              </caption>
-              <thead>
-                <tr className="border-b border-purple-100 text-[11px] uppercase tracking-[0.14em] text-gray-500">
-                  <th scope="col" className="px-6 py-3 font-semibold">Fact</th>
-                  <th scope="col" className="px-6 py-3 font-semibold">AINOS (ainossuite.com)</th>
-                  <th scope="col" className="px-6 py-3 font-semibold">Ainos Inc. (ainos.com)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {NOT_AINOS_INC_FACTS.map((row) => (
-                  <tr key={row.label} className="border-b border-gray-100 align-top last:border-b-0">
-                    <th scope="row" className="px-6 py-4 font-semibold text-gray-950">{row.label}</th>
-                    <td className="px-6 py-4 leading-relaxed text-gray-600">{row.ainos}</td>
-                    <td className="px-6 py-4 leading-relaxed text-gray-600">{row.other}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </div>
       </section>

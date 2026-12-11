@@ -361,7 +361,7 @@ export function enquiryReceiptEmail(enquiry: WebsiteEnquiry): string {
         </div>
 
         <p style="margin: 0 0 14px; font-size: 15px; color: #374151; line-height: 1.7;">
-          AINOS is the agentic business suite built by <strong>Yurekh Solutions</strong> in Mumbai — GST invoicing, CRM, inventory, HR, payroll, POS and AI agents on a single login. It is a different company from Ainos Inc. in the United States.
+          AINOS is the agentic business suite built by <strong>Yurekh Solutions</strong> in Mumbai — GST invoicing, CRM, inventory, HR, payroll, POS and AI agents on a single login.
         </p>
         <p style="margin: 0 0 22px; font-size: 15px; color: #374151; line-height: 1.7;">
           Someone from our team replies within one working day. Meanwhile you can look at what the suite actually does.

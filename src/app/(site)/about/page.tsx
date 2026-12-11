@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Boxes,
   Calculator,
-  CircleAlert,
   Contact2,
   HeartHandshake,
   Layers,
@@ -19,7 +18,6 @@ import {
 import { pageMetadata, absoluteUrl, SITE_URL } from '@/lib/seo';
 import { SEO_SUITES } from '@/lib/seo-catalog';
 import { COMPANY } from '@/lib/site-content';
-import { NOT_AINOS_INC_FACTS } from '@/lib/faqs';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 
@@ -209,53 +207,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-purple-100/70 bg-[#fbfaff] py-12 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-purple-100 bg-white p-6 shadow-sm sm:p-9">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-50 ring-1 ring-purple-100">
-                <CircleAlert className="h-5 w-5 text-[#5b21b6]" />
-              </span>
-              <SectionHeading
-                eyebrow="Brand clarity"
-                title="Which AINOS is this?"
-                description="Search results mix two unrelated companies under one name. They are not connected, and this page states the difference in one place."
-              />
-            </div>
-
-            <div className="mt-8 overflow-hidden rounded-2xl border border-gray-100">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">AINOS by Yurekh Solutions compared with Ainos Inc.</caption>
-                <thead className="bg-[#fbfaff] text-xs uppercase tracking-[0.12em] text-gray-500">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold sm:px-5">&nbsp;</th>
-                    <th scope="col" className="px-4 py-3 font-semibold text-[#4c1d95] sm:px-5">AINOS — this site</th>
-                    <th scope="col" className="px-4 py-3 font-semibold sm:px-5">Ainos Inc.</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {NOT_AINOS_INC_FACTS.map((row) => (
-                    <tr key={row.label}>
-                      <th scope="row" className="px-4 py-3.5 align-top text-xs font-semibold uppercase tracking-[0.1em] text-gray-500 sm:px-5">
-                        {row.label}
-                      </th>
-                      <td className="px-4 py-3.5 align-top text-gray-900 sm:px-5">{row.ainos}</td>
-                      <td className="px-4 py-3.5 align-top text-gray-600 sm:px-5">{row.other}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <p className="mt-6 max-w-3xl text-sm leading-relaxed text-gray-600">
-              If a listing, review or article about “AINOS” mentions a Nasdaq ticker, drone inspection or
-              Amarillo Biosciences, it is describing the other company. Everything on{' '}
-              <span className="font-semibold text-[#4c1d95]">ainossuite.com</span> is operated by{' '}
-              {COMPANY.legalName}.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* This used to be a "Which AINOS is this?" panel: a six-row table setting this
+          product side by side with the unrelated US company that shares the name.
+          Removed on purpose. An About page is where a buyer decides whether to trust
+          us, and volunteering another firm's name, stock ticker and former
+          biosciences history there advertised them while implying we were the party
+          with something to explain. The distinction still reaches the systems that
+          actually merge the two entities: disambiguatingDescription in the root
+          Organization schema, and the llms.txt documents. Keep it out of prose a
+          customer reads. */}
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">

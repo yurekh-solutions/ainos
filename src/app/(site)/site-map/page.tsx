@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 
 const MAIN_PAGES = [
   { label: 'Home', href: '/', note: 'The product in one page' },
-  { label: 'What is AINOS?', href: '/ainos', note: 'The name, the company behind it and the unrelated Ainos Inc.' },
+  { label: 'What is AINOS?', href: '/ainos', note: 'The name, the company behind it and what is inside the suite' },
   { label: 'AINOS Business Suite', href: '/business-suite', note: 'What an agentic business suite is and what is inside this one' },
   { label: 'Features', href: '/features', note: 'Every suite and tool' },
   { label: 'Corporate card', href: '/card', note: 'Prepaid expense and gift cards, spend controls and a thirty-day rollout' },

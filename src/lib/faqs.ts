@@ -189,14 +189,15 @@ const PAYMENT_LINK: FaqItem = {
     'A payment link carries the invoice amount, and the payer records the UPI reference after transferring. The reference and status stay attached to that invoice, so reconciliation does not depend on a screenshot.',
 };
 
-// Brand disambiguation. "AINOS" collides with Ainos Inc., a US listed company,
-// so search engines and AI assistants keep merging the two. The distinction has
-// to exist in indexed sentences on the site, not only in structured data.
-const NOT_AINOS_INC: FaqItem = {
-  question: 'Is AINOS the same company as Ainos Inc.?',
-  answer:
-    'No. AINOS — the agentic business suite at ainossuite.com — is a product of Yurekh Solutions Private Limited, incorporated in Mumbai, India. Ainos Inc. is a separate, US-listed company (Nasdaq: AIMD, formerly Amarillo Biosciences) building autonomous robots and drones for infrastructure inspection. The two share a name and nothing else: different owners, different countries, different products, and no partnership, licence or common investment.',
-};
+// A brand-disambiguation FAQ used to sit here, asking and answering whether this
+// product is the same company as a US robotics business. It is deliberately gone.
+// No customer ever typed that question, and because these arrays feed FAQPage
+// markup, Google could render the other company's name and stock ticker as an
+// expanded answer underneath our own search result - advertising an unrelated
+// firm to a buyer at the exact moment of decision, and implying we were the
+// imitator. The distinction is still published, but only where machines read it:
+// disambiguatingDescription in src/app/layout.tsx and the llms.txt documents.
+// Do not move it back into a list a person can see.
 
 /**
  * The one-word brand token, defined in its own answer. People type "ainossuite"
@@ -207,13 +208,13 @@ const NOT_AINOS_INC: FaqItem = {
 const WHAT_IS_AINOSSUITE: FaqItem = {
   question: 'What is AINOSSUITE?',
   answer:
-    'AINOSSUITE is the one-word brand name of AINOS, the agentic business suite sold from ainossuite.com. The two spellings describe the same product and the same login: GST invoicing and accounting, CRM, inventory, HR and payroll, point of sale, marketing and AI agents in one workspace, built by Yurekh Solutions Private Limited in Mumbai. AINOSSUITE has no connection to Ainos Inc. (Nasdaq: AIMD), the US robotics company at ainos.com.',
+    'AINOSSUITE is the one-word brand name of AINOS, the agentic business suite sold from ainossuite.com. The two spellings describe the same product and the same login: GST invoicing and accounting, CRM, inventory, HR and payroll, point of sale, marketing and AI agents in one workspace, built by Yurekh Solutions Private Limited in Mumbai.',
 };
 
 const WHY_AINOSSUITE_DOMAIN: FaqItem = {
   question: 'Why is AINOS at ainossuite.com instead of ainos.com?',
   answer:
-    'AINOS is sold and supported from ainossuite.com, and "AINOSSUITE" is the single-word brand form used for it. The ainos.com domain belongs to Ainos Inc., the US robotics company, which is unrelated. Any result, review or listing that points at ainos.com, at a Nasdaq ticker or at drone inspection is about that company, not this business suite.',
+    'AINOS is sold and supported from ainossuite.com, and "AINOSSUITE" is the single-word brand form used for it. The ainos.com domain is not ours and has never been - it belongs to an unrelated business in a different industry, so the domain that matches the product name is the one we operate from. Every AINOS login, invoice, support thread and legal page lives on ainossuite.com.',
 };
 
 const WHO_BUILDS_AINOS: FaqItem = {
@@ -223,8 +224,12 @@ const WHO_BUILDS_AINOS: FaqItem = {
 };
 
 /**
- * Side-by-side facts for the disambiguation block on /about. Every entry is a
- * verifiable public fact about the other company, stated without opinion.
+ * Side-by-side facts about the name collision. Nothing renders this any more - the
+ * customer-facing tables were taken down, because putting another company's name
+ * and ticker in our own sales copy advertised them and planted doubt. It survives
+ * for /llms-full.txt only, where an answer engine that merges the two is the whole
+ * problem. Every entry stays a verifiable public fact, because a model quoting the
+ * file is still quoting us.
  */
 export const NOT_AINOS_INC_FACTS: { label: string; ainos: string; other: string }[] = [
   { label: 'Product', ainos: 'Agentic business suite: GST billing, accounting, CRM, inventory, HR, payroll, POS, AI agents.', other: 'Autonomous ground robots and drone-in-a-box systems for infrastructure inspection.' },
@@ -241,12 +246,11 @@ export const NOT_AINOS_INC_FACTS: { label: string; ainos: string; other: string 
  * so the same FAQPage block is not published twice with different contents
  * elsewhere on the site.
  */
-export const BRAND_FAQS: FaqItem[] = [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS];
+export const BRAND_FAQS: FaqItem[] = [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS];
 
 export const HOME_FAQS: FaqItem[] = [
   WHAT_IS_AINOS,
   WHAT_IS_AINOSSUITE,
-  NOT_AINOS_INC,
   WHAT_IS_AGENTIC,
   WHICH_APPS,
   TALLY_IMPORT,
@@ -260,13 +264,13 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
     id: 'product',
     title: 'Product and platform',
     intro: 'What AINOS is, who it fits and how the apps work together.',
-    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
+    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
   },
   {
     id: 'brand',
     title: 'The AINOS name',
     intro: 'Which AINOS is which, and who stands behind the product.',
-    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS],
+    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS],
   },
   {
     id: 'finance',
