@@ -67,3 +67,16 @@ test_upload.cjs
 __pycache__/
 *.pyc
 .vercel-tmp/
+
+# throwaway probe scripts written during audits, plus the output they capture
+/_*.cjs
+/_*.mjs
+/scripts/_*.cjs
+/_*-out.txt
+
+# document artefacts kept beside the repo and the one-off helpers that build them
+/AINOS_*.pdf
+/AINOS_*.html
+/generate_pdf.py
+/convert_to_pdf.ps1
+/image.png
