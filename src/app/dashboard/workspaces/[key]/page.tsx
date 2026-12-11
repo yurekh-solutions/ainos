@@ -133,14 +133,22 @@ export default function WorkspaceDashboardPage() {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row md:flex-col gap-2 md:w-52 flex-shrink-0">
+            {/* No fixed column width: the row sizes itself to the longest label so
+                the CTA stays on one line, and both buttons share that width. */}
+            <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 flex-shrink-0">
               {firstTool && (
-                <Link href={firstTool.href} className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-[#4c1d95] to-[#6d28d9] text-white text-sm font-semibold hover:opacity-95 transition-opacity">
-                  Open {firstTool.label} <ArrowRight className="w-4 h-4" />
+                <Link
+                  href={firstTool.href}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[#5b21b6] hover:bg-[#4c1d95] text-white text-sm font-semibold whitespace-nowrap shadow-lg shadow-[#4c1d95]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b21b6]/50"
+                >
+                  Open {firstTool.label} <ArrowRight className="w-4 h-4 flex-shrink-0" />
                 </Link>
               )}
               {overviewHref && (
-                <Link href={overviewHref} className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-purple-200 text-[#5b21b6] text-sm font-semibold hover:bg-purple-50 transition-colors">
+                <Link
+                  href={overviewHref}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-purple-200 bg-white text-[#5b21b6] text-sm font-semibold whitespace-nowrap hover:bg-purple-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b21b6]/40"
+                >
                   Numbers overview
                 </Link>
               )}
