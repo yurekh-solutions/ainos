@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/auth/signin`, lastModified: MARKETING_UPDATED, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified: LEGAL_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified: LEGAL_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/refund-policy`, lastModified: LEGAL_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/cancellation-policy`, lastModified: LEGAL_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   const featurePages: MetadataRoute.Sitemap = SEO_SUITES.flatMap(suite => [

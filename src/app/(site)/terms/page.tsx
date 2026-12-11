@@ -263,7 +263,7 @@ const sections: LegalSection[] = [
     title: 'Changes to these Terms',
     content: (
       <p>
-        We may update these Terms from time to time. The date at the top of this page shows the latest revision. For material changes, we
+        We may update these Terms from time to time. The version published at this address is the one in force. For material changes, we
         will notify you by email or through the Service before they take effect. Continuing to use the Service after that means you accept
         the updated Terms.
       </p>
@@ -274,7 +274,7 @@ const sections: LegalSection[] = [
     title: 'General',
     content: (
       <ul>
-        <li><strong>Entire agreement:</strong> these Terms, the Privacy Policy and any order or plan details you accept form the whole agreement between you and AINOS.</li>
+        <li><strong>Entire agreement:</strong> these Terms, the <a href="/privacy">Privacy Policy</a>, the <a href="/refund-policy">Refund Policy</a>, the <a href="/cancellation-policy">Cancellation Policy</a> and any order or plan details you accept form the whole agreement between you and AINOS.</li>
         <li><strong>Severability:</strong> if any part is found unenforceable, the rest remains in effect.</li>
         <li><strong>No waiver:</strong> not enforcing a right at one time does not waive it.</li>
         <li><strong>Assignment:</strong> you may not transfer these Terms without our consent. We may transfer them as part of a merger, acquisition or sale of assets.</li>
@@ -303,7 +303,11 @@ export default function TermsAndConditions() {
   return (
     <LegalPage
       title="Terms and Conditions"
-      related={{ href: '/privacy', label: 'Privacy' }}
+      related={[
+        { href: '/privacy', label: 'Privacy Policy' },
+        { href: '/refund-policy', label: 'Refund Policy' },
+        { href: '/cancellation-policy', label: 'Cancellation Policy' },
+      ]}
       sections={sections}
       intro={
         <p>

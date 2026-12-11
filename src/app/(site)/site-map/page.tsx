@@ -46,6 +46,8 @@ const ACCOUNT_PAGES = [
   { label: 'Sign in', href: '/auth/signin' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms and Conditions', href: '/terms' },
+  { label: 'Refund Policy', href: '/refund-policy' },
+  { label: 'Cancellation Policy', href: '/cancellation-policy' },
 ];
 
 export default function SiteMapPage() {

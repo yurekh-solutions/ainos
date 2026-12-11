@@ -251,8 +251,8 @@ const sections: LegalSection[] = [
     title: 'Changes to this policy',
     content: (
       <p>
-        We may update this Privacy Policy when our practices or the law change. The date at the top of this page shows the latest
-        revision. For material changes, we will notify you by email or through the Service before they take effect.
+        We may update this Privacy Policy when our practices or the law change. The version published at this address is the one in
+        force. For material changes, we will notify you by email or through the Service before they take effect.
       </p>
     ),
   },
@@ -273,7 +273,11 @@ export default function PrivacyPolicy() {
   return (
     <LegalPage
       title="Privacy Policy"
-      related={{ href: '/terms', label: 'Terms' }}
+      related={[
+        { href: '/terms', label: 'Terms and Conditions' },
+        { href: '/refund-policy', label: 'Refund Policy' },
+        { href: '/cancellation-policy', label: 'Cancellation Policy' },
+      ]}
       sections={sections}
       intro={
         <p>

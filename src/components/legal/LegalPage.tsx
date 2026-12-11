@@ -23,7 +23,9 @@ export function LegalPage({
   title: string;
   intro: ReactNode;
   sections: LegalSection[];
-  related: { href: string; label: string };
+  // An array rather than one target: the legal set is now four documents that refer to
+  // each other, and pointing a reader at only one of them leaves the set unreadable.
+  related: { href: string; label: string }[];
 }) {
   return (
     <section className="bg-[#f8f7fc] py-12 sm:py-14">
@@ -64,12 +66,19 @@ export function LegalPage({
             </div>
           </div>
 
-          <p className="mt-8 text-sm text-gray-600">
-            Read also:{' '}
-            <Link href={related.href} className="font-semibold text-violet-700 hover:underline">
-              {related.label}
-            </Link>
-          </p>
+          {related.length > 0 && (
+            <p className="mt-8 text-sm text-gray-600">
+              Read also:{' '}
+              {related.map((r, i) => (
+                <span key={r.href}>
+                  {i > 0 && <span aria-hidden="true"> · </span>}
+                  <Link href={r.href} className="font-semibold text-violet-700 hover:underline">
+                    {r.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </div>
     </section>

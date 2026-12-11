@@ -724,6 +724,17 @@ export default function BillingPage() {
                   bank transfer works worldwide in the meantime.
                 </p>
               )}
+              {/* Pre-payment disclosure. A recurring charge that is non-refundable once
+                  activated has to be disclosed before the money is taken, not in a footer
+                  nobody reads from a checkout screen. This is also what a payment gateway
+                  looks for when it reviews the merchant account. */}
+              <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Renews until you cancel. Cancel anytime &mdash; access continues to the end of the period
+                you paid for. Charges for an activated period are not refundable. Read our{' '}
+                <Link href="/cancellation-policy" className="underline hover:text-purple-700">Cancellation Policy</Link>,{' '}
+                <Link href="/refund-policy" className="underline hover:text-purple-700">Refund Policy</Link>{' '}
+                and <Link href="/terms" className="underline hover:text-purple-700">Terms</Link>.
+              </p>
             </div>
           </div>
 

@@ -65,6 +65,10 @@ export const SITE_NAV: readonly NavEntry[] = [
         links: [
           { label: 'Privacy', href: '/privacy' },
           { label: 'Terms', href: '/terms' },
+          // Payment gateways reviewing the merchant account look for these two pages
+          // specifically, and require them reachable from the footer of every page.
+          { label: 'Refund Policy', href: '/refund-policy' },
+          { label: 'Cancellation Policy', href: '/cancellation-policy' },
         ],
       },
     ],
@@ -131,6 +135,10 @@ export const FOOTER_GROUPS = [
       { label: 'Site map', href: '/site-map' },
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
+      // Four legal links, not two: a gateway assessing the merchant account rejects a
+      // site that has no refund or cancellation page linked site-wide.
+      { label: 'Refund Policy', href: '/refund-policy' },
+      { label: 'Cancellation Policy', href: '/cancellation-policy' },
     ],
   },
 ] as const;
