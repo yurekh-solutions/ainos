@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { SITE_URL, clampDescription, clampTitle } from '@/lib/seo';
 import { liveNow } from '@/lib/site-health';
 import { ainosBlogWhere, isAinosPost, seoTitleFor, AINOS_BLOG_AUTHOR } from '@/lib/ainos-blog';
+import { blogToolMentions } from '@/lib/blog-tool-links';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import BlogArticleClient from './BlogArticleClient';
 
@@ -169,6 +170,13 @@ export default async function BlogPostPage({ params }: Props) {
     about: Array.isArray(post.tags)
       ? (post.tags as string[]).map((tag) => ({ '@type': 'Thing', name: tag }))
       : [],
+    // Names the product pages the article links to, so the guide and the tool page
+    // resolve to one entity rather than two unrelated documents.
+    mentions: blogToolMentions(post.slug).map((m) => ({
+      '@type': 'SoftwareApplication',
+      name: m.name,
+      url: `${siteUrl}${m.path}`,
+    })),
     isAccessibleForFree: true,
     // Tell assistant-style readers which part of the page is the direct answer.
     speakable: {

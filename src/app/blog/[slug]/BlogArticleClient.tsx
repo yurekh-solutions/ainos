@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Calendar, Clock, ArrowLeft, BookOpen, Tag, Layers, ArrowRight, Share2, Linkedin, Twitter, Facebook, Copy, Check, List, X, Volume2, VolumeX, Rss, ListChecks } from 'lucide-react';
 import SiteFooter from '@/components/SiteFooter';
 import { topicFor } from '@/lib/blog-topics';
+import { blogToolLinksMarkdown } from '@/lib/blog-tool-links';
 import { SITE_URL } from '@/lib/seo';
 
 interface BlogPost {
@@ -30,7 +31,13 @@ function renderMarkdown(md: string): string {
   return md
     .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="bg-gray-900 text-gray-100 rounded-xl p-4 overflow-x-auto text-sm my-6"><code>$2</code></pre>')
     .replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" class="w-full rounded-xl my-6 shadow-md" loading="lazy" />')
-    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-purple-600 hover:text-purple-800 underline font-medium py-1" target="_blank" rel="noopener noreferrer">$1</a>')
+    // Internal links stay in the tab. Opening the product pages in a new window made
+    // every guide read like an exit, and the noreferrer hint added nothing to them.
+    .replace(/\[(.*?)\]\((.*?)\)/g, (_m, label: string, href: string) => {
+      const external = /^(https?:)?\/\//.test(href);
+      const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${href}" class="text-purple-600 hover:text-purple-800 underline font-medium py-1"${attrs}>${label}</a>`;
+    })
     .replace(/^> (.*$)/gm, '<blockquote class="border-l-4 border-purple-500 pl-4 py-2 my-4 bg-purple-50 rounded-r-lg text-gray-700 italic">$1</blockquote>')
     .replace(/^---$/gm, '<hr class="my-8 border-gray-200" />')
     .replace(/^### (.*$)/gm, '<h3 id="$1" class="text-lg font-bold mt-8 mb-3 text-gray-900">$1</h3>')
@@ -61,19 +68,25 @@ function extractTOC(md: string): { id: string; text: string }[] {
 // Inject mid-content CTA after 3rd H2 heading
 function injectCTAs(md: string): string {
   const cta = `\n\n> **Need help with this?** Let our AI handle it for you. [Get started with AINOS](/) and automate your content, SEO, and social media — all in one platform.\n\n`;
+  return injectAfterH2(md, 3, cta);
+}
+
+// Splice a markdown block in after the body of the nth `## ` section, so it sits
+// inside the article rather than at the foot of the page. Falls back to the end when
+// the post is shorter than the requested depth, because dropping the links entirely
+// is the one outcome worth avoiding.
+function injectAfterH2(md: string, depth: number, block: string): string {
   const parts = md.split(/^(## .+)$/gm);
-  let h2Count = 0;
-  const result: string[] = [];
+  let seen = 0;
   for (let i = 0; i < parts.length; i++) {
-    result.push(parts[i]);
-    if (/^## /.test(parts[i])) {
-      h2Count++;
-      if (h2Count === 3) {
-        result.push(cta);
-      }
+    if (!/^## /.test(parts[i])) continue;
+    seen++;
+    if (seen === depth) {
+      parts.splice(i + 2, 0, block);
+      return parts.join('');
     }
   }
-  return result.join('');
+  return `${md}\n${block}`;
 }
 
 // Generate social share URLs
@@ -115,7 +128,11 @@ export default function BlogArticleClient({ post, relatedPosts }: { post: BlogPo
     const d = post.updatedAt || post.publishedAt;
     return d ? LONG_DATE.format(new Date(d)) : null;
   }, [post.updatedAt, post.publishedAt]);
-  const contentWithCTAs = useMemo(() => injectCTAs(bodyMarkdown), [bodyMarkdown]);
+  const contentWithCTAs = useMemo(() => {
+    // Tool links go in first, after the second section; the CTA then follows the third.
+    const block = blogToolLinksMarkdown(post.slug);
+    return injectCTAs(block ? injectAfterH2(bodyMarkdown, 2, block) : bodyMarkdown);
+  }, [bodyMarkdown, post.slug]);
   const shareUrls = useMemo(() => {
     // The canonical URL, not window.location: a browser-only value makes the server
     // and client markup disagree on the share links, which React reports as a hydration error.
