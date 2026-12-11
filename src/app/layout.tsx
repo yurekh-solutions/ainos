@@ -98,6 +98,9 @@ export const metadata: Metadata = {
 // and "ainossuite.com" to this one entity, so a brand mention anywhere in the
 // world reinforces the same listing.
 const SITE_NAVIGATION = [
+  // Listed first because it is the URL that answers the bare brand query and the
+  // one an answer engine should cite for "what is AINOS".
+  { name: 'What is AINOS?', description: 'AINOS is the agentic business suite by Yurekh Solutions Private Limited, Mumbai — the name, the maker and the product in one page.', url: '/ainos' },
   { name: 'AINOS features', description: 'Every suite and tool in the AINOS agentic business suite.', url: '/features' },
   { name: 'AINOS pricing', description: 'Plans, credits and what each AINOS workspace includes.', url: '/pricing' },
   { name: 'Agentic business suite', description: 'What an agentic business suite is and what AINOS covers.', url: '/business-suite' },

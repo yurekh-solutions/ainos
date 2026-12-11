@@ -76,6 +76,7 @@ export const SITE_NAV: readonly NavEntry[] = [
       {
         title: 'AINOS',
         links: [
+          { label: 'What is AINOS?', href: '/ainos', note: 'The name, the maker, the product' },
           { label: 'About', href: '/about' },
           { label: 'Careers', href: '/careers' },
           { label: 'Partners', href: '/partners' },
@@ -112,6 +113,7 @@ export const FOOTER_GROUPS = [
   {
     title: 'Company',
     links: [
+      { label: 'What is AINOS?', href: '/ainos' },
       { label: 'About', href: '/about' },
       { label: 'Careers', href: '/careers' },
       { label: 'Partners', href: '/partners' },
@@ -135,6 +137,8 @@ export const FOOTER_GROUPS = [
 
 /** Static public pages that belong in the XML sitemap. */
 export const MARKETING_ROUTES = [
+  // The brand page leads: it is the URL that answers the bare query "ainos".
+  { path: '/ainos', priority: 0.95, changeFrequency: 'weekly' as const },
   { path: '/business-suite', priority: 0.95, changeFrequency: 'weekly' as const },
   { path: '/card', priority: 0.9, changeFrequency: 'weekly' as const },
   { path: '/card/corporate-expense-card', priority: 0.85, changeFrequency: 'monthly' as const },

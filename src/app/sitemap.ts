@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 // Google ignores lastmod values that change on every fetch, so static pages carry
 // the date their content last changed. Bump these when the copy is edited.
-const MARKETING_UPDATED = new Date('2026-12-10');
+const MARKETING_UPDATED = new Date('2026-12-11');
 const LEGAL_UPDATED = new Date('2026-11-20');
 
 /**

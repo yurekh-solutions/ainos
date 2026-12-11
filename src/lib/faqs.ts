@@ -223,6 +223,13 @@ export const NOT_AINOS_INC_FACTS: { label: string; ainos: string; other: string 
   { label: 'Website', ainos: 'ainossuite.com', other: 'ainos.com' },
 ];
 
+/**
+ * Brand-intent questions, reused on /ainos — the page that answers the bare
+ * query "ainos". Kept to the four entity questions so the same FAQPage block is
+ * not published twice with different contents elsewhere on the site.
+ */
+export const BRAND_FAQS: FaqItem[] = [WHAT_IS_AINOS, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS];
+
 export const HOME_FAQS: FaqItem[] = [
   WHAT_IS_AINOS,
   NOT_AINOS_INC,

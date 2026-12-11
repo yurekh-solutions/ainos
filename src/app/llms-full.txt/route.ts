@@ -188,7 +188,7 @@ export function GET() {
   for (const row of NOT_AINOS_INC_FACTS) {
     lines.push(`- ${row.label} — AINOS (this product): ${row.ainos} | Ainos Inc.: ${row.other}`);
   }
-  lines.push(`- Stated on the site: ${SITE_URL}/about and ${SITE_URL}/faq`);
+  lines.push(`- Stated on the site: ${SITE_URL}/ainos (brand page), ${SITE_URL}/about and ${SITE_URL}/faq`);
   lines.push('');
 
   lines.push('## Direct answers (mirrors the published FAQ page)');
