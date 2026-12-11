@@ -339,7 +339,10 @@ async function main() {
             notes.push(`   ${width}px | w=${item.width} right=${item.right} | ${item.sel} | "${item.text}"`);
           }
         }
-        if (width === WIDTHS[0] && result.landed && result.landed !== route.replace(/\/$/, '')) {
+        // The root route is the one path that IS a trailing slash, so stripping it
+        // turns "/" into "" and the home page could never compare equal.
+        const expected = route === '/' ? '/' : route.replace(/\/$/, '');
+        if (width === WIDTHS[0] && result.landed && result.landed !== expected) {
           routeFailed = true;
           notes.push(`landed on ${result.landed} instead of ${route}`);
         }
