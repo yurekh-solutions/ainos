@@ -248,13 +248,20 @@ export default function AinosLandingPage() {
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
             </motion.h1>
 
+            {/* Never reintroduce an alias construction in the subtitle. An earlier draft
+                read "AINOS, sold as AINOSSUITE, is the agentic suite…" to hand Google a
+                quotable sentence containing the one-word brand. It worked for the crawler
+                and read to a customer like a reseller disclosure, implying two names for
+                one product. The pill above already says "Introducing AINOSSUITE" in plain
+                visible English, so the token stays in the hero without the visitor paying
+                for it. */}
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
               className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 xl:mt-6 font-light leading-relaxed"
             >
-              AINOS, sold as AINOSSUITE, is the agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
+              AINOS is the agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
             </motion.p>
 
             <motion.form
