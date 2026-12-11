@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { ToolsDirectory } from '@/components/seo/ToolsDirectory';
+import { ContactLinkPair, MobileContactBar } from '@/components/marketing/ContactLinks';
 import SocialLinks from '@/components/SocialLinks';
 import { FOOTER_GROUPS } from '@/lib/site-content';
 
@@ -64,7 +65,7 @@ export default function SiteFooter({
       </div>
 
       <div className="border-t border-purple-100 bg-[#fbf9ff] text-gray-600">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 sm:px-6 sm:pb-12 lg:px-8">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-12">
             <div className="col-span-2 md:col-span-4">
               <Link href="/" className="inline-flex items-center" aria-label="AINOSSUITE home">
@@ -80,6 +81,11 @@ export default function SiteFooter({
                 AINOSSUITE (ainossuite.com) is the business operating suite for finance, CRM, people, inventory,
                 marketing and AI. Built by Yurekh Solutions Private Limited.
               </p>
+              {/* The number sits in the footer so it is present on every public URL.
+                  Google looks for contact details that repeat site-wide when it decides
+                  whether a business is real, and a visitor reading a tool page at midnight
+                  should not have to navigate to /contact to make a call. */}
+              <ContactLinkPair place="footer" size="sm" className="mt-5" />
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500">
                 {SECTION_LINKS.map(({ label, href }) => (
                   <span key={href}>{sectionLink(label, href)}</span>
@@ -130,6 +136,10 @@ export default function SiteFooter({
           </div>
         </div>
       </div>
+
+      {/* Fixed bar, so it belongs outside the scrolling column. Cleared above by
+          the footer's own mobile bottom padding. */}
+      <MobileContactBar />
     </footer>
   );
 }

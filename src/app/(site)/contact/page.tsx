@@ -8,6 +8,8 @@ import {
   LifeBuoy,
   Mail,
   MapPin,
+  MessageCircle,
+  Phone,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -15,6 +17,7 @@ import { pageMetadata, absoluteUrl, SITE_URL } from '@/lib/seo';
 import { COMPANY } from '@/lib/site-content';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, PageHero, SectionHeading } from '@/components/marketing/PageHero';
+import { ContactLinkPair } from '@/components/marketing/ContactLinks';
 import { LeadForm } from '@/components/marketing/LeadForm';
 
 export const metadata: Metadata = pageMetadata({
@@ -79,6 +82,11 @@ const NEXT_STEPS = [
 ];
 
 const CONTACT_FACTS: { icon: LucideIcon; label: string; value: string; href?: string }[] = [
+  // Phone and WhatsApp first. This page is the canonical contact record for the
+  // business, so it is the page a crawler checks when it wants a number, and the
+  // digits must match the ones in the Organization schema exactly.
+  { icon: Phone, label: 'Call', value: COMPANY.phone, href: COMPANY.phoneHref },
+  { icon: MessageCircle, label: 'WhatsApp', value: 'Chat with the team', href: COMPANY.whatsappHref },
   { icon: Mail, label: 'Email', value: COMPANY.email, href: `mailto:${COMPANY.email}` },
   { icon: Building2, label: 'Operator', value: COMPANY.legalName },
   { icon: MapPin, label: 'Base', value: COMPANY.location },
@@ -103,14 +111,18 @@ export default function ContactPage() {
             name: COMPANY.name,
             legalName: COMPANY.legalName,
             email: COMPANY.email,
+            telephone: COMPANY.phone,
             address: {
               '@type': 'PostalAddress',
+              addressLocality: 'Mumbai',
+              addressRegion: 'Maharashtra',
               addressCountry: 'IN',
             },
             contactPoint: [
               {
                 '@type': 'ContactPoint',
                 contactType: 'sales',
+                telephone: COMPANY.phone,
                 email: COMPANY.email,
                 areaServed: 'IN',
                 availableLanguage: ['en', 'hi'],
@@ -118,6 +130,7 @@ export default function ContactPage() {
               {
                 '@type': 'ContactPoint',
                 contactType: 'customer support',
+                telephone: COMPANY.phone,
                 email: COMPANY.email,
                 areaServed: 'IN',
                 availableLanguage: ['en', 'hi'],
@@ -184,6 +197,13 @@ export default function ContactPage() {
               </a>
               . The form and the email reach the same team.
             </p>
+            {/* The counted path: a form fill needs typing, a call needs one tap. */}
+            <div className="mt-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">
+                Or reach a person directly · {COMPANY.hours}
+              </p>
+              <ContactLinkPair place="contact" className="mt-3" />
+            </div>
           </div>
         </div>
       </section>
@@ -213,7 +233,7 @@ export default function ContactPage() {
           ))}
         </div>
 
-        <div className="mt-10 grid gap-x-8 gap-y-6 rounded-[1.75rem] border border-purple-100 bg-white p-6 sm:grid-cols-2 sm:p-7 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-8 gap-y-6 rounded-[1.75rem] border border-purple-100 bg-white p-6 sm:grid-cols-2 sm:p-7 lg:grid-cols-3">
           {CONTACT_FACTS.map((fact) => (
             <div key={fact.label} className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 ring-1 ring-purple-100">

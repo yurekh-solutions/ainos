@@ -9,6 +9,7 @@ import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 import { LeadForm } from '@/components/marketing/LeadForm';
+import { ContactLinkPair } from '@/components/marketing/ContactLinks';
 import CurrencyPicker from '@/components/marketing/CurrencyPicker';
 import OnePriceCard from '@/components/marketing/OnePriceCard';
 import WorkspacePricingGrid from '@/components/marketing/WorkspacePricingGrid';
@@ -319,6 +320,9 @@ export default function PricingPage() {
               description="One form, one reply from a person. No call has to be booked to get a price."
               submitLabel="Send enquiry"
             />
+            {/* A price question is the fastest call to answer out loud, and the
+                visitor closest to buying is the one holding a phone. */}
+            <ContactLinkPair place="pricing" className="mt-5" />
           </div>
         </div>
       </section>

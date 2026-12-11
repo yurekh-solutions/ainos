@@ -166,6 +166,22 @@ export const MARKETING_ROUTES = [
   { path: '/site-map', priority: 0.4, changeFrequency: 'monthly' as const },
 ];
 
+/**
+ * The one place the business phone lives.
+ *
+ * Google matches a company across the web on Name, Address and Phone. The name,
+ * city and email were already published in the Organization schema; the number
+ * appeared nowhere on this domain, so the record was incomplete and no call
+ * button could exist. Every tel: link, WhatsApp deep link and ContactPoint below
+ * is derived from these digits, so the three can never disagree with each other
+ * or with the number already published on yurekh.com.
+ *
+ * This is the number AINOS already uses for payment confirmations in lib/billing.ts
+ * and the one Yurekh Solutions publishes site-wide, so it is not a new contact
+ * route being invented here.
+ */
+const PHONE_DIGITS = '919136242706';
+
 export const COMPANY = {
   name: 'AINOS Business Suite',
   legalName: 'Yurekh Solutions Private Limited',
@@ -173,4 +189,10 @@ export const COMPANY = {
   email: 'connect@ainossuite.com',
   website: 'https://ainossuite.com',
   tagline: 'One login. Every business workspace.',
+  // Display form carries the grouping Indian readers expect; the href is the
+  // bare digits so a dialler never receives a space.
+  phone: '+91 91362 42706',
+  phoneHref: `tel:+${PHONE_DIGITS}`,
+  whatsappHref: `https://wa.me/${PHONE_DIGITS}`,
+  hours: 'Mon–Sat, 10:00–19:00 IST',
 } as const;

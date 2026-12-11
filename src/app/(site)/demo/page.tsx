@@ -5,6 +5,7 @@ import { pageMetadata, absoluteUrl } from '@/lib/seo';
 import { JsonLd, breadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CtaBand, FaqList, PageHero, SectionHeading } from '@/components/marketing/PageHero';
 import { LeadForm } from '@/components/marketing/LeadForm';
+import { ContactLinkPair } from '@/components/marketing/ContactLinks';
 import { SplitShowcase } from '@/components/marketing/PageBlocks';
 import { COMPANY } from '@/lib/site-content';
 import type { FaqItem } from '@/lib/faqs';
@@ -122,6 +123,9 @@ export default function DemoPage() {
               description="Send the workflow you want to see and the tools you use today. A slot is confirmed by reply, with the agenda in the same thread."
               submitLabel="Request a slot"
             />
+            {/* Someone deciding at 11pm would rather ask one question on WhatsApp
+                than fill a form. Both routes stay open. */}
+            <ContactLinkPair place="demo" className="mt-5" />
           </div>
           <div className="lg:col-span-5">
             <SectionHeading

@@ -34,4 +34,8 @@ export const LEAD_EVENTS = {
   newsletterJoined: 'newsletter_join',
   whatsappOpened: 'whatsapp_open',
   mailtoOpened: 'mailto_open',
+  // A dialler opening is the strongest intent signal on the site: nobody taps a
+  // phone number browsing idly. `place` says which surface sent them, so the
+  // footer, the contact page and the mobile bar can be compared.
+  callStarted: 'call_start',
 } as const;

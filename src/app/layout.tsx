@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/lib/toast";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, BRAND_TOKEN } from '@/lib/seo';
+import { COMPANY } from '@/lib/site-content';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Analytics } from '@/components/analytics/Analytics';
 import { LeadContextTracker } from '@/components/marketing/LeadContextTracker';
@@ -182,6 +183,11 @@ const ORG_JSON_LD = {
         addressCountry: "IN",
       },
       email: "connect@ainossuite.com",
+      // NAP: Google reconciles a business across the web on Name, Address and
+      // Phone. The name, city and email were published; the number was nowhere on
+      // this domain, so the entity record was missing a leg and Google had no
+      // number to attach to the knowledge panel or a sitelink call extension.
+      telephone: COMPANY.phone,
       // Built in India, sold everywhere. areaServed tells a search engine that
       // a query from outside India is still in scope for this business.
       foundingLocation: { "@type": "Place", name: "India" },
@@ -214,6 +220,7 @@ const ORG_JSON_LD = {
         {
           "@type": "ContactPoint",
           contactType: "sales",
+          telephone: COMPANY.phone,
           email: "connect@ainossuite.com",
           availableLanguage: ["en", "hi"],
           areaServed: "Worldwide",
@@ -221,6 +228,7 @@ const ORG_JSON_LD = {
         {
           "@type": "ContactPoint",
           contactType: "customer support",
+          telephone: COMPANY.phone,
           email: "connect@ainossuite.com",
           availableLanguage: ["en", "hi"],
           areaServed: "Worldwide",
