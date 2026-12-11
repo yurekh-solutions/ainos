@@ -8,7 +8,7 @@
   },
   "scripts": {
     "predev": "node scripts/dev-clean.cjs",
-    "dev": "cross-env NODE_OPTIONS=--max-old-space-size=12288 next dev --webpack",
+    "dev": "cross-env NODE_ENV=development NODE_OPTIONS=--max-old-space-size=12288 next dev --webpack",
     "prebuild": "prisma generate",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 next build --webpack",
     "build:win": "cross-env NODE_OPTIONS=--max-old-space-size=12288 next build --webpack",
