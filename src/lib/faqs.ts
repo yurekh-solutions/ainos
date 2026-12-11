@@ -198,6 +198,18 @@ const NOT_AINOS_INC: FaqItem = {
     'No. AINOS — the agentic business suite at ainossuite.com — is a product of Yurekh Solutions Private Limited, incorporated in Mumbai, India. Ainos Inc. is a separate, US-listed company (Nasdaq: AIMD, formerly Amarillo Biosciences) building autonomous robots and drones for infrastructure inspection. The two share a name and nothing else: different owners, different countries, different products, and no partnership, licence or common investment.',
 };
 
+/**
+ * The one-word brand token, defined in its own answer. People type "ainossuite"
+ * because it is the domain, and Google reads a token it has almost no corpus for
+ * as a misspelling — so the exact string has to open an indexed sentence, not
+ * only appear inside the URL.
+ */
+const WHAT_IS_AINOSSUITE: FaqItem = {
+  question: 'What is AINOSSUITE?',
+  answer:
+    'AINOSSUITE is the one-word brand name of AINOS, the agentic business suite sold from ainossuite.com. The two spellings describe the same product and the same login: GST invoicing and accounting, CRM, inventory, HR and payroll, point of sale, marketing and AI agents in one workspace, built by Yurekh Solutions Private Limited in Mumbai. AINOSSUITE has no connection to Ainos Inc. (Nasdaq: AIMD), the US robotics company at ainos.com.',
+};
+
 const WHY_AINOSSUITE_DOMAIN: FaqItem = {
   question: 'Why is AINOS at ainossuite.com instead of ainos.com?',
   answer:
@@ -225,13 +237,15 @@ export const NOT_AINOS_INC_FACTS: { label: string; ainos: string; other: string 
 
 /**
  * Brand-intent questions, reused on /ainos — the page that answers the bare
- * query "ainos". Kept to the four entity questions so the same FAQPage block is
- * not published twice with different contents elsewhere on the site.
+ * query "ainos" and its one-word form "ainossuite". Kept to the entity questions
+ * so the same FAQPage block is not published twice with different contents
+ * elsewhere on the site.
  */
-export const BRAND_FAQS: FaqItem[] = [WHAT_IS_AINOS, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS];
+export const BRAND_FAQS: FaqItem[] = [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS];
 
 export const HOME_FAQS: FaqItem[] = [
   WHAT_IS_AINOS,
+  WHAT_IS_AINOSSUITE,
   NOT_AINOS_INC,
   WHAT_IS_AGENTIC,
   WHICH_APPS,
@@ -246,13 +260,13 @@ export const FAQ_CATEGORIES: { id: string; title: string; intro: string; items: 
     id: 'product',
     title: 'Product and platform',
     intro: 'What AINOS is, who it fits and how the apps work together.',
-    items: [WHAT_IS_AINOS, NOT_AINOS_INC, WHO_BUILDS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
+    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS, WHAT_IS_AGENTIC, WHICH_APPS, INDIVIDUAL_APPS, WHO_FOR, MOBILE, MULTI_COMPANY],
   },
   {
     id: 'brand',
     title: 'The AINOS name',
     intro: 'Which AINOS is which, and who stands behind the product.',
-    items: [NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS, WHAT_IS_AINOS],
+    items: [WHAT_IS_AINOS, WHAT_IS_AINOSSUITE, NOT_AINOS_INC, WHY_AINOSSUITE_DOMAIN, WHO_BUILDS_AINOS],
   },
   {
     id: 'finance',

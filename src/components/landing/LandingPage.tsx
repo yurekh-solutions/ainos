@@ -228,7 +228,7 @@ export default function AinosLandingPage() {
           <div className="flex flex-col items-center lg:items-start max-w-xl xl:max-w-[640px] w-full lg:w-auto lg:flex-1 lg:min-w-0">
             <Link href="/auth/register" className="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-full px-4 py-1.5 text-sm hover:bg-purple-100 transition-colors">
               <span className="flex items-center gap-2 text-purple-700">
-                <span className="text-sm font-medium">Introducing AINOS SUITE</span>
+                <span className="text-sm font-medium">Introducing AINOSSUITE</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>
@@ -252,7 +252,7 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.2, duration: 0.5 }}
               className="text-center lg:text-left text-base sm:text-lg text-neutral-600 max-w-md mt-4 xl:mt-6 font-light leading-relaxed"
             >
-              AINOS is the agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
+              AINOS, sold as AINOSSUITE, is the agentic suite for CRM, Finance, HR, Inventory, Marketing and AI — one dashboard, one set of records, compliance-ready worldwide.
             </motion.p>
 
             <motion.form
@@ -1469,23 +1469,23 @@ export default function AinosLandingPage() {
                       isOpen ? 'rotate-180 text-[#4c1d95]' : 'text-gray-400'
                     }`} />
                   </button>
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-6 pb-6 pl-[4.25rem]">
-                          <div className="max-w-3xl rounded-xl bg-purple-50/70 px-4 py-3.5">
-                            <p className="text-sm leading-relaxed text-gray-600">{faq.answer}</p>
-                          </div>
+                  {/* Collapsed answers stay in the DOM: the row collapses to zero
+                      height instead of the node unmounting, so a crawler that never
+                      runs the accordion reads the same sentence the FAQPage schema
+                      publishes. */}
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-6 pl-[4.25rem]">
+                        <div className="max-w-3xl rounded-xl bg-purple-50/70 px-4 py-3.5">
+                          <p className="text-sm leading-relaxed text-gray-600">{faq.answer}</p>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               );
             })}

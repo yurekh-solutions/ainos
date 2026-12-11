@@ -8,16 +8,18 @@ import LandingPage from '@/components/landing/LandingPage';
 // Server entry for the home page so it carries its own canonical and social card;
 // the interactive landing UI itself is a client component.
 //
-// The title leads with AINOSSUITE because that is the token people type: the
-// site is at ainossuite.com, so the one-word brand has to be in the title and
-// the description or Google reads the query as a misspelling.
+// The title and the description both lead with AINOSSUITE because that is the
+// token people type: the site lives at ainossuite.com, so a search for the
+// one-word brand has to find it opening a sentence, not only sitting inside a
+// URL. Google has almost no corpus for the word and reads it as a misspelling
+// ("did you mean: sonosuite") unless pages state it as a name.
 //
 // Both strings sit inside Google's SERP window (59 and 150 characters). The
 // description matters more than it looks: when it runs long, Google stops using
 // it and lifts a sentence out of the page body instead.
 const HOME_TITLE = 'AINOSSUITE — AINOS Agentic Business Suite for GST, CRM & HR';
 const HOME_DESCRIPTION =
-  'AINOS (ainossuite.com) is an agentic business suite from Yurekh Solutions: GST invoicing, CRM, inventory, HR, payroll, POS and AI agents on one login.';
+  'AINOSSUITE is AINOS, the agentic business suite at ainossuite.com: GST invoicing, accounting, CRM, inventory, HR, payroll, POS and AI agents on one login.';
 
 export const metadata: Metadata = {
   ...pageMetadata({

@@ -13,11 +13,16 @@ import { COMPANY } from '@/lib/site-content';
  * so the only way this site can answer that query is with one page whose URL,
  * title, headings and body all state the brand plainly: what AINOS is, who makes
  * it, what it does, and which AINOS it is not.
+ *
+ * Both spellings are carried here on purpose. "ainossuite" is what people type
+ * because it is the domain, and an answer engine that finds the one-word form
+ * only inside URLs has nothing to quote, so it falls back to the nearest known
+ * entity. The string has to open sentences in the body copy.
  */
 export const metadata: Metadata = pageMetadata({
   title: 'AINOS — Agentic Business Suite by Yurekh Solutions',
   description:
-    'AINOS is an agentic business suite from Yurekh Solutions in Mumbai: GST invoicing, accounting, CRM, inventory, HR, payroll, POS and AI agents on one login.',
+    'AINOS, written AINOSSUITE, is the agentic business suite by Yurekh Solutions in Mumbai: GST invoicing, CRM, inventory, HR, payroll, POS and AI agents.',
   path: '/ainos',
   keywords: [
     'what is AINOS',
@@ -103,7 +108,7 @@ export default function AinosBrandPage() {
       <PageHero
         eyebrow="The AINOS Name"
         title="AINOS is the agentic business suite built by Yurekh Solutions."
-        description="What the name means, who stands behind it, what runs inside it — and the unrelated company that shares the spelling."
+        description="AINOS and AINOSSUITE are the same product. What the name means, who stands behind it, what runs inside it — and the unrelated company that shares the spelling."
         breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'AINOS', href: '/ainos' }]}
         actions={[
           { label: 'Explore the suite', href: '/business-suite' },

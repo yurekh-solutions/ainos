@@ -22,7 +22,7 @@ export function GET() {
   lines.push('# AINOS Business Suite — full product reference');
   lines.push('');
   lines.push(
-    '> AINOS Business Suite is an all-in-one agentic business suite built by Yurekh Solutions Private Limited. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents. "Agentic" means the suite prepares the next step — it drafts the invoice, chases the overdue payment, assembles the GSTR-ready summary and suggests the follow-up — and a person approves what goes out.'
+    '> AINOSSUITE is AINOS — an all-in-one agentic business suite built by Yurekh Solutions Private Limited. One login connects GST invoicing and accounting, CRM, inventory, manufacturing, HR and payroll, helpdesk, projects, online stores, point of sale, field operations and AI tools on one shared set of customers, products, employees and documents. "Agentic" means the suite prepares the next step — it drafts the invoice, chases the overdue payment, assembles the GSTR-ready summary and suggests the follow-up — and a person approves what goes out.'
   );
   lines.push('');
   lines.push(`Canonical site: ${SITE_URL}`);
@@ -31,7 +31,7 @@ export function GET() {
   lines.push('Languages: en-IN, en (one edition, hreflang tagged, serves every market)');
   lines.push('Legal entity: Yurekh Solutions Private Limited, India');
   lines.push('Support: connect@ainossuite.com');
-  lines.push('Brand names: AINOS, AINOS Business Suite, AINOS Suite, ainossuite (ainossuite.com). AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited');
+  lines.push('Brand names: AINOS (the product) and AINOSSUITE (the same name written as one word, which is also the domain ainossuite.com). AINOSSUITE is not a second product and not a second company. Also in use: AINOS Business Suite, AINOS Suite. AINOS Private Limited is Agentic Business Suite powered by Yurekh Solutions Private Limited');
   lines.push('Category: agentic business suite (the older description "all-in-one business software" still maps to the same product)');
   lines.push('');
   lines.push('## What can be indexed');
@@ -188,7 +188,7 @@ export function GET() {
   for (const row of NOT_AINOS_INC_FACTS) {
     lines.push(`- ${row.label} — AINOS (this product): ${row.ainos} | Ainos Inc.: ${row.other}`);
   }
-  lines.push(`- Stated on the site: ${SITE_URL}/ainos (brand page), ${SITE_URL}/about and ${SITE_URL}/faq`);
+  lines.push(`- Stated on the site: ${SITE_URL}/ainos (brand page, covering both AINOS and AINOSSUITE), ${SITE_URL}/about and ${SITE_URL}/faq`);
   lines.push('');
 
   lines.push('## Direct answers (mirrors the published FAQ page)');

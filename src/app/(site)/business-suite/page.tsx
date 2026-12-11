@@ -32,7 +32,7 @@ const SUITE_COUNT = SEO_SUITES.length;
 
 export const metadata: Metadata = pageMetadata({
   title: 'All-in-One Agentic Business Suite',
-  description: `An agentic all-in-one business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI agents on one login.`,
+  description: `AINOSSUITE (AINOS) is an agentic business suite: ${SUITE_COUNT} suites and ${TOOL_COUNT} tools — GST billing, accounting, CRM, HR, inventory, POS and AI agents on one login.`,
   path: '/business-suite',
   keywords: [
     'agentic business suite',

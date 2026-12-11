@@ -16,8 +16,10 @@ export default function HomeCompany() {
               An automation company, not a shelf of separate apps.
             </h2>
             <p className="mt-5 text-pretty text-base leading-relaxed text-gray-600">
-              AINOS Suite most directly refers to the all-in-one agentic business management
-              platform built for global companies, though a few similarly named platforms exist globally.
+              AINOSSUITE is AINOS written as one word, the way the domain spells it: the agentic business suite
+              where invoicing, accounting, CRM, inventory, HR, payroll and the AI tools share one set of records.
+              Ainos Inc., the US robotics company on Nasdaq, is a different company and has no connection to this
+              product.
             </p>
             <p className="mt-4 text-pretty text-base leading-relaxed text-gray-600">
               The suite is built and run by Yurekh Solutions Private Limited. The work is automation:
