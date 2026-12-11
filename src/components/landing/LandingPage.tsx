@@ -239,10 +239,10 @@ export default function AinosLandingPage() {
               transition={{ delay: 0.1, duration: 0.6 }}
               className="text-center lg:text-left text-neutral-900 text-[28px] sm:text-[32px] md:text-[35px] lg:text-[36px] xl:text-[40px] leading-[1.2] xl:leading-[1.25] font-semibold lg:font-bold max-w-[610px] xl:max-w-none mt-5 tracking-tight text-balance xl:[text-wrap:wrap]"
             >
-              AINOSSUITE — agentic workspace{' '}
-              {/* Desktop shows exactly two lines: "AINOSSUITE — agentic workspace" / "to run your entire business".
-                  The leading token costs one character over the old "AINOS — one agentic workspace", which is why
-                  "one" goes: the article carries no search weight and the line budget is what holds the shape. */}
+              AINOS — one agentic workspace{' '}
+              {/* Desktop shows exactly two lines: "AINOS — one agentic workspace" / "to run your entire business".
+                  The headline stays the customer-facing brand: AINOSSUITE is carried by the alt text, the site-name
+                  meta and the footer instead, none of which a visitor reads. */}
               <br className="hidden xl:inline" />
               to run your{' '}
               <span className="bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">entire business</span>
