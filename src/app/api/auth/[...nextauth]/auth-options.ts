@@ -4,6 +4,7 @@ import GoogleProvider from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { isAdmin } from '@/lib/admin';
+import { isDeveloperEmail } from '@/lib/dev-access';
 import { findUserByEmail } from '@/lib/identity';
 import { getVerticalsForUser } from '@/lib/access';
 import { getLockedCapabilitiesForUser } from '@/lib/entitlements';
@@ -58,7 +59,10 @@ export const authOptions: NextAuthOptions = {
             select: { onboardingStatus: true },
           });
           // Platform admins always get in — they need access to review and approve.
-          if (!isAdmin(user.email) && company?.onboardingStatus !== 'approved') {
+          // The developer/QA allow-list gets in too: these are our own testing
+          // accounts, which are often deliberately pointed at a company sitting in
+          // pending or rejected state so the approval flow can be exercised.
+          if (!isAdmin(user.email) && !isDeveloperEmail(user.email) && company?.onboardingStatus !== 'approved') {
             throw new Error(company?.onboardingStatus === 'rejected' ? 'ACCOUNT_REJECTED' : 'PENDING_APPROVAL');
           }
         }
@@ -127,9 +131,10 @@ export const authOptions: NextAuthOptions = {
             });
           }
 
-          // Approval gate — platform admins always pass; everyone else needs
-          // an approved company (pending / rejected / suspended are blocked).
-          if (!isAdmin(existingUser.email)) {
+          // Approval gate — platform admins and the developer/QA allow-list always
+          // pass; everyone else needs an approved company (pending / rejected /
+          // suspended are blocked).
+          if (!isAdmin(existingUser.email) && !isDeveloperEmail(existingUser.email)) {
             const company = await prisma.company.findUnique({
               where: { id: companyId },
               select: { onboardingStatus: true, name: true },
