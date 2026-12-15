@@ -136,7 +136,8 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Radio,
     href: '/dashboard/marketing',
     items: [
-      { icon: Send, label: 'Email Campaigns', href: '/marketing/campaigns' },
+      // Email Campaigns is parked for now — it will move to another suite later.
+      // { icon: Send, label: 'Email Campaigns', href: '/marketing/campaigns' },
       { icon: AtSign, label: 'Social Media', href: '/marketing/social-media' },
       { icon: SearchCheck, label: 'SEO Platform', href: '/marketing/seo' },
       { icon: PenTool, label: 'Blog & Content', href: '/marketing/blog' },

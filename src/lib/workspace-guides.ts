@@ -50,8 +50,12 @@ export const WORKSPACE_GUIDES: Record<NavGroup['key'], WorkspaceGuide> = {
     startHere: ['/finance/daybook', '/finance/reports', '/finance/gst-reports'],
   },
   marketing: {
-    intro: 'Reach customers by email and social media, and grow on Google with SEO and blogs.',
-    startHere: ['/marketing/campaigns', '/marketing/social-media', '/marketing/blog'],
+    intro: 'Reach customers on social media, and grow on Google with SEO and blogs.',
+    startHere: [
+      // '/marketing/campaigns', // parked: Email Campaigns will move to another suite
+      '/marketing/social-media',
+      '/marketing/blog',
+    ],
   },
   ecommerce: {
     intro: 'Set up an online store, list products and handle the orders that come in.',

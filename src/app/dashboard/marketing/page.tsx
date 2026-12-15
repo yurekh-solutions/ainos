@@ -20,7 +20,7 @@ interface Activity {
   date: string;
 }
 
-/** Latest email campaigns and blog posts, newest first. */
+/** Latest published blog posts, newest first. Email campaigns are parked for now. */
 function useRecentActivity(limit = 5) {
   const [items, setItems] = useState<Activity[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -28,20 +28,21 @@ function useRecentActivity(limit = 5) {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetch('/api/email-campaigns').then(r => (r.ok ? r.json() : [])).catch(() => []),
+      // Email Campaigns is parked for now — it will move to another suite later.
+      // fetch('/api/email-campaigns').then(r => (r.ok ? r.json() : [])).catch(() => []),
       fetch('/api/blog-posts?status=published').then(r => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([campaigns, blog]) => {
+    ]).then(([blog]) => {
       if (cancelled) return;
-      const emailRows: Activity[] = (Array.isArray(campaigns) ? campaigns : []).map((c: Record<string, unknown>) => ({
-        id: `email-${c.id}`,
-        title: String(c.name || c.subject || 'Untitled campaign'),
-        kind: 'Email campaign',
-        href: '/marketing/campaigns',
-        icon: Send,
-        tone: 'purple' as Tone,
-        status: String(c.status || 'draft'),
-        date: String(c.sentAt || c.createdAt || ''),
-      }));
+      // const emailRows: Activity[] = (Array.isArray(campaigns) ? campaigns : []).map((c: Record<string, unknown>) => ({
+      //   id: `email-${c.id}`,
+      //   title: String(c.name || c.subject || 'Untitled campaign'),
+      //   kind: 'Email campaign',
+      //   href: '/marketing/campaigns',
+      //   icon: Send,
+      //   tone: 'purple' as Tone,
+      //   status: String(c.status || 'draft'),
+      //   date: String(c.sentAt || c.createdAt || ''),
+      // }));
       const posts = Array.isArray(blog?.posts) ? blog.posts : [];
       const blogRows: Activity[] = posts.map((p: Record<string, unknown>) => ({
         id: `blog-${p.id}`,
@@ -54,7 +55,8 @@ function useRecentActivity(limit = 5) {
         date: String(p.publishedAt || p.createdAt || ''),
       }));
       const time = (d: string) => new Date(d).getTime() || 0;
-      setItems([...emailRows, ...blogRows].sort((a, b) => time(b.date) - time(a.date)).slice(0, limit));
+      // setItems([...emailRows, ...blogRows].sort((a, b) => time(b.date) - time(a.date)).slice(0, limit));
+      setItems([...blogRows].sort((a, b) => time(b.date) - time(a.date)).slice(0, limit));
     }).finally(() => { if (!cancelled) setLoaded(true); });
     return () => { cancelled = true; };
   }, [limit]);
@@ -79,12 +81,12 @@ export default function MarketingOverviewPage() {
           </div>
         </motion.section>
 
-        {/* Recent campaigns */}
+        {/* Recent activity */}
         <motion.section {...fadeUp(0.08)} className={CARD}>
           <WidgetHeader
-            title="Recent campaigns"
-            subtitle="Your latest marketing activities"
-            action={items.length > 0 && <ViewAll href="/marketing/campaigns" />}
+            title="Recent blog posts"
+            subtitle="Your latest published content"
+            action={items.length > 0 && <ViewAll href="/marketing/blog" />}
           />
           <div className="px-3 sm:px-4 pb-4">
             {!loaded ? (
@@ -103,13 +105,13 @@ export default function MarketingOverviewPage() {
             ) : items.length === 0 ? (
               <div className="px-6 pt-4 pb-8 text-center">
                 <div className="flex justify-center"><IconCircle icon={Megaphone} size="lg" variant="gradient" /></div>
-                <p className="text-sm font-medium text-neutral-900 mt-4">No campaigns yet</p>
-                <p className="text-sm text-neutral-500 font-light mt-1">Email campaigns and published blogs will show up here.</p>
+                <p className="text-sm font-medium text-neutral-900 mt-4">No blog posts yet</p>
+                <p className="text-sm text-neutral-500 font-light mt-1">Published blog posts will show up here.</p>
                 <Link
-                  href="/marketing/campaigns"
+                  href="/marketing/blog"
                   className="inline-flex items-center gap-2 mt-5 px-5 h-10 rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-medium transition-colors"
                 >
-                  Start a campaign <ArrowRight className="w-4 h-4" />
+                  Open Blog &amp; Content <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             ) : (

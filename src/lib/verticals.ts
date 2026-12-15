@@ -109,7 +109,7 @@ export const VERTICALS: Vertical[] = [
     key: 'marketing',
     title: 'AINOS Marketing',
     shortTitle: 'Marketing',
-    tagline: 'Email, social media, SEO and blogs.',
+    tagline: 'Social media, SEO and blogs.',
     icon: Radio,
     gradient: 'from-pink-500 to-rose-600',
     landingHref: '/dashboard/marketing',
