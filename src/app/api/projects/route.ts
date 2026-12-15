@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 // GET /api/projects — list projects with task completion stats
 export async function GET(req: NextRequest) {
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/projects — create a project
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -61,6 +63,11 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
     const body = await req.json();
     if (!body?.name) return NextResponse.json({ error: 'Project name is required' }, { status: 400 });
+
+    // Workspace door + plan cap on total projects.
+    const gate = await beginAction(session.user.email, 'workspace.project_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     const project = await prisma.project.create({
       data: {
@@ -74,8 +81,11 @@ export async function POST(req: NextRequest) {
         companyId: user?.companyId || null,
       }
     });
-    return NextResponse.json(project, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...project, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating project:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

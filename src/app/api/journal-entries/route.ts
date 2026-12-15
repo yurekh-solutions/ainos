@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -38,6 +39,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -75,6 +77,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'One or more accounts do not belong to your company' }, { status: 403 });
     }
 
+    // Accounting door + monthly journal-entry quota.
+    const gate = await beginAction(session.user.email, 'billing.journal_entry_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
+
     const journal = await prisma.journalEntry.create({
       data: {
         date: new Date(date),
@@ -102,8 +109,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json(journal, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...journal, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     return NextResponse.json({ error: 'Failed to create journal entry' }, { status: 500 });
   }
 }

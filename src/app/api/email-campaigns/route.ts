@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { deliverCampaign, parseRecipients } from '@/lib/campaign-email';
+import { beginAction, gateFailResponse } from '@/lib/usage/gate';
 
 // Recipients can be stored as a single space/comma-joined string (legacy rows);
 // always return them to the UI as a clean array of individual addresses so the
@@ -87,11 +88,19 @@ export async function PUT(req: NextRequest) {
 
     // Send action: actually deliver via the shared sendEmail util (Brevo) and record the real outcome.
     if (action === 'send') {
+      // Metered per recipient on marketing.email_sent (monthly allowance).
+      const recipients = withParsedRecipients(existing).recipients;
+      const gate = await beginAction(session.user.email, 'marketing.email_send', {
+        units: Math.max(1, recipients.length),
+      });
+      if (!gate.ok) return gateFailResponse(gate);
       try {
         const result = await deliverCampaign(id);
+        await gate.commit();
         const updated = await prisma.emailCampaign.findUnique({ where: { id } });
-        return NextResponse.json({ ...withParsedRecipients(updated ?? existing), send: result });
+        return NextResponse.json({ ...withParsedRecipients(updated ?? existing), send: result, usage: gate.usage });
       } catch (err: unknown) {
+        await gate.rollback().catch(() => {});
         const message = err instanceof Error ? err.message : 'Failed to send campaign';
         return NextResponse.json({ error: message }, { status: 502 });
       }

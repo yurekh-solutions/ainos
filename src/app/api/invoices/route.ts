@@ -7,6 +7,7 @@ import {
 } from '@/lib/finance/gst';
 import { postInvoiceIssued, postInvoicePayment, removeSource } from '@/lib/finance/ledger';
 import { recordAudit } from '@/lib/audit';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -46,6 +47,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) {
@@ -66,6 +68,11 @@ export async function POST(req: NextRequest) {
     if (!body.items || body.items.length === 0) {
       return NextResponse.json({ error: 'At least one item is required' }, { status: 400 });
     }
+
+    // Finance door + monthly invoice quota (reserved before any writes).
+    const gate = await beginAction(session.user.email, 'finance.invoice_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     // Find or create customer with GST details
     let customer = null;
@@ -263,8 +270,11 @@ export async function POST(req: NextRequest) {
     await postInvoiceIssued(prisma, invoice);
     await postInvoicePayment(prisma, invoice);
 
-    return NextResponse.json(invoice, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...invoice, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating invoice:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json({ error: 'Internal server error', details: errorMessage }, { status: 500 });

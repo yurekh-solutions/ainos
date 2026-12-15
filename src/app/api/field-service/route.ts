@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 const STATUSES = ['scheduled', 'in_progress', 'completed', 'cancelled'] as const;
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
@@ -160,6 +161,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const context = await getContext(req);
   if (context instanceof NextResponse) return context;
+  let pendingGate: GateOk | null = null;
 
   try {
     const body = await req.json();
@@ -173,6 +175,11 @@ export async function POST(req: NextRequest) {
 
     const status = STATUSES.includes(body.status) ? body.status : 'scheduled';
     const priority = PRIORITIES.includes(body.priority) ? body.priority : 'normal';
+
+    // Operations door + monthly field service job quota.
+    const gate = await beginAction(context.email, 'operations.job_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     const job = await prisma.serviceJob.create({
       data: {
@@ -195,8 +202,11 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return NextResponse.json(job, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...job, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating service job:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

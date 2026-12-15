@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 function asText(value: unknown): string | null {
   if (value === null || value === undefined) return null;
@@ -64,6 +65,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -74,6 +76,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const invalid = payrollFieldError(body);
     if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
+
+    // People door + plan cap on total employees on record.
+    const gate = await beginAction(session.user.email, 'people.employee_add');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     const employee = await prisma.employee.create({
       data: {
@@ -103,8 +110,11 @@ export async function POST(req: NextRequest) {
         companyId: user.companyId,
       }
     });
-    return NextResponse.json(employee, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...employee, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating employee:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

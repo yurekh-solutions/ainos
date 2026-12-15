@@ -548,6 +548,12 @@ export async function activateSubscription(
       where: { id: existing.id },
       data: updateData,
     });
+    if (selection.plan === 'one') {
+      const { grantSuiteMonthlyCredits } = await import('@/lib/usage/grants');
+      await grantSuiteMonthlyCredits(companyId).catch((error) => {
+        console.error('[usage] suite grant failed after activation:', companyId, error);
+      });
+    }
     return mapSubscription(sub);
   }
 
@@ -562,6 +568,12 @@ export async function activateSubscription(
     createData.apps = selection.apps || [];
   }
   const sub = await prisma.subscription.create({ data: createData });
+  if (selection.plan === 'one') {
+    const { grantSuiteMonthlyCredits } = await import('@/lib/usage/grants');
+    await grantSuiteMonthlyCredits(companyId).catch((error) => {
+      console.error('[usage] suite grant failed after activation:', companyId, error);
+    });
+  }
   return mapSubscription(sub);
 }
 
@@ -609,6 +621,10 @@ export async function settleOneSubscriptionPayment(
         ? { amount: payment.amountMinor / 100, currency: payment.currency.toUpperCase() }
         : {}),
     },
+  });
+  const { grantSuiteMonthlyCredits } = await import('@/lib/usage/grants');
+  await grantSuiteMonthlyCredits(companyId).catch((error) => {
+    console.error('[usage] suite grant failed after payment settlement:', companyId, error);
   });
   return { activated: true };
 }

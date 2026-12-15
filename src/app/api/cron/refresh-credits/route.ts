@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { expireToolSubscriptions } from '@/lib/tool-subscriptions';
 import { expireWorkspaceSubscriptions } from '@/lib/workspace-subscriptions';
+import { grantDueSuiteCredits, grantDueWorkspaceCredits } from '@/lib/usage/grants';
 import { sendRenewalReminders } from '@/lib/renewal-reminders';
 import { cronAuthorized, cronRejected } from '@/lib/security';
 
@@ -110,6 +111,12 @@ async function run() {
   //    Company.enabledVerticals so the à-la-carte workspaces re-lock.
   const wsExpiry = await expireWorkspaceSubscriptions(now);
 
+  // 4b) Monthly plan credit grants: top up the wallet once per billing period
+  //     for live workspace subscriptions and the paid AINOS One suite. Keyed by
+  //     PlanGrantLog so repeated runs never double-credit.
+  const wsGrants = await grantDueWorkspaceCredits(now);
+  const suiteGrants = await grantDueSuiteCredits(now);
+
   // 5) Renewal reminders: nudge owners whose prepaid period ends within three
   //    days. The prepaid model never auto-debits, so without this nudge a
   //    lapse is silent churn. Purely additive — nothing above is touched.
@@ -122,6 +129,8 @@ async function run() {
     toolSubsCompanies: toolExpiry.companies,
     workspaceSubsExpired: wsExpiry.expired,
     workspaceSubsCompanies: wsExpiry.companies,
+    workspaceCreditGrants: wsGrants,
+    suiteCreditGrants: suiteGrants,
     renewalReminders: reminders,
   };
 }

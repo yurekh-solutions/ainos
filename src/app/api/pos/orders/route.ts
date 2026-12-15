@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -26,11 +27,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
     if (!user?.companyId) return NextResponse.json({ error: 'Company not found' }, { status: 404 });
+
+    // Point of Sale door + monthly POS order quota.
+    const gate = await beginAction(session.user.email, 'pos.order_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     const body = await req.json();
     // Collision-safe numbering (orderNumber is globally unique)
@@ -74,8 +81,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json(order, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...order, usage: gate.usage }, { status: 201 });
   } catch (e) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('POST /api/pos/orders error:', e);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

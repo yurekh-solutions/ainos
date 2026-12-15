@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { ALL_VERTICAL_KEYS } from '@/lib/verticals';
+import { grantWorkspaceMonthlyCredits } from '@/lib/usage/grants';
 import {
   WORKSPACE_OFFERINGS,
   getWorkspaceOffering,
@@ -213,7 +214,12 @@ export async function settleWorkspaceSubscriptionsByOrder(
       where: { id: s.id, status: 'pending' },
       data: { status: 'active', paymentId, startedAt: now, currentPeriodEnd: addCycle(now, s.billingCycle as WorkspaceCycle) },
     });
-    if (claimed.count > 0) activated++;
+    if (claimed.count > 0) {
+      activated++;
+      await grantWorkspaceMonthlyCredits(companyId, s.verticalKey, s.edition, now).catch((error) => {
+        console.error('[usage] grant failed after workspace settlement:', companyId, s.verticalKey, error);
+      });
+    }
   }
 
   if (activated > 0) await syncCompanyWorkspaces(companyId);
@@ -233,6 +239,9 @@ async function settleWorkspaceSubscriptionsByCompany(
     await prisma.workspaceSubscription.update({
       where: { id: s.id },
       data: { status: 'active', paymentId, startedAt: now, currentPeriodEnd: addCycle(now, s.billingCycle as WorkspaceCycle) },
+    });
+    await grantWorkspaceMonthlyCredits(companyId, s.verticalKey, s.edition, now).catch((error) => {
+      console.error('[usage] grant failed after workspace activation:', companyId, s.verticalKey, error);
     });
   }
   await syncCompanyWorkspaces(companyId);

@@ -5,6 +5,7 @@ import { ensureCompany } from '@/lib/prisma-helpers';
 import { connectAndAnalyzeWebsite } from '@/lib/website-scraper';
 import { startBackgroundGeneration } from '@/lib/schedule-generator';
 import { getBlogImage } from '@/lib/blog-images';
+import { beginAction, gateFailResponse } from '@/lib/usage/gate';
 
 // POST /api/blog-agent/connect-website
 // Connect a website, scrape it, analyze with AI, create subscription + initial schedules
@@ -51,17 +52,10 @@ export async function POST(req: NextRequest) {
       await prisma.connectedWebsite.delete({ where: { id: existing.id } });
     }
 
-    // Policy: one active website per account — disconnect the old one first
-    const activeCount = await prisma.connectedWebsite.count({
-      where: { companyId: company.id, isActive: true },
-    });
-    if (activeCount >= 1) {
-      return NextResponse.json({ 
-        error: 'Your account already has a connected website (one website per account).',
-        supportMessage: 'Need to connect another website? Email us at connect@ainossuite.com to upgrade your plan for multi-website support.',
-        supportEmail: 'connect@ainossuite.com'
-      }, { status: 409 });
-    }
+    // State gate: connected websites are capped per plan tier (basic = 1,
+    // standard = 3, premium = 10, suite = 25; admin overrides via quotaOverrides).
+    const gate = await beginAction(session.user.email, 'marketing.website_connect');
+    if (!gate.ok) return gateFailResponse(gate);
 
     // Scrape and analyze the website
     let analysis;
@@ -158,6 +152,8 @@ export async function POST(req: NextRequest) {
       schedules.push(schedule);
     }
 
+    await gate.commit();
+
     // Start writing the queued blogs right away in the background —
     // the user sees published, image-rich articles within minutes of connecting
     startBackgroundGeneration(company.id);
@@ -180,6 +176,7 @@ export async function POST(req: NextRequest) {
       topics: aiAnalysis.topics,
       brandVoice: aiAnalysis.brandVoice,
       competitors: aiAnalysis.competitors,
+      usage: gate.usage,
     });
   } catch (error) {
     console.error('Connect website error:', error);

@@ -6,42 +6,40 @@ export async function getCreditBalance(companyId: string): Promise<number> {
 }
 
 export async function addCredits(companyId: string, amount: number, description: string) {
-  const current = await getCreditBalance(companyId)
-  const newBalance = current + amount
-
-  await prisma.$transaction([
-    prisma.creditBalance.upsert({
+  // Atomic increment (never read-modify-write) so concurrent grants and
+  // charges can never overwrite each other's balance.
+  return prisma.$transaction(async (tx) => {
+    const wallet = await tx.creditBalance.upsert({
       where: { companyId },
-      update: { balance: newBalance },
-      create: { companyId, balance: newBalance }
-    }),
-    prisma.creditTransaction.create({
-      data: { companyId, type: 'credit', amount, balanceAfter: newBalance, description }
+      update: { balance: { increment: amount } },
+      create: { companyId, balance: amount },
     })
-  ])
-
-  return newBalance
+    await tx.creditTransaction.create({
+      data: { companyId, type: 'credit', amount, balanceAfter: wallet.balance, description },
+    })
+    return wallet.balance
+  })
 }
 
 export async function deductCredits(companyId: string, amount: number, description: string): Promise<{ success: boolean; balance: number; error?: string }> {
-  const current = await getCreditBalance(companyId)
-  if (current < amount) {
-    return { success: false, balance: current, error: 'Insufficient credits' }
-  }
-
-  const newBalance = current - amount
-
-  await prisma.$transaction([
-    prisma.creditBalance.update({
-      where: { companyId },
-      data: { balance: newBalance }
-    }),
-    prisma.creditTransaction.create({
-      data: { companyId, type: 'debit', amount: -amount, balanceAfter: newBalance, description }
+  return prisma.$transaction(async (tx) => {
+    // Conditional atomic decrement: only touches the row while it still covers
+    // the cost, so two concurrent deductions can never drive the wallet negative.
+    const updated = await tx.creditBalance.updateMany({
+      where: { companyId, balance: { gte: amount } },
+      data: { balance: { decrement: amount } },
     })
-  ])
-
-  return { success: true, balance: newBalance }
+    if (updated.count === 0) {
+      const current = await tx.creditBalance.findUnique({ where: { companyId }, select: { balance: true } })
+      return { success: false, balance: current?.balance ?? 0, error: 'Insufficient credits' }
+    }
+    const wallet = await tx.creditBalance.findUnique({ where: { companyId }, select: { balance: true } })
+    const balance = wallet?.balance ?? 0
+    await tx.creditTransaction.create({
+      data: { companyId, type: 'debit', amount: -amount, balanceAfter: balance, description },
+    })
+    return { success: true, balance }
+  })
 }
 
 export async function getCreditHistory(companyId: string, limit = 50) {

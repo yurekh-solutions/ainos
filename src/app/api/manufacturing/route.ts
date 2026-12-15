@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -39,6 +40,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -49,30 +51,46 @@ export async function POST(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const type = searchParams.get('type');
 
+    // Manufacturing door + monthly production record quota.
+    const gate = await beginAction(session.user.email, 'manufacturing.job_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
+
     if (type === 'workcenters') {
       const data = await prisma.workCenter.create({ data: { name: body.name, capacity: body.capacity || 0, costPerHour: body.costPerHour || 0, status: body.status || 'active', companyId: user.companyId } });
-      return NextResponse.json(data, { status: 201 });
+      await gate.commit();
+      pendingGate = null;
+      return NextResponse.json({ ...data, usage: gate.usage }, { status: 201 });
     }
     if (type === 'orders') {
       const count = await prisma.manufacturingOrder.count({ where: { companyId: user.companyId } });
       const moNumber = `MO-${String(count + 1).padStart(5, '0')}`;
       const planned = body.scheduledStart || body.plannedDate;
       const data = await prisma.manufacturingOrder.create({ data: { moNumber, product: body.productName || body.product, quantity: body.quantity || 0, bomId: body.bomId || null, status: body.status || 'draft', plannedDate: planned ? new Date(planned) : null, companyId: user.companyId } });
-      return NextResponse.json(data, { status: 201 });
+      await gate.commit();
+      pendingGate = null;
+      return NextResponse.json({ ...data, usage: gate.usage }, { status: 201 });
     }
     if (type === 'quality') {
       const data = await prisma.qualityCheck.create({ data: { title: body.productName || body.title || 'Quality Check', type: body.checkType || body.type || 'inspection', status: body.result || body.status || 'pending', notes: body.notes || null, companyId: user.companyId } });
-      return NextResponse.json(data, { status: 201 });
+      await gate.commit();
+      pendingGate = null;
+      return NextResponse.json({ ...data, usage: gate.usage }, { status: 201 });
     }
     if (type === 'scrap') {
       const data = await prisma.scrapOrder.create({ data: { product: body.productName || body.product, quantity: body.quantity || 0, reason: body.reason || null, disposedAt: new Date(), companyId: user.companyId } });
-      return NextResponse.json(data, { status: 201 });
+      await gate.commit();
+      pendingGate = null;
+      return NextResponse.json({ ...data, usage: gate.usage }, { status: 201 });
     }
 
     // Default: BOM
     const data = await prisma.bOM.create({ data: { name: body.name, product: body.productName || body.product || body.name, quantity: body.quantity || 1, components: body.components || [], companyId: user.companyId } });
-    return NextResponse.json(data, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...data, usage: gate.usage }, { status: 201 });
   } catch (e) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('POST /api/manufacturing error:', e);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

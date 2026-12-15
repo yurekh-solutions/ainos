@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -22,12 +23,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
     if (!user?.companyId) return NextResponse.json({ error: 'Company not found' }, { status: 404 });
+
+    // CRM door + monthly leads quota.
+    const gate = await beginAction(session.user.email, 'crm.lead_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
 
     const body = await req.json();
     const extraNotes = [body.notes || null, body.estimatedValue ? `Estimated value: ${body.estimatedValue}` : null, body.designation ? `Designation: ${body.designation}` : null].filter(Boolean).join(' \u00b7 ');
@@ -44,8 +51,11 @@ export async function POST(req: NextRequest) {
         assignedTo: user.id,
       }
     });
-    return NextResponse.json(lead, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...lead, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating lead:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 const toNumber = (value: unknown) => {
   const parsed = Number(value);
@@ -33,11 +34,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let pendingGate: GateOk | null = null;
   try {
     const session = await getServerSession(req);
     if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+
+    // Supply Chain door + monthly purchase-order quota.
+    const gate = await beginAction(session.user.email, 'supply.purchase_order_create');
+    if (!gate.ok) return gateFailResponse(gate);
+    pendingGate = gate;
+
     const body = await req.json();
 
     // Auto-generate PO number (collision-safe: poNumber is globally unique)
@@ -67,8 +75,11 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return NextResponse.json(order, { status: 201 });
+    await gate.commit();
+    pendingGate = null;
+    return NextResponse.json({ ...order, usage: gate.usage }, { status: 201 });
   } catch (error) {
+    if (pendingGate) await pendingGate.rollback().catch(() => {});
     console.error('Error creating purchase order:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
