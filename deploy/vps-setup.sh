@@ -114,6 +114,19 @@ sed -i -E '/^(GST_SCRAPER_URL|TEMPLATE_EXTRACTOR_URL|CONTENT_STUDIO_URL)=/d' "$A
 echo "GST_SCRAPER_URL=https://${DOMAIN}/gst" >> "$APP_DIR/.env"
 echo "TEMPLATE_EXTRACTOR_URL=https://${DOMAIN}/extract" >> "$APP_DIR/.env"
 echo "CONTENT_STUDIO_URL=http://127.0.0.1:${STUDIO_PORT}" >> "$APP_DIR/.env"
+# Shared secret for the loopback-only studio service. Generated once and kept
+# in both env files (mode 600, git-ignored); the service rejects requests
+# without it and never gets a public Nginx route or open firewall port.
+if ! grep -q '^CONTENT_STUDIO_TOKEN=' "$APP_DIR/.env"; then
+  echo "CONTENT_STUDIO_TOKEN=$(openssl rand -hex 32)" >> "$APP_DIR/.env"
+fi
+STUDIO_TOKEN=$(grep -m1 '^CONTENT_STUDIO_TOKEN=' "$APP_DIR/.env" | cut -d= -f2-)
+mkdir -p "$APP_DIR/content-studio"
+touch "$APP_DIR/content-studio/.env"
+sed -i -E '/^CONTENT_STUDIO_TOKEN=/d' "$APP_DIR/content-studio/.env"
+echo "CONTENT_STUDIO_TOKEN=${STUDIO_TOKEN}" >> "$APP_DIR/content-studio/.env"
+chown "$APP_USER:$APP_USER" "$APP_DIR/content-studio" "$APP_DIR/content-studio/.env"
+chmod 600 "$APP_DIR/content-studio/.env"
 
 log "6/9  dependencies + Prisma client + production build"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci --no-audit --no-fund" \
@@ -168,7 +181,8 @@ WantedBy=multi-user.target
 UNIT
 
   systemctl daemon-reload
-  systemctl enable --now "$unit" >/dev/null 2>&1 \
+  systemctl enable "$unit" >/dev/null 2>&1 || true
+  systemctl restart "$unit" >/dev/null 2>&1 \
     || warn "$unit did not start - journalctl -u $unit -n 40"
 }
 install_python_service ainos-gst gst-scraper "$GST_PORT" "AINOS GST scraper"
@@ -181,7 +195,7 @@ curl -fsS "http://127.0.0.1:${GST_PORT}/api/v1/health" >/dev/null 2>&1 \
 curl -fsS "http://127.0.0.1:${EXTRACTOR_PORT}/api/v1/health" >/dev/null 2>&1 \
   && echo "  extractor answering on ${EXTRACTOR_PORT}" \
   || warn "extractor is not answering on ${EXTRACTOR_PORT} (journalctl -u ainos-extractor -n 40)"
-curl -fsS "http://127.0.0.1:${STUDIO_PORT}/api/v1/health" >/dev/null 2>&1 \
+curl -fsS -H "X-Studio-Token: ${STUDIO_TOKEN}" "http://127.0.0.1:${STUDIO_PORT}/api/v1/health" >/dev/null 2>&1 \
   && echo "  content-studio answering on ${STUDIO_PORT}" \
   || warn "content-studio is not answering on ${STUDIO_PORT} (journalctl -u ainos-studio -n 40)"
 

@@ -13,6 +13,7 @@ CONTENT_STUDIO_LLM_URL is configured and reachable, otherwise by the
 built-in editorial composer. Images are always drawn locally with Pillow.
 """
 
+import hmac
 import os
 import re
 import time
@@ -24,7 +25,6 @@ except ImportError:
     pass
 
 from flask import Flask, Response, jsonify, request
-from flask_cors import CORS
 
 import captions as caption_writer
 import composer as blog_writer
@@ -32,7 +32,47 @@ import imagegen
 import llm
 
 app = Flask(__name__)
-CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
+
+# Shared secret checked on every request when set. The Next.js app sends it as
+# X-Studio-Token; the service also listens on loopback only, so this stays an
+# internal side service with no browser/CORS access and no public port.
+AUTH_TOKEN = (os.environ.get("CONTENT_STUDIO_TOKEN") or "").strip()
+
+
+def _provided_token() -> str:
+    header = (request.headers.get("X-Studio-Token") or "").strip()
+    if header:
+        return header
+    auth = (request.headers.get("Authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return ""
+
+
+@app.before_request
+def _require_token():
+    if not AUTH_TOKEN:
+        return None
+    provided = _provided_token()
+    if not provided or not hmac.compare_digest(provided, AUTH_TOKEN):
+        return jsonify({"error": "Unauthorized"}), 401
+    return None
+
+
+@app.after_request
+def _security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    if not (response.mimetype or "").startswith("image/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
+@app.errorhandler(413)
+def _payload_too_large(_err):
+    return jsonify({"error": "Request body too large"}), 413
 
 TONE_WORDS = {
     "engaging": "engaging and lively",
@@ -328,11 +368,14 @@ def image_endpoint():
         seed = int(request.args.get("seed") or 0)
     except (TypeError, ValueError):
         seed = 0
+    seed = max(-1_000_000_000, min(1_000_000_000, seed))
     try:
         width = int(request.args.get("w") or request.args.get("width") or 1200)
         height = int(request.args.get("h") or request.args.get("height") or 630)
     except (TypeError, ValueError):
         width, height = 1200, 630
+    width = max(600, min(1920, width))
+    height = max(320, min(1080, height))
     try:
         png = imagegen.render_cover(prompt, seed=seed, width=width, height=height)
         return Response(png, mimetype="image/png", headers={
@@ -345,9 +388,13 @@ def image_endpoint():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5005"))
+    host = (os.environ.get("CONTENT_STUDIO_HOST") or "127.0.0.1").strip()
+    if host not in ("127.0.0.1", "localhost", "::1") and not AUTH_TOKEN:
+        _log("WARNING: non-loopback host without CONTENT_STUDIO_TOKEN - set a token before exposing")
+    auth_mode = "token" if AUTH_TOKEN else "loopback-only"
     try:
         from waitress import serve
-        _log(f"listening on 0.0.0.0:{port} (mode={'local-llm' if llm.is_configured() else 'offline-composer'})")
-        serve(app, host="0.0.0.0", port=port, threads=4)
+        _log(f"listening on {host}:{port} (mode={'local-llm' if llm.is_configured() else 'offline-composer'}, auth={auth_mode})")
+        serve(app, host=host, port=port, threads=4)
     except ImportError:
-        app.run(host="0.0.0.0", port=port, threaded=True)
+        app.run(host=host, port=port, threaded=True)

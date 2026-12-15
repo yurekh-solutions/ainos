@@ -18,7 +18,9 @@ worldwide.
   - `template-extractor` (Flask, `:5003`) — invoice template OCR, served at `/extract/`
   - `content-studio` (Flask + Pillow, `:5005`) — captions, blog articles and cover
     images with no paid API. Reached by the app on loopback only
-    (`CONTENT_STUDIO_URL`); covers are served through `/api/content-image`. It uses a
+    (`CONTENT_STUDIO_URL`) and guarded by a shared `CONTENT_STUDIO_TOKEN` header
+    (generated automatically by Docker start and VPS setup); covers are served
+    through the rate-limited `/api/content-image` route. It uses a
     local open-source model when `CONTENT_STUDIO_LLM_URL` (Ollama / llama.cpp) is set
     and otherwise writes with its built-in offline composer. Prepare it locally with
     `deploy/setup-python.cmd` (creates `.venv-studio`).

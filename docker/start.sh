@@ -12,6 +12,14 @@
 # never need a public port, a second host or a second certificate.
 set -u
 
+# Shared secret between the Next.js app and the loopback-only studio service.
+# Generated per container start when the host did not provide one, exported so
+# both the Python process and node server.js receive the same value.
+if [ -z "${CONTENT_STUDIO_TOKEN:-}" ]; then
+  CONTENT_STUDIO_TOKEN="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+  export CONTENT_STUDIO_TOKEN
+fi
+
 # Keeps a side service alive without systemd (not available in a container).
 # The app degrades one feature if a service is restarting; it never goes down.
 run_forever() {

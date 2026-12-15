@@ -7,6 +7,12 @@
 
 const BASE_URL = (process.env.CONTENT_STUDIO_URL || 'http://127.0.0.1:5005').replace(/\/$/, '');
 
+// Shared secret for the loopback studio service (server-only, never NEXT_PUBLIC).
+function studioHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = (process.env.CONTENT_STUDIO_TOKEN || '').trim();
+  return token ? { ...extra, 'X-Studio-Token': token } : extra;
+}
+
 let healthCache: { ok: boolean; at: number } | null = null;
 
 /** Quick cached liveness probe so callers can skip the studio when it is down. */
@@ -14,7 +20,10 @@ export async function studioReady(): Promise<boolean> {
   const now = Date.now();
   if (healthCache && now - healthCache.at < 60_000) return healthCache.ok;
   try {
-    const res = await fetch(`${BASE_URL}/api/v1/health`, { signal: AbortSignal.timeout(1_500) });
+    const res = await fetch(`${BASE_URL}/api/v1/health`, {
+      headers: studioHeaders(),
+      signal: AbortSignal.timeout(1_500),
+    });
     healthCache = { ok: res.ok, at: now };
     return res.ok;
   } catch {
@@ -65,7 +74,7 @@ export async function generateStudioCaptions(input: StudioCaptionInput): Promise
   try {
     const res = await fetch(`${BASE_URL}/api/v1/captions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: studioHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(input),
       signal: AbortSignal.timeout(25_000),
     });
@@ -86,7 +95,7 @@ export async function generateStudioBlog(input: StudioBlogInput): Promise<Studio
   try {
     const res = await fetch(`${BASE_URL}/api/v1/blog`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: studioHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(input),
       // Local models can take a couple of minutes; the offline composer answers in ms.
       signal: AbortSignal.timeout(190_000),
@@ -118,6 +127,7 @@ export async function fetchStudioImage(
       h: String(height),
     });
     const res = await fetch(`${BASE_URL}/api/v1/image?${params.toString()}`, {
+      headers: studioHeaders(),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
@@ -127,7 +137,7 @@ export async function fetchStudioImage(
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.startsWith('image/')) return null;
     const buf = await res.arrayBuffer();
-    return buf.byteLength > 4_000 ? buf : null;
+    return buf.byteLength > 4_000 && buf.byteLength <= 2_000_000 ? buf : null;
   } catch (e) {
     console.warn('[content-studio] image unavailable:', e instanceof Error ? e.message : e);
     return null;
