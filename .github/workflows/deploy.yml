@@ -66,15 +66,22 @@ jobs:
             | ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" \
               "sudo -n bash -c 'rm -rf /srv/ainos/.next.new && mkdir -p /srv/ainos/.next.new && tar -xzf - -C /srv/ainos/.next.new && chown -R ainos:ainos /srv/ainos/.next.new'"
 
-      - name: Verify BUILD_ID, swap in, sync repo, restart PM2
+      - name: Verify BUILD_ID, sync schema, regenerate Prisma client, swap in, restart PM2
         run: |
           ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'bash -s' <<'EOS'
             set -e
             test -f /srv/ainos/.next.new/BUILD_ID || { echo 'BUILD_ID missing - refusing to swap'; exit 1; }
             echo "Shipped BUILD_ID: $(cat /srv/ainos/.next.new/BUILD_ID)"
+            # The build runs on the runner, but the VM's node_modules/.prisma is
+            # what the running server loads. Regenerate it from the deployed
+            # schema before swapping so new columns/models never fail at runtime.
+            sudo -n -u ainos git -C /srv/ainos fetch origin main --quiet
+            if ! sudo -n -u ainos git -C /srv/ainos merge --ff-only FETCH_HEAD --quiet; then
+              echo 'repo left as-is (local edits present); refreshing prisma/schema.prisma from origin/main'
+              sudo -n -u ainos bash -lc 'cd /srv/ainos && git show FETCH_HEAD:prisma/schema.prisma > prisma/schema.prisma'
+            fi
+            sudo -n -u ainos bash -lc 'cd /srv/ainos && ./node_modules/.bin/prisma generate --schema=prisma/schema.prisma'
             sudo -n bash -c 'cd /srv/ainos && rm -rf .next.old && mv .next .next.old && mv .next.new .next && chown -R ainos:ainos .next'
-            sudo -n -u ainos git -C /srv/ainos fetch origin main --quiet || true
-            sudo -n -u ainos git -C /srv/ainos merge --ff-only FETCH_HEAD --quiet || echo 'repo left as-is (local edits present)'
             if [ -f /etc/systemd/system/ainos-studio.service ]; then
               sudo -n systemctl restart ainos-studio || echo 'content-studio restart skipped'
             fi
