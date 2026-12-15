@@ -115,6 +115,7 @@ export async function POST(req: NextRequest) {
     // Generate all 30 blog schedules for the month
     const topics = aiAnalysis.topics.slice(0, 30);
     const schedules = [];
+    const usedImages: string[] = [];
     for (let i = 0; i < topics.length; i++) {
       // First 3 publish immediately (dated just now), then one per day going forward.
       const scheduledDate = new Date(now);
@@ -134,6 +135,10 @@ export async function POST(req: NextRequest) {
         .slice(0, 6);
       const keywords = [aiAnalysis.niche, ...topicWords].filter(Boolean).join(', ');
 
+      // Skip photos already used by sibling blogs so cards never repeat
+      const previewImage = await getBlogImage(topics[i], aiAnalysis.niche || undefined, usedImages);
+      if (previewImage) usedImages.push(previewImage);
+
       const schedule = await prisma.blogSchedule.create({
         data: {
           topic: topics[i],
@@ -142,7 +147,7 @@ export async function POST(req: NextRequest) {
           targetWordCount: 3000,
           scheduledDate,
           status: 'pending',
-          previewImage: await getBlogImage(topics[i], aiAnalysis.niche || undefined),
+          previewImage,
           publishTargets: publishMethod === 'ainos' ? ['ainos'] : ['ainos', publishMethod],
           subscriptionId: subscription.id,
           connectedWebsiteId: website.id,

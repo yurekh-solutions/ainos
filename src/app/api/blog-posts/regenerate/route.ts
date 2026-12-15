@@ -107,8 +107,16 @@ Write a completely new, publish-ready version of this post.`;
     if (!data) return NextResponse.json({ error: 'Regeneration failed — please try again' }, { status: 502 });
     if (issue) return NextResponse.json({ error: `Regenerated article did not pass quality checks: ${issue}. The existing post is unchanged.` }, { status: 502 });
 
-    // Fresh high-quality featured image (Pexels → Unsplash → Pollinations fallback)
-    const featuredImage = await getVerifiedBlogImage(post.title, post.category || undefined);
+    // Fresh high-quality featured image (Pexels → Unsplash → Pollinations fallback),
+    // skipping photos already used by this company's other articles.
+    const [usedPosts, usedSchedules, website] = await Promise.all([
+      prisma.blogPost.findMany({ where: { companyId: post.companyId }, select: { featuredImage: true }, take: 100 }),
+      prisma.blogSchedule.findMany({ where: { companyId: post.companyId }, select: { previewImage: true }, take: 100 }),
+      prisma.connectedWebsite.findFirst({ where: { companyId: post.companyId }, select: { niche: true } }),
+    ]);
+    const usedImages = [...usedPosts.map(p => p.featuredImage), ...usedSchedules.map(s => s.previewImage)]
+      .filter((u): u is string => Boolean(u));
+    const featuredImage = await getVerifiedBlogImage(post.title, website?.niche || post.category || undefined, usedImages);
 
     const updated = await prisma.blogPost.update({
       where: { id: postId },

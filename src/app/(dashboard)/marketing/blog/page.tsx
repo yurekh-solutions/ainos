@@ -167,6 +167,7 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showAI, setShowAI] = useState(false);
   const [showReader, setShowReader] = useState<BlogPost | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -262,7 +263,7 @@ export default function BlogPage() {
     topic: '', keywords: '', tone: 'Professional', length: 'medium', industry: 'General Business'
   });
 
-  const fetchPosts = useCallback(async () => {
+  const fetchPosts = useCallback(async (attempt = 0): Promise<void> => {
     try {
       const params = new URLSearchParams();
       if (statusFilter) params.set('status', statusFilter);
@@ -273,15 +274,25 @@ export default function BlogPage() {
         const data = await res.json();
         setPosts(data.posts || []);
         setCategories(data.categories || []);
+        setLoadError(null);
+        setLoading(false);
+        return;
       }
     } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+    // A deploy/restart can fail requests for a few seconds — retry before
+    // showing an error, so the dashboard never looks wiped by a blip.
+    if (attempt < 2) {
+      setTimeout(() => { fetchPosts(attempt + 1); }, 1500 * (attempt + 1));
+      return;
+    }
+    setLoadError('Could not load your blogs. Your data is safe — check your connection and retry.');
+    setLoading(false);
   }, [statusFilter, activeCategory, platformMode]);
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]); // eslint-disable-line
 
   // ── Blog Agent: Connected Websites ──
-  const fetchWebsites = useCallback(async () => {
+  const fetchWebsites = useCallback(async (attempt = 0): Promise<void> => {
     setSitesLoading(true);
     try {
       const params = platformMode && isAdminUser ? '?platform=true' : '';
@@ -289,10 +300,26 @@ export default function BlogPage() {
       if (res.ok) {
         const data = await res.json();
         setWebsites(data.websites || []);
+        setLoadError(null);
+        setSitesLoading(false);
+        return;
       }
     } catch (e) { console.error(e); }
+    if (attempt < 2) {
+      setTimeout(() => { fetchWebsites(attempt + 1); }, 1500 * (attempt + 1));
+      return;
+    }
+    setLoadError('Could not load your connected websites. Your data is safe — check your connection and retry.');
     setSitesLoading(false);
   }, [platformMode, isAdminUser]);
+
+  const retryLoad = useCallback(() => {
+    setLoadError(null);
+    setLoading(true);
+    setSitesLoading(true);
+    fetchPosts();
+    fetchWebsites();
+  }, [fetchPosts, fetchWebsites]);
 
   useEffect(() => { fetchWebsites(); }, [fetchWebsites]);
 
@@ -333,7 +360,11 @@ export default function BlogPage() {
       });
       const data = await res.json();
       if (res.ok) { setShowConnect(false); setConnectUrl(''); fetchWebsites(); }
-      else setConnectError(data.error || 'Failed to connect website');
+      else {
+        setConnectError(data.error || 'Failed to connect website');
+        // Website already on the account (page showed a stale empty state) — reload the list
+        if (res.status === 409) fetchWebsites();
+      }
     } catch (e) { setConnectError('Network error. Please try again.'); }
     setConnecting(false);
   };
@@ -648,6 +679,19 @@ export default function BlogPage() {
           ))}
         </motion.div>
       </div>
+
+      {/* ═══════════ LOAD ERROR BANNER ═══════════ */}
+      {loadError && (
+        <div className="px-4 pt-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto">
+          <div className="flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+            <p className="text-xs sm:text-sm text-amber-800 font-medium">{loadError}</p>
+            <button onClick={retryLoad}
+              className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#5b21b6] hover:bg-[#4c1d95] transition-colors">
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ═══════════ HOW IT WORKS ═══════════ */}
       <div className="px-4 py-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto">

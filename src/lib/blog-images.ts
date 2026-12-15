@@ -131,44 +131,152 @@ function buildImageQuery(topic: string, context?: string): string {
   return query;
 }
 
+// Visual subjects a title is actually about, ordered by visual specificity
+// (earlier groups = the primary thing the photo should show). Stock search on
+// raw title words returns stray objects ("pencil skirt" → pencils), so the query
+// is built from these groups and results are verified against their alt text.
+interface SubjectGroup {
+  key: string;
+  trigger: RegExp;
+  synonyms: string[];
+  search: string;
+}
+
+const SUBJECT_GROUPS: SubjectGroup[] = [
+  { key: 'skirt', trigger: /\b(skirts?)\b/i, synonyms: ['skirt', 'skirts'], search: 'skirt' },
+  { key: 'denim', trigger: /\b(jeans?|denim)\b/i, synonyms: ['jeans', 'jean', 'denim'], search: 'denim jeans' },
+  { key: 'jewelry', trigger: /\b(jewel(le)?ry|necklace|earrings?|rings?|bracelet|pendant)\b/i, synonyms: ['jewelry', 'jewellery', 'necklace', 'earring', 'earrings', 'ring', 'rings', 'bracelet', 'pendant'], search: 'jewelry' },
+  { key: 'care', trigger: /\b(care|cleaning|wash|washing|laundry|maintain|ironing|iron)\b/i, synonyms: ['folded', 'folding', 'laundry', 'wardrobe', 'hanger', 'hangers', 'closet', 'stacked', 'stack', 'iron', 'ironing', 'wash', 'washing'], search: 'folded clothes wardrobe' },
+  { key: 'leather', trigger: /\b(leather|canvas)\b/i, synonyms: ['leather', 'canvas'], search: 'leather trousers' },
+  { key: 'workwear', trigger: /\b(workwear|office|boardroom)\b/i, synonyms: ['workwear', 'office', 'business', 'blazer', 'suit', 'suits', 'manager', 'colleague', 'corporate'], search: 'workwear office' },
+  { key: 'outerwear', trigger: /\b(outerwear|layer|layering|chilly|winter|coat|jacket)\b/i, synonyms: ['coat', 'coats', 'jacket', 'jackets', 'outerwear', 'winter', 'scarf', 'trench'], search: 'coat outerwear' },
+  { key: 'stretch', trigger: /\b(stretch|stretchy|elastic|flexible)\b/i, synonyms: ['stretch', 'stretching', 'elastic', 'flexible', 'flexibility'], search: 'stretch fabric' },
+  { key: 'pattern', trigger: /\b(pattern|patterns|mixing|printed|print)\b/i, synonyms: ['pattern', 'patterns', 'patterned', 'printed', 'striped', 'plaid'], search: 'patterned pants' },
+  { key: 'wideleg', trigger: /\b(wide[\s-]?leg|wide|flare|flared|width)\b/i, synonyms: ['wide', 'wide-leg', 'leg', 'legs', 'flared', 'flare'], search: 'wide leg pants' },
+  { key: 'fabric', trigger: /\b(fabrics?|textiles?|cloth|blends?|cotton|linen|silk|wool|breathable|couture)\b/i, synonyms: ['fabric', 'fabrics', 'textile', 'cloth', 'cotton', 'linen', 'silk', 'wool'], search: 'fabric texture' },
+  { key: 'fit', trigger: /\b(fit|fitting|measure|measurement|body|size)\b/i, synonyms: ['fit', 'fitting', 'measuring', 'measure', 'tailor', 'tape'], search: 'fit measure' },
+  { key: 'pants', trigger: /\b(pants?|trousers?|trouser|slacks|chinos)\b/i, synonyms: ['pants', 'pant', 'trousers', 'trouser', 'slacks', 'chinos'], search: 'pants trousers' },
+  { key: 'color', trigger: /\b(colorways?|colou?rs?|dark|black|blue)\b/i, synonyms: ['color', 'colors', 'colour', 'colours', 'colorful', 'colourful', 'dark', 'black', 'blue', 'navy'], search: 'colorful trousers' },
+  { key: 'brand', trigger: /\b(brands?|label|shopping|buying|online|platforms?|store|shop)\b/i, synonyms: ['store', 'shop', 'shopping', 'boutique', 'label', 'brand', 'tags', 'retail'], search: 'jeans store' },
+  { key: 'celebrity', trigger: /\b(celebrity|inspired|looks)\b/i, synonyms: ['woman', 'women', 'model', 'fashion', 'style', 'outfit', 'posing', 'pose'], search: 'stylish model' },
+];
+
+function getSubjectGroups(topic: string): SubjectGroup[] {
+  return SUBJECT_GROUPS.filter((g) => g.trigger.test(topic));
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Relevance score of a photo's alt text against the title's subject groups.
+// The primary (first) group is weighted double.
+function scoreAlt(alt: string, groups: SubjectGroup[]): number {
+  const a = (alt || '').toLowerCase();
+  let score = 0;
+  groups.forEach((g, idx) => {
+    if (g.synonyms.some((s) => new RegExp(`\\b${escapeRe(s)}\\b`, 'i').test(a))) {
+      score += idx === 0 ? 2 : 1;
+    }
+  });
+  return score;
+}
+
+function buildGroupQuery(topic: string, context?: string): { query: string; groups: SubjectGroup[] } {
+  const groups = getSubjectGroups(topic);
+  if (!groups.length) return { query: buildImageQuery(topic, context), groups };
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+  for (const g of groups.slice(0, 3)) {
+    for (const w of g.search.split(' ')) {
+      const lower = w.toLowerCase();
+      if (!seen.has(lower)) { seen.add(lower); tokens.push(w); }
+    }
+  }
+  let query = tokens.slice(0, 6).join(' ');
+  const haystack = `${topic} ${context || ''}`;
+  if (APPAREL_RE.test(haystack)) query += WOMENS_RE.test(haystack) ? ' women fashion' : ' fashion';
+  return { query, groups };
+}
+
+interface PexelsPhoto {
+  alt?: string;
+  src?: { large?: string; landscape?: string };
+}
+
+// Pexels throttles request bursts with 429 even when the daily quota is fine,
+// so back off briefly and retry instead of returning no photos.
+async function pexelsSearch(query: string, tries = 3): Promise<PexelsPhoto[]> {
+  const key = process.env.PEXELS_API_KEY;
+  if (!key) return [];
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      const res = await fetch(
+        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
+        { headers: { Authorization: key }, signal: AbortSignal.timeout(15_000) }
+      );
+      if (res.ok) {
+        const data: { photos?: PexelsPhoto[] } = await res.json();
+        return data.photos || [];
+      }
+      if (res.status !== 429 || attempt === tries - 1) return [];
+      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+    } catch {
+      if (attempt === tries - 1) return [];
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  return [];
+}
+
+// Prefer photos whose alt text mentions the title's subjects (highest score
+// first), rotating from this topic's hash position and skipping photos already
+// used by sibling articles so blog cards never repeat.
+function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>): string | undefined {
+  const withUrl = photos.filter((p) => p.src?.landscape || p.src?.large);
+  if (groups.length) {
+    const scored = withUrl
+      .map((p) => ({ p, score: scoreAlt(p.alt || '', groups) }))
+      .filter((s) => s.score > 0);
+    if (scored.length) {
+      const max = Math.max(...scored.map((s) => s.score));
+      for (let min = max; min >= 1; min--) {
+        const pool = scored.filter((s) => s.score === min);
+        for (let i = 0; i < pool.length; i++) {
+          const c = pool[(hash + i) % pool.length];
+          // landscape is a 1200x627 crop — the exact blog card / OG ratio
+          const url = c.p.src?.landscape || c.p.src?.large;
+          if (url && !avoid.has(url)) return url;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < withUrl.length; i++) {
+    const c = withUrl[(hash + i) % withUrl.length];
+    const url = c.src?.landscape || c.src?.large;
+    if (url && !avoid.has(url)) return url;
+  }
+  return undefined;
+}
+
 export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
-  // Search on a clean, concrete visual phrase derived from the article's subject
-  // (or its niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
+  // Search on a clean phrase built from the title's visual subjects (or its
+  // niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
   // string + title word-fragments into the query — e.g. "Premium Real Estate and
   // Commercial Deep Enclave in Mumbai luxury apartments" — which made Pexels
   // return generic Mumbai slum/skyline aerials instead of the actual subject.
-  const query = buildImageQuery(topic, context);
+  const { query, groups } = buildGroupQuery(topic, context);
   // Stable per-topic hash so every blog gets its OWN photo (Date-based seeds
   // made blogs created in the same loop pick the identical image)
   let hash = 7;
   for (const ch of topic) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const seed = hash % 100000;
 
-  // 1) Pexels — real high-quality photos
+  // 1) Pexels — real high-quality photos, alt-text verified against the subject
   if (process.env.PEXELS_API_KEY) {
-    try {
-      const res = await fetch(
-        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
-        { headers: { Authorization: process.env.PEXELS_API_KEY }, signal: AbortSignal.timeout(15_000) }
-      );
-      if (res.ok) {
-        const data: { photos?: Array<{ src?: { large?: string; landscape?: string } }> } = await res.json();
-        const photos = data.photos || [];
-        if (photos.length) {
-          // Rotate from this topic's hash position and skip photos already used
-          // by sibling articles so cards on the same blog list never repeat.
-          const avoid = new Set(avoidUrls);
-          let pickUrl: string | undefined;
-          for (let i = 0; i < photos.length; i++) {
-            const candidate = photos[(hash + i) % photos.length];
-            // landscape is a 1200x627 crop — the exact blog card / OG ratio
-            const url = candidate.src?.landscape || candidate.src?.large;
-            if (url && !avoid.has(url)) { pickUrl = url; break; }
-          }
-          if (pickUrl) return pickUrl;
-        }
-      }
-    } catch { /* fall through to next provider */ }
+    const photos = await pexelsSearch(query);
+    if (photos.length) {
+      const pickUrl = pickPexelsUrl(photos, hash, groups, new Set(avoidUrls));
+      if (pickUrl) return pickUrl;
+    }
   }
 
   // 2) Unsplash — real high-quality photos

@@ -1,4 +1,5 @@
 import { generateAIText } from '@/lib/ai-provider';
+import { prisma } from '@/lib/prisma';
 import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
@@ -201,7 +202,17 @@ QUALITY CHECKS:
 
   result.tags = cleanBlogTags(result.tags);
   // A failed image check is an error, never a successful blog with a broken URL.
-  result.featuredImage = await getVerifiedBlogImage(topic, industry);
+  // Skip photos already used by this company's other articles.
+  let usedImages: string[] = [];
+  if (companyId) {
+    const [existingPosts, existingSchedules] = await Promise.all([
+      prisma.blogPost.findMany({ where: { companyId }, select: { featuredImage: true }, take: 100 }),
+      prisma.blogSchedule.findMany({ where: { companyId }, select: { previewImage: true }, take: 100 }),
+    ]);
+    usedImages = [...existingPosts.map(p => p.featuredImage), ...existingSchedules.map(s => s.previewImage)]
+      .filter((u): u is string => Boolean(u));
+  }
+  result.featuredImage = await getVerifiedBlogImage(topic, industry, usedImages);
 
   const charge = await chargeToolRun(companyId, 'ai-blog-generate', 'AI blog article');
   return { ...result, creditsUsed: charge.cost, creditsBalance: charge.balance };
