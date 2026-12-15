@@ -356,8 +356,14 @@ WRITING INSTRUCTIONS:
     }
 
     // Featured image: always a fresh topic-relevant image, checked to actually
-    // load before it is attached (Pexels -> Unsplash -> Pollinations)
-    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined);
+    // load before it is attached (Pexels -> Unsplash -> Pollinations). Skip
+    // photos already used by this company's other articles.
+    const usedImages = schedule.companyId
+      ? (await prisma.blogPost.findMany({ where: { companyId: schedule.companyId }, select: { featuredImage: true }, take: 100 }))
+          .map(p => p.featuredImage)
+          .filter((u): u is string => Boolean(u))
+      : [];
+    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined, usedImages);
 
     const finalContent = rawContent;
 

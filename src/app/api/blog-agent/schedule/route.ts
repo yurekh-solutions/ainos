@@ -82,6 +82,17 @@ export async function POST(req: NextRequest) {
     const availableTopics = topics.filter(t => !existingTopics.has(t));
     const finalTopics = availableTopics.slice(0, toSchedule);
 
+    // Photos already attached to this company's articles or queued cards —
+    // new previews skip them so no two cards in the list share an image.
+    const [existingBlogImages, existingScheduleImages] = await Promise.all([
+      prisma.blogPost.findMany({ where: { companyId: company.id }, select: { featuredImage: true }, take: 100 }),
+      prisma.blogSchedule.findMany({ where: { companyId: company.id }, select: { previewImage: true }, take: 100 }),
+    ]);
+    const usedImages = [
+      ...existingBlogImages.map(b => b.featuredImage),
+      ...existingScheduleImages.map(s => s.previewImage),
+    ].filter((u): u is string => Boolean(u));
+
     // Create schedules spread across the month
     const start = startDate ? new Date(startDate) : new Date();
     const schedules = [];
@@ -93,6 +104,9 @@ export async function POST(req: NextRequest) {
       scheduledDate.setDate(scheduledDate.getDate() + dayOffset);
       scheduledDate.setHours(9 + (i % 3), 0, 0, 0); // Stagger times: 9AM, 10AM, 11AM
 
+      const previewImage = await getBlogImage(finalTopics[i], website.niche || undefined, usedImages);
+      if (previewImage) usedImages.push(previewImage);
+
       const schedule = await prisma.blogSchedule.create({
         data: {
           topic: finalTopics[i],
@@ -101,7 +115,7 @@ export async function POST(req: NextRequest) {
           targetWordCount: 3000,
           scheduledDate,
           status: 'pending',
-          previewImage: await getBlogImage(finalTopics[i], website.niche || undefined),
+          previewImage,
           publishTargets: website.publishMethod === 'ainos' ? ['ainos'] : ['ainos', website.publishMethod],
           subscriptionId: subscription.id,
           connectedWebsiteId: websiteId,

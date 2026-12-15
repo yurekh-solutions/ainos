@@ -35,6 +35,16 @@ const STOPWORDS = new Set(['the','a','an','and','or','but','if','for','nor','on'
 // Abstract / non-visual words that produce irrelevant stock photos
 const ABSTRACT_WORDS = new Set(['guide','plan','action','strategy','strategies','steps','tips','checklist','complete','ultimate','essential','measure','success','kpi','kpis','metrics','results','zero','build','building','first','regulations','regulation','compliance','must','know','impact','impacts','customer','experience','loyalty','budget','smart','compromise','quality','actually','matter','terms','glossary','client','should','every','psychology','behind','decisions','directly','flawless','events','celebrations','step','day','flawless','what','every','business','latest','trends','expert','cost','saving','discover','execute','corporate','grand','practical','insights','actionable','behind','smart','decisions','agency','agencies','framework','execution','digital','marketing','online','internet','web','website','seo','sem','ppc','social','media','content','brand','branding']);
 
+// Generic title/style words that describe the article rather than its subject.
+// Leaving them in the image search phrase ruins relevance — e.g. "How to Style
+// a Classic Pencil Skirt…" kept only "Style Classic Pencil" and returned pencils.
+const TITLE_FILLER = new Set(['style','styling','styled','classic','contemporary','modern','premium','luxury','ultimate','quick','seasonal','master','art','perfect','right','top','celebrity','inspired','beat','rise','impact','role','choosing','choose','identify','authentic','matching','match','pairing','transition','transitioning','layer','layering','budgeting','spend','save','buying','extend','care','wearing','wear','pair','longevity','revival','history','comfort','statement','subtle','bold','cheat','sheet','check','checkout','platforms','must','have','looks','look','outfit','outfits','every','type','women','womens','women\u2019s',"women's",'fabric','fabrics','blend','blends','breathable','formal','chilly','weather','comparison','versus','between','against','guide','tips','step','steps']);
+
+// Apparel vocabulary — when present the search phrase gets a fashion qualifier
+// so stock libraries return people/outfits instead of stray objects.
+const APPAREL_RE = /\b(skirt|skirts|dress|dresses|jeans|denim|pants|pant|trousers|trouser|shirt|shirts|tops?|tshirts?|clothing|apparel|fashion|outfit|outfits|workwear|blazer|jacket|footwear|shoes|jewelry|jewellery|accessories|saree|sarees|kurta|kurtas|ethnic|wardrobe|couture)\b/i;
+const WOMENS_RE = /\b(women|womens|women\u2019s|women's|ladies|female)\b/i;
+
 // Map abstract topics to concrete visual concepts
 const TOPIC_VISUAL_MAP: Record<string, string> = {
   'av': 'professional audio visual equipment with speakers, projector and stage lighting',
@@ -63,6 +73,23 @@ const TOPIC_VISUAL_MAP: Record<string, string> = {
   'food': 'beautifully plated gourmet dish',
 };
 
+// Concrete, subject-bearing words from a phrase. Stops dropping the real
+// subject after three generic words.
+function conceptWords(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of text.split(/[^a-zA-Z0-9]+/)) {
+    const w = raw.trim();
+    const lower = w.toLowerCase();
+    if (w.length <= 2) continue;
+    if (STOPWORDS.has(lower) || ABSTRACT_WORDS.has(lower) || TITLE_FILLER.has(lower)) continue;
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    out.push(w);
+  }
+  return out;
+}
+
 function getVisualConcept(topic: string, context?: string): string {
   const lowerTopic = topic.toLowerCase();
   const lowerContext = (context || '').toLowerCase();
@@ -75,26 +102,42 @@ function getVisualConcept(topic: string, context?: string): string {
     }
   }
 
-  // Extract concrete nouns from topic
-  const words = topic.split(/[^a-zA-Z0-9]+/).filter(w => w.length > 3 && !STOPWORDS.has(w.toLowerCase()) && !ABSTRACT_WORDS.has(w.toLowerCase()));
+  // Extract concrete subject words from the whole title (niche fills in when
+  // the title is too abstract to describe a picture on its own).
+  const words = conceptWords(topic);
+  if (words.length < 2 && context) {
+    for (const w of conceptWords(context)) {
+      if (!words.some(x => x.toLowerCase() === w.toLowerCase())) words.push(w);
+    }
+  }
   if (words.length > 0) {
-    return `professional ${words.slice(0, 3).join(' ')} concept`;
+    return `professional ${words.slice(0, 5).join(' ')} concept`;
   }
 
   return 'professional business concept';
 }
 
-export async function getBlogImage(topic: string, context?: string): Promise<string> {
+// Search phrase for stock libraries: visual concept plus a fashion qualifier
+// when the article/site is about apparel.
+function buildImageQuery(topic: string, context?: string): string {
+  let query = getVisualConcept(topic, context)
+    .replace(/\b(professional|concept)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim() || 'business';
+  const haystack = `${topic} ${context || ''}`;
+  if (APPAREL_RE.test(haystack) && !/\b(fashion|apparel|clothing)\b/i.test(query)) {
+    query += WOMENS_RE.test(haystack) ? ' women fashion' : ' fashion';
+  }
+  return query;
+}
+
+export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
   // Search on a clean, concrete visual phrase derived from the article's subject
   // (or its niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
   // string + title word-fragments into the query — e.g. "Premium Real Estate and
   // Commercial Deep Enclave in Mumbai luxury apartments" — which made Pexels
   // return generic Mumbai slum/skyline aerials instead of the actual subject.
-  const visual = getVisualConcept(topic, context)
-    .replace(/\b(professional|concept)\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const query = visual || 'business';
+  const query = buildImageQuery(topic, context);
   // Stable per-topic hash so every blog gets its OWN photo (Date-based seeds
   // made blogs created in the same loop pick the identical image)
   let hash = 7;
@@ -112,10 +155,17 @@ export async function getBlogImage(topic: string, context?: string): Promise<str
         const data: { photos?: Array<{ src?: { large?: string; landscape?: string } }> } = await res.json();
         const photos = data.photos || [];
         if (photos.length) {
-          const pick = photos[hash % photos.length];
-          // landscape is a 1200x627 crop — the exact blog card / OG ratio
-          const url = pick.src?.landscape || pick.src?.large;
-          if (url) return url;
+          // Rotate from this topic's hash position and skip photos already used
+          // by sibling articles so cards on the same blog list never repeat.
+          const avoid = new Set(avoidUrls);
+          let pickUrl: string | undefined;
+          for (let i = 0; i < photos.length; i++) {
+            const candidate = photos[(hash + i) % photos.length];
+            // landscape is a 1200x627 crop — the exact blog card / OG ratio
+            const url = candidate.src?.landscape || candidate.src?.large;
+            if (url && !avoid.has(url)) { pickUrl = url; break; }
+          }
+          if (pickUrl) return pickUrl;
         }
       }
     } catch { /* fall through to next provider */ }
@@ -173,8 +223,8 @@ async function imageLoads(url: string, timeoutMs: number): Promise<boolean> {
 
 // Verify the image before publishing. Providers may become unavailable later,
 // so the widget also handles loading errors. Retry generated images once.
-export async function getVerifiedBlogImage(topic: string, context?: string): Promise<string> {
-  const first = await getBlogImage(topic, context);
+export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
+  const first = await getBlogImage(topic, context, avoidUrls);
   if (await imageLoads(first, 60_000)) return first;
   const retry = first.includes('image.pollinations.ai')
     ? first.replace(/seed=(\d+)/, (_, s) => `seed=${(Number(s) + 7919) % 100000}`)
