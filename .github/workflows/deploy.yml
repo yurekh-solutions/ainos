@@ -75,6 +75,9 @@ jobs:
             sudo -n bash -c 'cd /srv/ainos && rm -rf .next.old && mv .next .next.old && mv .next.new .next && chown -R ainos:ainos .next'
             sudo -n -u ainos git -C /srv/ainos fetch origin main --quiet || true
             sudo -n -u ainos git -C /srv/ainos merge --ff-only FETCH_HEAD --quiet || echo 'repo left as-is (local edits present)'
+            if [ -f /etc/systemd/system/ainos-studio.service ]; then
+              sudo -n systemctl restart ainos-studio || echo 'content-studio restart skipped'
+            fi
             sudo -n -u ainos pm2 restart ainos
           EOS
 

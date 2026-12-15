@@ -4,15 +4,18 @@
 #   curl -fsSL https://raw.githubusercontent.com/yurekh-solutions/ainos/main/deploy/vps-setup.sh | sudo bash
 #
 # What it does: Node 20, swap if RAM is small, clone the repo, install deps,
-# prisma generate, production build, PM2 process, the two Python side services
-# (GST scraper + template extractor) under systemd, one Nginx server block that
-# fronts all three, then SSL with Let's Encrypt (skipped if DNS is not pointing
-# here yet). It is safe to re-run: every step checks before acting.
+# prisma generate, production build, PM2 process, the Python side services
+# (GST scraper + template extractor + content studio) under systemd, one Nginx
+# server block that fronts the app (the studio is loopback-only), then SSL
+# with Let's Encrypt (skipped if DNS is not pointing here yet). Safe to re-run:
+# every step checks before acting.
 #
-# All three services share ONE domain, so no extra DNS records or certificates:
+# All public routes share ONE domain, so no extra DNS records or certificates:
 #   /          -> Next.js app      on 127.0.0.1:3000
 #   /gst/      -> GST scraper      on 127.0.0.1:5001
 #   /extract/  -> template extract on 127.0.0.1:5003
+#   (content studio on 127.0.0.1:5005 is reached only through the Node app's
+#    /api/content-image route and server-side calls)
 #
 # The .env file is NOT created here. Upload it from your own machine first:
 #   scp "C:\...\ainos\.env" root@<VPS_IP>:/srv/ainos/.env
@@ -27,6 +30,7 @@ APP_PORT=3000
 NODE_MAJOR=20
 GST_PORT=5001
 EXTRACTOR_PORT=5003
+STUDIO_PORT=5005
 
 log() { printf '\n\033[1;36m>>> %s\033[0m\n' "$*"; }
 warn() { printf '\n\033[1;33m!! %s\033[0m\n' "$*"; }
@@ -40,7 +44,7 @@ log "1/9  base packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq git curl ca-certificates nginx ufw openssl \
-  python3 python3-venv python3-pip build-essential
+  python3 python3-venv python3-pip build-essential fonts-dejavu-core
 
 log "2/9  swap (only when RAM is below 4 GB)"
 MEM_KB=$(awk '/MemTotal/{print $2}' /proc/meminfo)
@@ -103,11 +107,13 @@ fi
 for key in DATABASE_URL NEXTAUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET REDIS_URL; do
   grep -q "^${key}=" "$APP_DIR/.env" || warn "missing in .env: ${key}"
 done
-# The two Python services now live on this same domain. Pointing them at the old
-# Render hosts would make GST lookup and template extraction fail, so set them.
-sed -i -E '/^(GST_SCRAPER_URL|TEMPLATE_EXTRACTOR_URL)=/d' "$APP_DIR/.env"
+# The Python services live on this host (or loopback for the studio). Pointing
+# them at the old Render hosts would make GST lookup, template extraction and
+# content generation fail, so set them.
+sed -i -E '/^(GST_SCRAPER_URL|TEMPLATE_EXTRACTOR_URL|CONTENT_STUDIO_URL)=/d' "$APP_DIR/.env"
 echo "GST_SCRAPER_URL=https://${DOMAIN}/gst" >> "$APP_DIR/.env"
 echo "TEMPLATE_EXTRACTOR_URL=https://${DOMAIN}/extract" >> "$APP_DIR/.env"
+echo "CONTENT_STUDIO_URL=http://127.0.0.1:${STUDIO_PORT}" >> "$APP_DIR/.env"
 
 log "6/9  dependencies + Prisma client + production build"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci --no-audit --no-fund" \
@@ -120,7 +126,7 @@ HEAP=$([ "$MEM_KB" -lt 3800000 ] && echo 3072 || echo 4096)
 log "     build with NODE_OPTIONS=--max-old-space-size=${HEAP} (10-25 min on small VPS)"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && NODE_OPTIONS=--max-old-space-size=${HEAP} npx next build --webpack"
 
-log "7/9  Python side services (GST scraper + template extractor)"
+log "7/9  Python side services (GST scraper + template extractor + content studio)"
 # Each service gets its own virtualenv and a systemd unit that restarts it
 # automatically, so they survive reboots and crashes - no manual step ever.
 install_python_service() {
@@ -150,6 +156,7 @@ User=${APP_USER}
 WorkingDirectory=${APP_DIR}/${dir}
 Environment=PORT=${port}
 Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-${APP_DIR}/${dir}/.env
 ExecStart=${APP_DIR}/${dir}/.venv/bin/python ${APP_DIR}/${dir}/app.py
 Restart=always
 RestartSec=3
@@ -166,6 +173,7 @@ UNIT
 }
 install_python_service ainos-gst gst-scraper "$GST_PORT" "AINOS GST scraper"
 install_python_service ainos-extractor template-extractor "$EXTRACTOR_PORT" "AINOS invoice template extractor"
+install_python_service ainos-studio content-studio "$STUDIO_PORT" "AINOS content studio"
 sleep 4
 curl -fsS "http://127.0.0.1:${GST_PORT}/api/v1/health" >/dev/null 2>&1 \
   && echo "  gst-scraper answering on ${GST_PORT}" \
@@ -173,6 +181,9 @@ curl -fsS "http://127.0.0.1:${GST_PORT}/api/v1/health" >/dev/null 2>&1 \
 curl -fsS "http://127.0.0.1:${EXTRACTOR_PORT}/api/v1/health" >/dev/null 2>&1 \
   && echo "  extractor answering on ${EXTRACTOR_PORT}" \
   || warn "extractor is not answering on ${EXTRACTOR_PORT} (journalctl -u ainos-extractor -n 40)"
+curl -fsS "http://127.0.0.1:${STUDIO_PORT}/api/v1/health" >/dev/null 2>&1 \
+  && echo "  content-studio answering on ${STUDIO_PORT}" \
+  || warn "content-studio is not answering on ${STUDIO_PORT} (journalctl -u ainos-studio -n 40)"
 
 log "8/9  PM2 process"
 command -v pm2 >/dev/null || npm i -g pm2 >/dev/null 2>&1
@@ -273,5 +284,5 @@ fi
 log "Done"
 echo "  app dir : $APP_DIR"
 echo "  process : pm2 status   |   logs: pm2 logs ainos"
-echo "  python  : systemctl status ainos-gst ainos-extractor"
+echo "  python  : systemctl status ainos-gst ainos-extractor ainos-studio"
 echo "  health  : curl -s http://127.0.0.1:${APP_PORT}/api/health"

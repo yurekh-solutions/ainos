@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { scrapePage } from '@/lib/website-scraper';
 import { publishBlog } from '@/lib/blog-publisher';
 import { generateAIText } from '@/lib/ai-provider';
+import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
 import { sendEmail } from '@/lib/email';
@@ -205,7 +206,29 @@ WRITING INSTRUCTIONS:
 - The reader should finish feeling they got genuine expert value
 - NO image URLs or ![image] syntax in content — images are added automatically`;
 
-    const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+    // Self-hosted Content Studio fallback: local open-source model when
+    // configured, offline editorial composer otherwise. No paid API.
+    const studioLength = (schedule.targetWordCount || 0) >= 2400 ? 'extra-long'
+      : (schedule.targetWordCount || 0) >= 1200 ? 'long' : 'medium';
+    const studioFallback = () => generateStudioBlog({
+      topic: schedule.topic,
+      keywords: schedule.keywords || '',
+      tone: schedule.tone || 'professional',
+      length: studioLength,
+      industry: website.niche || '',
+    });
+
+    let aiRaw = '';
+    try {
+      aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+    } catch (cloudErr) {
+      console.warn(`[blog-gen] cloud generation failed (${cloudErr instanceof Error ? cloudErr.message : cloudErr}) — trying Content Studio`);
+    }
+    if (!aiRaw) {
+      const studio = await studioFallback();
+      if (studio) aiRaw = JSON.stringify(studio);
+    }
+    if (!aiRaw) throw new Error('Blog generation is unavailable right now. Please try again.');
 
     let blogData;
     // Strip markdown code fences and any leading explanation text before parsing
@@ -304,7 +327,28 @@ WRITING INSTRUCTIONS:
     // go back to pending up to MAX_RETRIES) instead of being published.
     rawContent = tidyBlogContent(rawContent);
     blogData.content = rawContent;
-    const qualityIssue = blogQualityIssue(rawContent);
+    let qualityIssue = blogQualityIssue(rawContent);
+    if (qualityIssue) {
+      // Cloud draft failed our quality gate — try the self-hosted studio before retrying later.
+      const studio = await studioFallback();
+      if (studio) {
+        const studioContent = tidyBlogContent(studio.content);
+        if (!blogQualityIssue(studioContent)) {
+          blogData = {
+            ...blogData,
+            title: studio.title || blogData.title,
+            slug: studio.slug || blogData.slug,
+            excerpt: studio.excerpt || blogData.excerpt,
+            content: studioContent,
+            tags: studio.tags,
+            category: studio.category || blogData.category,
+          };
+          rawContent = studioContent;
+          blogData.content = rawContent;
+          qualityIssue = null;
+        }
+      }
+    }
     if (qualityIssue) {
       console.warn(`[Content Rejection] "${schedule.topic}": ${qualityIssue}`);
       await prisma.blogSchedule.update({ where: { id: schedule.id }, data: { status: 'failed', retryCount: (schedule.retryCount || 0) + 1 } });

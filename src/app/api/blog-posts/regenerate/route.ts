@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { generateAIText } from '@/lib/ai-provider';
+import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { generateScheduleNow } from '@/lib/schedule-generator';
 import { isAdmin } from '@/lib/admin';
@@ -68,19 +69,42 @@ Existing tags: ${Array.isArray(post.tags) ? (post.tags as string[]).join(', ') :
 
 Write a completely new, publish-ready version of this post.`;
 
-    const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
-
-    let data: { excerpt?: string; content?: string; tags?: string[] };
+    let data: { excerpt?: string; content?: string; tags?: string[] } | null = null;
     try {
-      data = JSON.parse(aiRaw);
+      const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+      try {
+        data = JSON.parse(aiRaw);
+      } catch {
+        const match = aiRaw.replace(/```(?:json)?/gi, '').match(/\{[\s\S]*\}/);
+        if (match) data = JSON.parse(match[0]);
+      }
     } catch {
-      const match = aiRaw.replace(/```(?:json)?/gi, '').match(/\{[\s\S]*\}/);
-      if (!match) return NextResponse.json({ error: 'Regeneration failed — please try again' }, { status: 502 });
-      data = JSON.parse(match[0]);
+      data = null;
     }
 
-    const content = tidyBlogContent(data.content);
-    const issue = blogQualityIssue(content);
+    let content = data && typeof data.content === 'string' ? tidyBlogContent(data.content) : '';
+    let issue = data ? blogQualityIssue(content) : '';
+    if (!data || issue) {
+      // Self-hosted Content Studio fallback (local model when configured,
+      // offline editorial composer otherwise). No paid API.
+      const studio = await generateStudioBlog({
+        topic: post.title,
+        keywords: Array.isArray(post.tags) ? (post.tags as string[]).join(', ') : '',
+        tone: 'professional',
+        length: 'long',
+        industry: post.category || '',
+      });
+      if (studio) {
+        const studioContent = tidyBlogContent(studio.content);
+        if (!blogQualityIssue(studioContent)) {
+          data = { excerpt: studio.excerpt, content: studioContent, tags: studio.tags };
+          content = studioContent;
+          issue = '';
+        }
+      }
+    }
+
+    if (!data) return NextResponse.json({ error: 'Regeneration failed — please try again' }, { status: 502 });
     if (issue) return NextResponse.json({ error: `Regenerated article did not pass quality checks: ${issue}. The existing post is unchanged.` }, { status: 502 });
 
     // Fresh high-quality featured image (Pexels → Unsplash → Pollinations fallback)

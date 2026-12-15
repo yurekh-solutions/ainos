@@ -1,6 +1,6 @@
 // Unified AI provider layer for AINOS tools.
 //
-// Fallback chain (text):   Groq → Gemini → Cloudflare → HuggingFace → Pollinations
+// Fallback chain (text):   Groq → Gemini → Mistral → OpenRouter → Cloudflare → HuggingFace → Pollinations
 // Fallback chain (vision): Groq → Gemini → Cloudflare → HuggingFace → Pollinations
 //
 // All providers are 100% free tiers (no credit card). Code auto-activates
@@ -21,6 +21,9 @@ const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
 // works reliably on free keys; qwen/qwen3.8-27b is the only vision model that
 // still returns 200 OK (qwen3.6-27b was decommissioned and now 404s).
 const GROQ_TEXT_MODEL = process.env.GROQ_TEXT_MODEL || 'openai/gpt-oss-20b';
+// Free tier limits are per model: when the primary text model's bucket is
+// spent, groqText retries this second model before parking the keys.
+const GROQ_TEXT_FALLBACK_MODEL = process.env.GROQ_TEXT_FALLBACK_MODEL || 'openai/gpt-oss-120b';
 const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
 
 // Cloudflare Workers AI — 10K neurons/day free (no card)
@@ -34,6 +37,17 @@ const CLOUDFLARE_VISION_MODEL = process.env.CLOUDFLARE_VISION_MODEL || '@cf/llav
 const HUGGINGFACE_API_KEY = (process.env.HUGGINGFACE_API_KEY || '').trim();
 const HUGGINGFACE_TEXT_MODEL = process.env.HUGGINGFACE_TEXT_MODEL || 'meta-llama/Llama-3.2-3B-Instruct';
 const HUGGINGFACE_VISION_MODEL = process.env.HUGGINGFACE_VISION_MODEL || 'Salesforce/blip-image-captioning-large';
+
+// Mistral La Plateforme — Free mode (no card); some models/volumes may answer
+// 402 "No payment method on account" — the chain just falls through then.
+const MISTRAL_API_KEY = (process.env.MISTRAL_API_KEY || '').trim();
+const MISTRAL_TEXT_MODEL = process.env.MISTRAL_MODEL || 'mistral-small-latest';
+
+// OpenRouter — free models (:free suffix), ~50 req/day per key without buying
+// credits. The free model list rotates monthly, so when OPENROUTER_MODEL is not
+// set the provider discovers a current free text model from /api/v1/models.
+const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || '').trim();
+const OPENROUTER_MODEL_OVERRIDE = (process.env.OPENROUTER_MODEL || '').trim();
 
 // ─── Key rotation helpers ───────────────────────────────────────────────────
 
@@ -68,6 +82,67 @@ function huggingfaceKeys(): string[] {
   const list = (process.env.HUGGINGFACE_API_KEYS || '').split(',').map(s => s.trim()).filter(Boolean);
   if (HUGGINGFACE_API_KEY && !list.includes(HUGGINGFACE_API_KEY)) list.push(HUGGINGFACE_API_KEY);
   return list;
+}
+
+function mistralKeys(): string[] {
+  const list = (process.env.MISTRAL_API_KEYS || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (MISTRAL_API_KEY && !list.includes(MISTRAL_API_KEY)) list.push(MISTRAL_API_KEY);
+  return list;
+}
+
+function openrouterKeys(): string[] {
+  const list = (process.env.OPENROUTER_API_KEYS || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (OPENROUTER_API_KEY && !list.includes(OPENROUTER_API_KEY)) list.push(OPENROUTER_API_KEY);
+  return list;
+}
+
+// ─── Rate-limit cooldown memory ─────────────────────────────────────────────
+//
+// Free tiers answer 429/402 once a key's minute or day bucket is spent. Retrying
+// that same key on the next request just adds latency and burns timeouts, so a
+// spent key is parked for a cooldown (honouring Retry-After when present).
+// Cooldowns live in process memory: every request in this Next.js server shares
+// them and they expire on their own.
+
+const cooldownUntil = new Map<string, number>();
+
+function cooldownId(provider: string, key: string): string {
+  // Never keep raw keys in the map — derive a short stable id instead.
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = ((h << 5) - h + key.charCodeAt(i)) | 0;
+  return `${provider}:${Math.abs(h).toString(36)}`;
+}
+
+function isCooling(id: string): boolean {
+  const until = cooldownUntil.get(id);
+  if (until === undefined) return false;
+  if (until <= Date.now()) {
+    cooldownUntil.delete(id);
+    return false;
+  }
+  return true;
+}
+
+function markCooling(id: string, ms: number): void {
+  const until = Date.now() + ms;
+  if (until > (cooldownUntil.get(id) ?? 0)) cooldownUntil.set(id, until);
+}
+
+// How long to park a spent key. Retry-After wins; responses that mention a
+// daily quota rest much longer (15 minutes) than per-minute rate limits (1 minute).
+function quotaBodyMs(res: Response, errText: string, fallbackMs: number): number {
+  const ra = res.headers.get('retry-after');
+  if (ra) {
+    const seconds = Number(ra);
+    if (Number.isFinite(seconds) && seconds > 0) return Math.min(6 * 60 * 60 * 1000, seconds * 1000);
+    const at = Date.parse(ra);
+    if (Number.isFinite(at)) return Math.min(6 * 60 * 60 * 1000, Math.max(1000, at - Date.now()));
+  }
+  const lower = errText.toLowerCase();
+  if (/perday|per day|daily|requests per day|quota exceeded|exceeded your current quota|insufficient_quota/.test(lower)) {
+    return 15 * 60 * 1000;
+  }
+  return fallbackMs;
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
@@ -128,6 +203,8 @@ async function callGroq(
   let lastErr = '';
   for (let attempt = 0; attempt < keys.length; attempt++) {
     const key = keys[attempt % keys.length];
+    const cid = cooldownId(`groq:${model}`, key);
+    if (isCooling(cid)) continue;
     try {
       let res = await doFetch(key, Boolean(options.json));
       let errText = res.ok ? '' : await res.text().catch(() => '');
@@ -150,9 +227,10 @@ async function callGroq(
 
       lastErr = `Groq error ${res.status}: ${errText.slice(0, 200)}`;
 
-      // 429 = rate limit — try next key
+      // 429 = rate limit — park this key briefly and try the next one
       if (res.status === 429) {
-        console.warn(`[groq] key ${key.slice(0, 12)}... rate limited — rotating to next key`);
+        markCooling(cid, quotaBodyMs(res, errText, 60_000));
+        console.warn(`[groq] key ${key.slice(0, 12)}... rate limited — parked for cooldown`);
         continue;
       }
       // Other errors — throw immediately
@@ -168,10 +246,21 @@ async function callGroq(
 }
 
 async function groqText(systemPrompt: string, userPrompt: string, options: { json?: boolean } = {}): Promise<string> {
-  return callGroq([
+  const messages = [
     { role: 'system', content: systemPrompt },
     { role: 'user', content: userPrompt },
-  ], { json: options.json });
+  ];
+  // Groq free limits are per model, so a second model has its own bucket.
+  const models = [GROQ_TEXT_MODEL, GROQ_TEXT_FALLBACK_MODEL].filter((m, i, arr) => arr.indexOf(m) === i);
+  let lastErr = '';
+  for (const model of models) {
+    try {
+      return await callGroq(messages, { json: options.json, model });
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
+    }
+  }
+  throw new Error(lastErr || 'Groq text failed');
 }
 
 async function groqVision(imageBase64: string, instruction: string): Promise<string> {
@@ -227,6 +316,8 @@ async function callGemini(
   // Rotate keys on quota errors (429/403) so multiple free keys pool their limits
   let lastErr = '';
   for (const key of keys) {
+    const cid = cooldownId('gemini', key);
+    if (isCooling(cid)) continue;
     const res = await fetchWithTimeout(
       `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${key}`,
       {
@@ -250,7 +341,8 @@ async function callGemini(
     lastErr = `Gemini error ${res.status}: ${errText.slice(0, 200)}`;
     // 429=quota, 403=banned, 401=invalid key, 503=unavailable — all should try next key
     if (res.status !== 429 && res.status !== 403 && res.status !== 401 && res.status !== 503) throw new Error(lastErr);
-    console.warn(`[gemini] key ${key.slice(0, 8)}... status ${res.status} — rotating to next key`);
+    markCooling(cid, quotaBodyMs(res, errText, 60_000));
+    console.warn(`[gemini] key ${key.slice(0, 8)}... status ${res.status} — parked for cooldown`);
   }
   throw new Error(lastErr || 'Gemini quota exceeded on all keys');
 }
@@ -278,6 +370,8 @@ async function callCloudflare(
   // Cloudflare's free tier rarely rate-limits, but rotate if we see 429
   let lastErr = '';
   for (const key of keys) {
+    const cid = cooldownId('cloudflare', key);
+    if (isCooling(cid)) continue;
     const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
@@ -314,7 +408,8 @@ async function callCloudflare(
     const errText = await res.text().catch(() => '');
     lastErr = `Cloudflare error ${res.status}: ${errText.slice(0, 200)}`;
     if (res.status === 429) {
-      console.warn(`[cloudflare] rate limited — rotating to next key`);
+      markCooling(cid, quotaBodyMs(res, errText, 60_000));
+      console.warn(`[cloudflare] rate limited — parked for cooldown`);
       continue;
     }
     throw new Error(lastErr);
@@ -371,6 +466,8 @@ async function callHuggingface(
 
   let lastErr = '';
   for (const key of keys) {
+    const cid = cooldownId('huggingface', key);
+    if (isCooling(cid)) continue;
     const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
@@ -408,7 +505,8 @@ async function callHuggingface(
     lastErr = `HuggingFace error ${res.status}: ${errText.slice(0, 200)}`;
     // 503 = model loading, 429 = rate limit — both should retry/rotate
     if (res.status === 429 || res.status === 503) {
-      console.warn(`[huggingface] model ${model} status ${res.status} — rotating`);
+      markCooling(cid, quotaBodyMs(res, errText, 60_000));
+      console.warn(`[huggingface] model ${model} status ${res.status} — parked for cooldown`);
       continue;
     }
     throw new Error(lastErr);
@@ -459,6 +557,8 @@ async function callHuggingfaceLegacyVision(
   const url = `https://api-inference.huggingface.co/models/${model}`;
   let lastErr = '';
   for (const key of keys) {
+    const cid = cooldownId('huggingface-vision', key);
+    if (isCooling(cid)) continue;
     const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
@@ -485,8 +585,12 @@ async function callHuggingfaceLegacyVision(
         return raw;
       }
     }
-    lastErr = `HF vision error ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`;
-    if (res.status === 429 || res.status === 503) continue;
+    const errText = await res.text().catch(() => '');
+    lastErr = `HF vision error ${res.status}: ${errText.slice(0, 200)}`;
+    if (res.status === 429 || res.status === 503) {
+      markCooling(cid, quotaBodyMs(res, errText, 60_000));
+      continue;
+    }
     throw new Error(lastErr);
   }
   throw new Error(lastErr || 'HF vision failed');
@@ -495,6 +599,10 @@ async function callHuggingfaceLegacyVision(
 // ─── Pollinations helpers (last-resort fallback) ────────────────────────────
 
 async function pollinationsText(systemPrompt: string, userPrompt: string): Promise<string> {
+  const cid = 'pollinations:global';
+  // Anonymous tier is ~1 request / 45s per IP — once throttled, skip the
+  // network entirely for a while instead of stalling every request.
+  if (isCooling(cid)) throw new Error('AI service is busy right now — please try again in a moment');
   const body = JSON.stringify({
     model: 'openai',
     messages: [
@@ -511,8 +619,14 @@ async function pollinationsText(systemPrompt: string, userPrompt: string): Promi
         body,
       }, 90_000);
       if (res.ok) return await res.text();
-    } catch {
-      // network error / timeout — retry or fall through
+      if (res.status === 402 || res.status === 429 || res.status === 503) {
+        const txt = await res.text().catch(() => '');
+        markCooling(cid, quotaBodyMs(res, txt, 45_000));
+        throw new Error('AI service is busy right now — please try again in a moment');
+      }
+    } catch (e) {
+      // cooldown short-circuit should propagate, network errors may retry
+      if (isCooling(cid)) throw e instanceof Error ? e : new Error('AI service is busy right now — please try again in a moment');
     }
     if (attempt < 2) await new Promise((r) => setTimeout(r, 1200));
   }
@@ -524,11 +638,17 @@ async function pollinationsText(systemPrompt: string, userPrompt: string): Promi
     { method: 'GET' },
     90_000
   );
-  if (!res.ok) throw new Error('AI service is busy right now — please try again in a moment');
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    markCooling(cid, quotaBodyMs(res, txt, 45_000));
+    throw new Error('AI service is busy right now — please try again in a moment');
+  }
   return await res.text();
 }
 
 async function pollinationsVision(imageBase64: string, instruction: string): Promise<string> {
+  const cid = 'pollinations:global';
+  if (isCooling(cid)) throw new Error('AI service is busy right now — please try again in a moment');
   const res = await fetchWithTimeout('https://text.pollinations.ai/openai', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -546,7 +666,11 @@ async function pollinationsVision(imageBase64: string, instruction: string): Pro
     }),
   }, 30_000);
 
-  if (!res.ok) throw new Error(`Pollinations vision ${res.status}`);
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    markCooling(cid, quotaBodyMs(res, txt, 45_000));
+    throw new Error(`Pollinations vision ${res.status}`);
+  }
   const raw = await res.text();
   try {
     const parsed = JSON.parse(raw);
@@ -558,12 +682,202 @@ async function pollinationsVision(imageBase64: string, instruction: string): Pro
   return raw;
 }
 
+// ─── OpenAI-compatible free providers (Mistral, OpenRouter) ─────────────────
+//
+// Both expose the same /chat/completions shape, so one helper handles
+// key rotation, JSON-mode retry and rate-limit cooldowns for them.
+
+interface OpenAICompatProvider {
+  name: string;
+  url: string;
+  keys: string[];
+  model: string;
+  extraHeaders?: Record<string, string>;
+}
+
+async function openaiCompatText(
+  provider: OpenAICompatProvider,
+  systemPrompt: string,
+  userPrompt: string,
+  options: { json?: boolean; timeoutMs?: number } = {}
+): Promise<string> {
+  const { name, url, keys, model, extraHeaders = {} } = provider;
+  if (!keys.length) throw new Error(`No ${name} API key`);
+
+  // JSON mode is enforced with an explicit instruction as well: Mistral wants
+  // the word JSON in the prompt, and some OpenRouter free models ignore the
+  // response_format field entirely.
+  const sys = options.json
+    ? `${systemPrompt}\n\nIMPORTANT: Return ONLY valid JSON. No prose, no markdown.`
+    : systemPrompt;
+
+  const buildBody = (jsonMode: boolean): Record<string, unknown> => {
+    const body: Record<string, unknown> = {
+      model,
+      messages: [
+        { role: 'system', content: sys },
+        { role: 'user', content: userPrompt },
+      ],
+      max_tokens: 4096,
+      temperature: 0.7,
+    };
+    if (jsonMode) body.response_format = { type: 'json_object' };
+    return body;
+  };
+
+  const doFetch = (key: string, jsonMode: boolean) =>
+    fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${key}`,
+          ...extraHeaders,
+        },
+        body: JSON.stringify(buildBody(jsonMode)),
+      },
+      options.timeoutMs ?? 45_000
+    );
+
+  const tag = name.toLowerCase();
+  let lastErr = '';
+  for (const key of keys) {
+    // Cooldown is per model too: one OpenRouter free model being rate-limited
+    // upstream must not park the key for the other free models.
+    const cid = cooldownId(`${tag}:${model}`, key);
+    if (isCooling(cid)) continue;
+    try {
+      let res = await doFetch(key, Boolean(options.json));
+      let errText = res.ok ? '' : await res.text().catch(() => '');
+
+      // Some models reject strict response_format — retry once without it.
+      if (!res.ok && (res.status === 400 || res.status === 422) && options.json) {
+        res = await doFetch(key, false);
+        errText = res.ok ? '' : await res.text().catch(() => '');
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        const raw = data?.choices?.[0]?.message?.content;
+        const text = typeof raw === 'string'
+          ? raw
+          : Array.isArray(raw)
+            ? raw.map((p: { text?: string } | string) => (typeof p === 'string' ? p : p?.text ?? '')).join('')
+            : '';
+        if (text.trim()) return text;
+        lastErr = `${name} returned empty response`;
+        continue;
+      }
+
+      lastErr = `${name} error ${res.status}: ${errText.slice(0, 200)}`;
+      if (res.status === 429 || res.status === 402 || res.status === 403 || res.status === 503) {
+        markCooling(cid, quotaBodyMs(res, errText, 60_000));
+        console.warn(`[${tag}] status ${res.status} — parked key for cooldown`);
+        continue;
+      }
+      throw new Error(lastErr);
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith(`${name} error`)) {
+        // Non-retryable HTTP error — surface immediately.
+        throw e;
+      }
+      lastErr = e instanceof Error ? e.message : `${name} network error`;
+    }
+  }
+  throw new Error(lastErr || `${name} limit reached on all keys`);
+}
+
+async function mistralText(systemPrompt: string, userPrompt: string, options: { json?: boolean; timeoutMs?: number } = {}): Promise<string> {
+  return openaiCompatText(
+    { name: 'Mistral', url: 'https://api.mistral.ai/v1/chat/completions', keys: mistralKeys(), model: MISTRAL_TEXT_MODEL },
+    systemPrompt,
+    userPrompt,
+    options
+  );
+}
+
+// Preferred free text models, in order. OpenRouter's :free catalogue rotates
+// monthly and individual free models get upstream rate-limited now and then,
+// so openrouterText walks a list of free models instead of trusting one id.
+const OPENROUTER_PREFERRED_FREE = [
+  'meta/muse-ember-1.1:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'recursive/flint-v1.1:free',
+  'liquid/lfm-3-1.7b:free',
+  'google/gemma-4-31b-it:free',
+];
+const OPENROUTER_MAX_MODELS = 6;
+
+let openrouterModelsCache: { ids: string[]; at: number } | null = null;
+
+async function openrouterModels(): Promise<string[]> {
+  if (OPENROUTER_MODEL_OVERRIDE) return [OPENROUTER_MODEL_OVERRIDE];
+  if (openrouterModelsCache && Date.now() - openrouterModelsCache.at < 60 * 60 * 1000) {
+    return openrouterModelsCache.ids;
+  }
+  try {
+    const res = await fetchWithTimeout('https://openrouter.ai/api/v1/models', { method: 'GET' }, 5_000);
+    if (res.ok) {
+      const json = await res.json() as { data?: Array<{ id?: string }> };
+      const free = (json.data ?? [])
+        .map((m) => m.id)
+        .filter((id): id is string => typeof id === 'string' && id.endsWith(':free'));
+      const isText = (id: string) => !/vision|-vl|vl-|image|embed|rerank|guard|whisper|tts/i.test(id);
+      const ordered: string[] = [];
+      const push = (id: string) => { if (!ordered.includes(id)) ordered.push(id); };
+      for (const id of OPENROUTER_PREFERRED_FREE) {
+        if (free.includes(id) && isText(id)) push(id);
+      }
+      for (const id of free) {
+        if (isText(id)) push(id);
+      }
+      const ids = ordered.slice(0, OPENROUTER_MAX_MODELS);
+      if (ids.length) {
+        openrouterModelsCache = { ids, at: Date.now() };
+        return ids;
+      }
+    }
+  } catch {
+    // Discovery failed — try the static preference list.
+  }
+  return OPENROUTER_PREFERRED_FREE;
+}
+
+async function openrouterText(systemPrompt: string, userPrompt: string, options: { json?: boolean; timeoutMs?: number } = {}): Promise<string> {
+  const models = await openrouterModels();
+  let lastErr = '';
+  for (const model of models) {
+    try {
+      return await openaiCompatText(
+        {
+          name: 'OpenRouter',
+          url: 'https://openrouter.ai/api/v1/chat/completions',
+          keys: openrouterKeys(),
+          model,
+          extraHeaders: {
+            'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'https://ainossuite.com',
+            'X-Title': 'AINOS',
+          },
+        },
+        systemPrompt,
+        userPrompt,
+        options
+      );
+    } catch (e) {
+      // This free model failed (usually an upstream 429) — try the next one.
+      lastErr = e instanceof Error ? e.message : String(e);
+    }
+  }
+  throw new Error(lastErr || 'OpenRouter failed on all free models');
+}
+
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 /**
  * Generate text (optionally strict JSON).
  *
- * Fallback chain: Groq → Gemini → Cloudflare → HuggingFace → Pollinations.
+ * Fallback chain: Groq → Gemini → Mistral → OpenRouter → Cloudflare → HuggingFace → Pollinations.
  * Each step is only attempted if the provider is configured (keys present in
  * .env) — otherwise we skip directly to the next one.
  */
@@ -586,11 +900,29 @@ export async function generateAIText(
     try {
       return await callGemini([{ text: userPrompt }], { systemPrompt, json: options.json, timeoutMs: options.timeoutMs });
     } catch (e) {
-      console.warn('Gemini text failed, trying Cloudflare:', e instanceof Error ? e.message : e);
+      console.warn('Gemini text failed, trying Mistral:', e instanceof Error ? e.message : e);
     }
   }
 
-  // 3️⃣ Cloudflare Workers AI — 10K neurons/day, no card, stable
+  // 3️⃣ Mistral — Free mode (no card; 402 on some models just falls through)
+  if (mistralKeys().length) {
+    try {
+      return await mistralText(systemPrompt, userPrompt, { json: options.json, timeoutMs: options.timeoutMs });
+    } catch (e) {
+      console.warn('Mistral text failed, trying OpenRouter:', e instanceof Error ? e.message : e);
+    }
+  }
+
+  // 4️⃣ OpenRouter — free :free models on each key
+  if (openrouterKeys().length) {
+    try {
+      return await openrouterText(systemPrompt, userPrompt, { json: options.json, timeoutMs: options.timeoutMs });
+    } catch (e) {
+      console.warn('OpenRouter text failed, trying Cloudflare:', e instanceof Error ? e.message : e);
+    }
+  }
+
+  // 5️⃣ Cloudflare Workers AI — 10K neurons/day, no card, stable
   if (cloudflareConfigured()) {
     try {
       return await cloudflareText(systemPrompt, userPrompt, { json: options.json });
@@ -599,7 +931,7 @@ export async function generateAIText(
     }
   }
 
-  // 4️⃣ HuggingFace Inference API — 1K req/day, no card
+  // 6️⃣ HuggingFace Inference API — 1K req/day, no card
   if (huggingfaceConfigured()) {
     try {
       return await huggingfaceText(systemPrompt, userPrompt, { json: options.json });
@@ -608,7 +940,7 @@ export async function generateAIText(
     }
   }
 
-  // 5️⃣ Pollinations — anonymous, best-effort only
+  // 7️⃣ Pollinations — anonymous, best-effort only
   return pollinationsText(systemPrompt, userPrompt);
 }
 

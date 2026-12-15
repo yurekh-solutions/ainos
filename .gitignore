@@ -66,6 +66,7 @@ test-ai.cjs
 test_upload.cjs
 __pycache__/
 *.pyc
+.venv-studio/
 .vercel-tmp/
 
 # throwaway probe scripts written during audits, plus the output they capture

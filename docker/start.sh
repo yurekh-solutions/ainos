@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Container entrypoint for AINOS.
 #
-# Three processes, one instance:
+# Four processes, one instance:
 #   gst-scraper        -> 127.0.0.1:5001   (GSTIN lookup, captcha flow)
 #   template-extractor -> 127.0.0.1:5003   (invoice PDF -> template)
+#   content-studio     -> 127.0.0.1:5005   (captions, blogs, cover images)
 #   Next.js app        -> $PORT            (the port the host assigns)
 #
-# The two Python services listen on loopback only. The app calls them through
-# GST_SCRAPER_URL and TEMPLATE_EXTRACTOR_URL, so they never need a public port,
-# a second host or a second certificate.
+# The Python services listen on loopback only. The app calls them through
+# GST_SCRAPER_URL, TEMPLATE_EXTRACTOR_URL and CONTENT_STUDIO_URL, so they
+# never need a public port, a second host or a second certificate.
 set -u
 
 # Keeps a side service alive without systemd (not available in a container).
@@ -25,6 +26,7 @@ run_forever() {
 
 run_forever "gst-scraper" 5001 /opt/gstenv/bin/python gst-scraper &
 run_forever "template-extractor" 5003 /opt/extractenv/bin/python template-extractor &
+run_forever "content-studio" 5005 /opt/studioenv/bin/python content-studio &
 
 # The app runs in the foreground so the container lives and dies with it, which
 # is what the host's health checks and restarts are watching.

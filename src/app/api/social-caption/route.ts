@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth';
 import { generateAIText, analyzeMedia } from '@/lib/ai-provider';
+import { generateStudioCaptions } from '@/lib/content-studio';
 import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
 
 // AI Social Media Caption Generator with Image/Video Analysis
@@ -109,6 +110,27 @@ function salvagePlatforms(raw: string): Record<string, unknown> | null {
   return platforms.length ? { platforms, generalTips: [] } : null;
 }
 
+// Normalize: known platform keys, sanitize fields, dedupe, exact char counts
+function buildSanitizedPlatforms(result: Record<string, unknown>) {
+  const seen = new Set<KnownPlatform>();
+  return ((Array.isArray(result.platforms) ? result.platforms : []) as Array<Record<string, unknown>>)
+    .map((p) => {
+      const key = normalizePlatformKey(p.platform);
+      if (!key || seen.has(key)) return null;
+      seen.add(key);
+      const hooks = Array.isArray(p.hooks)
+        ? p.hooks.map((h) => String(h ?? '').trim()).filter(Boolean).slice(0, 3)
+        : [];
+      const caption = String(p.caption ?? '').trim();
+      const hashtags = cleanHashtags(p.hashtags, key === 'instagram' ? 30 : 10);
+      const prefix = hooks[0] ? `${hooks[0]}\n\n` : '';
+      const suffix = hashtags.length ? `\n\n${hashtags.join(' ')}` : '';
+      const fullLength = `${prefix}${caption}${suffix}`.length;
+      return { platform: key, caption, hooks, hashtags, characterCount: fullLength };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+}
+
 export async function POST(req: NextRequest) {
   let pendingGate: GateOk | null = null;
   try {
@@ -136,6 +158,20 @@ export async function POST(req: NextRequest) {
       : ALL_PLATFORMS;
     const finalPlatforms = selectedPlatforms.length > 0 ? selectedPlatforms : ALL_PLATFORMS;
     const languageKey = typeof language === 'string' && LANGUAGE_INSTRUCTIONS[language] ? language : 'english';
+
+    // Self-hosted Content Studio fallback (local model when configured,
+    // offline writer otherwise). Keeps captions working when cloud providers
+    // are rate-limited or unreachable.
+    const studioCaptions = async (): Promise<string | null> => {
+      const studio = await generateStudioCaptions({
+        topic: topic || '',
+        videoDescription: videoDescription || '',
+        tone: tone || 'engaging',
+        language: languageKey,
+        platforms: finalPlatforms,
+      });
+      return studio ? JSON.stringify(studio) : null;
+    };
 
     const platformSpecs: Record<KnownPlatform, string> = {
       instagram: 'Instagram: Max 2,200 chars. Use emojis, line breaks, engaging hook in first line. 15-30 hashtags. Include CTA. Casual and visual tone.',
@@ -275,8 +311,15 @@ CRITICAL RULES:
               throw new Error(`Pollinations ${pollRes.status}`);
             }
           } catch (pollErr) {
-            console.error('[social-caption] All methods failed:', pollErr);
-            throw new Error('Caption generation failed. Please try again in 10 seconds.');
+            const studioRaw = await studioCaptions();
+            if (studioRaw) {
+              raw = studioRaw;
+              imageAnalysis = 'Generated with AINOS Content Studio';
+              console.log('[social-caption] Content Studio fallback succeeded');
+            } else {
+              console.error('[social-caption] All methods failed:', pollErr);
+              throw new Error('Caption generation failed. Please try again in 10 seconds.');
+            }
           }
         }
       }
@@ -303,36 +346,36 @@ CRITICAL RULES:
             throw new Error(`Pollinations ${pollRes.status}`);
           }
         } catch (pollErr) {
-          console.error('[social-caption] All text methods failed:', pollErr);
-          throw new Error('Caption generation failed. Please try again in 10 seconds.');
+          const studioRaw = await studioCaptions();
+          if (studioRaw) {
+            raw = studioRaw;
+            imageAnalysis = imageAnalysis || 'Generated with AINOS Content Studio';
+            console.log('[social-caption] Content Studio fallback succeeded');
+          } else {
+            console.error('[social-caption] All text methods failed:', pollErr);
+            throw new Error('Caption generation failed. Please try again in 10 seconds.');
+          }
         }
       }
     }
 
-    const result = parseJsonLoose(raw) ?? salvagePlatforms(raw);
+    let result = parseJsonLoose(raw) ?? salvagePlatforms(raw);
+    let sanitized = result ? buildSanitizedPlatforms(result) : [];
+    if (sanitized.length === 0) {
+      // Cloud output was unreadable or used unknown platform keys — ask the
+      // self-hosted Content Studio for a complete, normalized set.
+      const studioRaw = await studioCaptions();
+      const studioResult = studioRaw ? (parseJsonLoose(studioRaw) ?? salvagePlatforms(studioRaw)) : null;
+      if (studioResult) {
+        result = studioResult;
+        sanitized = buildSanitizedPlatforms(studioResult);
+        imageAnalysis = imageAnalysis || 'Generated with AINOS Content Studio';
+      }
+    }
     if (!result || !Array.isArray(result.platforms)) {
       console.error('[social-caption] Failed to parse AI response. Raw output:', raw?.slice(0, 500));
       throw new Error('Could not understand the AI response — please regenerate');
     }
-
-    // Normalize: known platform keys, sanitize fields, dedupe, exact char counts
-    const seen = new Set<KnownPlatform>();
-    const sanitized = (result.platforms as Array<Record<string, unknown>>)
-      .map((p) => {
-        const key = normalizePlatformKey(p.platform);
-        if (!key || seen.has(key)) return null;
-        seen.add(key);
-        const hooks = Array.isArray(p.hooks)
-          ? p.hooks.map((h) => String(h ?? '').trim()).filter(Boolean).slice(0, 3)
-          : [];
-        const caption = String(p.caption ?? '').trim();
-        const hashtags = cleanHashtags(p.hashtags, key === 'instagram' ? 30 : 10);
-        const prefix = hooks[0] ? `${hooks[0]}\n\n` : '';
-        const suffix = hashtags.length ? `\n\n${hashtags.join(' ')}` : '';
-        const fullLength = `${prefix}${caption}${suffix}`.length;
-        return { platform: key, caption, hooks, hashtags, characterCount: fullLength };
-      })
-      .filter((p): p is NonNullable<typeof p> => p !== null);
 
     if (sanitized.length === 0) {
       throw new Error('The AI returned no usable captions — please regenerate');

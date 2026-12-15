@@ -1,4 +1,5 @@
 import { generateAIText } from '@/lib/ai-provider';
+import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
 import { chargeToolRun } from '@/lib/tool-charge';
@@ -105,7 +106,7 @@ QUALITY CHECKS:
 - NO image URLs in content`;
 
   // Generate blog content via unified AI provider (Gemini first, Pollinations fallback)
-  let result: Record<string, unknown> & { content?: string; title?: string; tags?: string[]; excerpt?: string };
+  let result: Record<string, unknown> & { content?: string; title?: string; tags?: string[]; excerpt?: string } | null = null;
   try {
     const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
     try {
@@ -127,11 +128,38 @@ QUALITY CHECKS:
       }
     }
   } catch {
-    throw new Error('Article generation is unavailable right now. Please try again.');
+    result = null;
   }
 
+  const minWords = length === 'short' ? 400 : 700;
+  const minSections = length === 'short' ? 3 : 4;
+  const candidateContent = result && typeof result.content === 'string' ? tidyBlogContent(result.content) : '';
+  if (!result || !candidateContent || blogQualityIssue(candidateContent, minWords, minSections)) {
+    // Self-hosted Content Studio: local open-source model when configured,
+    // offline editorial composer otherwise. No paid API involved.
+    const studio = await generateStudioBlog({
+      topic,
+      keywords: keywords || '',
+      tone: tone || 'professional',
+      length: length || 'medium',
+      industry: industry || '',
+      language: language || 'english',
+    });
+    if (studio) {
+      result = {
+        title: studio.title,
+        slug: studio.slug,
+        excerpt: studio.excerpt,
+        content: studio.content,
+        tags: studio.tags,
+        category: studio.category,
+      };
+    }
+  }
+  if (!result) throw new Error('Article generation is unavailable right now. Please try again.');
+
   result.content = tidyBlogContent(result.content);
-  const issue = blogQualityIssue(result.content, length === 'short' ? 400 : 700, length === 'short' ? 3 : 4);
+  const issue = blogQualityIssue(result.content, minWords, minSections);
   if (issue) throw new Error(`Article did not pass quality checks: ${issue}. Please retry.`);
   result.tags = cleanBlogTags(result.tags);
   result.title = typeof result.title === 'string' && result.title.trim() ? result.title.trim() : topic;

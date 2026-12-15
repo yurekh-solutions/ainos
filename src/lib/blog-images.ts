@@ -1,7 +1,10 @@
 // Featured-image provider for AINOS blogs.
 // Primary: Pexels real photos (PEXELS_API_KEY) — premium, contextual imagery.
 // Secondary: Unsplash (UNSPLASH_ACCESS_KEY).
+// Tertiary: self-hosted Content Studio cover (Python/Pillow, no external API).
 // Fallback: Pollinations.ai AI-generated image (flux-realism model, Full HD).
+
+import { studioImageUrl, studioReady } from './content-studio';
 
 const fallbackImage = (topic: string, seed: number, context?: string) => {
   const visualConcept = getVisualConcept(topic, context);
@@ -137,14 +140,29 @@ export async function getBlogImage(topic: string, context?: string): Promise<str
     } catch { /* fall through to next provider */ }
   }
 
-  // 3) Pollinations generated image (no key required)
+  // 3) Local Content Studio cover (self-hosted Python + Pillow, no external API)
+  if (await studioReady()) return studioImageUrl(topic, seed);
+
+  // 4) Pollinations generated image (no key required)
   return fallbackImage(topic, seed, context);
+}
+
+// Studio covers are served by this app's own route. Verification runs against
+// loopback so the check never depends on public DNS / hairpin NAT.
+function localCheckUrl(url: string): string {
+  const local = `http://127.0.0.1:${process.env.PORT || 3000}`;
+  if (url.startsWith('/')) return `${local}${url}`;
+  const appBase = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
+  if (appBase && url.startsWith(`${appBase}/api/content-image`)) {
+    return `${local}${url.slice(appBase.length)}`;
+  }
+  return url;
 }
 
 // True when the URL actually serves a real image (not an error page/JSON).
 async function imageLoads(url: string, timeoutMs: number): Promise<boolean> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetch(localCheckUrl(url), { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok || !(res.headers.get('content-type') || '').startsWith('image/')) return false;
     const buf = await res.arrayBuffer();
     return buf.byteLength > 8_000;

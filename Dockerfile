@@ -1,4 +1,4 @@
-# AINOS in ONE container: the Next.js app plus both Python side services.
+# AINOS in ONE container: the Next.js app plus three Python side services.
 #
 # Why one container matters: the free hosting plan gives a single always-on
 # instance, and its 750 monthly instance-hours are shared across every service
@@ -13,9 +13,10 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     DEBIAN_FRONTEND=noninteractive
 
 # openssl: Prisma's engine links against it. python3 + venv: the side services.
+# fonts-dejavu-core: fallback font for the Content Studio cover renderer.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      openssl ca-certificates curl python3 python3-venv python3-pip \
+      openssl ca-certificates curl python3 python3-venv python3-pip fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -37,6 +38,9 @@ RUN python3 -m venv /opt/gstenv \
 RUN python3 -m venv /opt/extractenv \
  && /opt/extractenv/bin/pip install --no-cache-dir -q -U pip \
  && /opt/extractenv/bin/pip install --no-cache-dir -q -r template-extractor/requirements.txt
+RUN python3 -m venv /opt/studioenv \
+ && /opt/studioenv/bin/pip install --no-cache-dir -q -U pip \
+ && /opt/studioenv/bin/pip install --no-cache-dir -q -r content-studio/requirements.txt
 
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time, so they
 # must be present here rather than at runtime. Production values, not secrets.
@@ -63,6 +67,7 @@ RUN NODE_OPTIONS=--max-old-space-size=2048 npx next build --webpack
 ENV NODE_ENV=production \
     GST_SCRAPER_URL=http://127.0.0.1:5001 \
     TEMPLATE_EXTRACTOR_URL=http://127.0.0.1:5003 \
+    CONTENT_STUDIO_URL=http://127.0.0.1:5005 \
     NODE_OPTIONS=--max-old-space-size=420
 
 EXPOSE 3000
