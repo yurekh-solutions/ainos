@@ -139,8 +139,8 @@ export default function PricingPage() {
           { label: 'Start 14-day trial', href: '/auth/register' },
           { label: 'Talk to the team', href: '/contact', variant: 'secondary' },
         ]}
-        image="/art/ainos/pricing.webp"
-        imageAlt="Three AINOS plans side by side with the middle plan highlighted and a credit summary beside them"
+        image="/art/ainos/pricing-tiers.webp"
+        imageAlt="Three AINOS plan cards filled with dashboard charts, checklists and credit tokens, with the middle plan highlighted in deep violet"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
