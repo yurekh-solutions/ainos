@@ -17,20 +17,23 @@ interface PlanConfig {
   creditGrant?: number;
 }
 
+// Every suite gets the same 3,000-credit monthly wallet, whatever its price.
+const MONTHLY_CREDITS = 3000;
+
 const PLANS: Record<string, PlanConfig> = {
   starter: {
     name: 'Starter Plan',
     amount: 749,
     tools: ['autoBlog', 'invoiceGen', 'crmAccess'],
     level: 2,
-    creditGrant: 300,
+    creditGrant: MONTHLY_CREDITS,
   },
   growth: {
     name: 'Growth Plan',
     amount: 2499,
     tools: ['autoBlog', 'invoiceGen', 'crmAccess', 'inventoryMgmt', 'hrPayroll', 'emailMarketing'],
     level: 2,
-    creditGrant: 1500,
+    creditGrant: MONTHLY_CREDITS,
   },
   enterprise: {
     name: 'Enterprise Plan',
@@ -46,7 +49,7 @@ const PLANS: Record<string, PlanConfig> = {
       'websiteGen',
     ],
     level: 3,
-    creditGrant: 8000,
+    creditGrant: MONTHLY_CREDITS,
   },
   // Marketing vertical — ONE plan unlocks the whole marketing toolset (category-level).
   marketing_starter: {
@@ -54,21 +57,21 @@ const PLANS: Record<string, PlanConfig> = {
     amount: 1999,
     tools: ['autoBlog', 'emailMarketing'],
     level: 2,
-    creditGrant: 300,
+    creditGrant: MONTHLY_CREDITS,
   },
   marketing_growth: {
     name: 'Marketing Growth',
     amount: 4999,
     tools: ['autoBlog', 'emailMarketing'],
     level: 2,
-    creditGrant: 1500,
+    creditGrant: MONTHLY_CREDITS,
   },
   marketing_pro: {
     name: 'Marketing Pro',
     amount: 9999,
     tools: ['autoBlog', 'emailMarketing'],
     level: 3,
-    creditGrant: 8000,
+    creditGrant: MONTHLY_CREDITS,
   },
 };
 

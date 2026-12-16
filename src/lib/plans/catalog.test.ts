@@ -60,9 +60,9 @@ describe('usage catalog', () => {
     expect(tierFromEdition(1)).toBe('basic');
     expect(tierFromEdition(2)).toBe('standard');
     expect(tierFromEdition(3)).toBe('premium');
-    expect(creditsForWorkspaceTier('basic')).toBe(500);
-    expect(creditsForWorkspaceTier('standard')).toBe(1500);
-    expect(creditsForWorkspaceTier('premium')).toBe(5000);
-    expect(creditsForWorkspaceTier('suite')).toBe(10000);
+    expect(creditsForWorkspaceTier('basic')).toBe(3000);
+    expect(creditsForWorkspaceTier('standard')).toBe(3000);
+    expect(creditsForWorkspaceTier('premium')).toBe(3000);
+    expect(creditsForWorkspaceTier('suite')).toBe(3000);
   });
 });

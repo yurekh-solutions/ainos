@@ -329,15 +329,15 @@ export function tierFromEdition(edition: number | null | undefined): WorkspaceEd
   return 'basic';
 }
 
-/** Monthly credit grant added to the wallet for a paid workspace tier. */
+/** Monthly credit grant added to the wallet for any paid workspace tier. */
 export const WORKSPACE_MONTHLY_CREDITS: Record<WorkspaceEditionTier, number> = {
-  basic: 500,
-  standard: 1500,
-  premium: 5000,
+  basic: 3000,
+  standard: 3000,
+  premium: 3000,
 };
 
 /** Monthly credit grant added to the wallet for the paid AINOS One suite. */
-export const SUITE_MONTHLY_CREDITS = 10000;
+export const SUITE_MONTHLY_CREDITS = 3000;
 
 export function creditsForWorkspaceTier(tier: QuotaTier): number {
   if (tier === 'basic') return WORKSPACE_MONTHLY_CREDITS.basic;

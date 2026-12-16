@@ -6,6 +6,7 @@ import { Coins, TrendingUp, CreditCard, Clock, CheckCircle2, AlertCircle } from 
 import { COUNTRY_PRICING, getCountryPricing, flagUrl } from '@/lib/pricing-currencies';
 import { useCompanyBillingCountry } from '@/lib/use-billing-country';
 import { startPayuCheckout } from '@/lib/payu-redirect';
+import { notifyCreditsChanged } from '@/lib/credit-events';
 
 interface CreditPack {
   credits: number;
@@ -74,6 +75,7 @@ export default function CreditsPage() {
     const creditsData = await creditsRes.json();
     setBalance(creditsData.balance || 0);
     setHistory(creditsData.history || []);
+    if (typeof creditsData.balance === 'number') notifyCreditsChanged({ balance: creditsData.balance });
   }, []);
 
   useEffect(() => {

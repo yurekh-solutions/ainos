@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import { isAdmin } from '@/lib/admin';
 import { SITE_URL } from '@/lib/seo';
+import { useToast } from '@/lib/toast';
+import { notifyCreditsChanged } from '@/lib/credit-events';
 import BlogCalendar from '@/components/blog/BlogCalendar';
 import {
   X, FileText, Eye, Calendar, Star, Wand2, Search, Clock, Trash2, Edit3, CheckCircle, Send, ArrowLeft, Layers, ExternalLink, Store, Network, CalendarRange, TrendingUp, Shield, Workflow, Code, Copy, Check, Map, Palette, RefreshCw, BarChart3, Share2, Target, Award, Link2, Loader2, AlertCircle, ArrowRight, ChevronDown, Radar, PlugZap, Unplug, CircleDashed, CalendarDays, LayoutGrid } from 'lucide-react';
@@ -20,6 +22,7 @@ interface GeneratedPost {
   title: string; slug: string; excerpt: string; content: string;
   tags: string[]; category: string; featuredImage: string;
   seoScore?: number; seoTips?: string[];
+  creditsUsed?: number; creditsBalance?: number | null;
 }
 interface ConnectedWebsite {
   id: string; url: string; name: string | null; description: string | null;
@@ -35,6 +38,8 @@ interface ConnectedWebsite {
 }
 
 const tones = ['Professional', 'Casual', 'Authoritative', 'Friendly', 'Technical', 'Conversational'];
+// Must match TOOL_CREDIT_COSTS['ai-blog-generate'] — shown as a cost hint before generating.
+const BLOG_CREDIT_COST = 25;
 const industries = ['Technology', 'Healthcare', 'Finance', 'E-commerce', 'Education', 'Real Estate', 'Marketing', 'Manufacturing', 'SaaS', 'General Business'];
 const lengths = [
   { value: 'short', label: 'Short (400-500 words)' },
@@ -164,6 +169,7 @@ function connectionView(w: ConnectedWebsite) {
 }
 
 export default function BlogPage() {
+  const { toast } = useToast();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -418,6 +424,18 @@ export default function BlogPage() {
     return { status: 'failed', error: 'Generation is taking longer than usual. Please try again.' };
   };
 
+  // Every blog costs the same credits from the company wallet (new or regenerated).
+  // Tell the top-bar pill and show a short receipt so the reduction is visible.
+  const announceCreditsUsed = (used?: number | null, balance?: number | null) => {
+    if (typeof used === 'number' && used > 0) {
+      const after = typeof balance === 'number' ? balance.toLocaleString('en-IN') : null;
+      toast.info(after ? `−${used} credits used · Balance: ${after} credits` : `−${used} credits used`);
+      notifyCreditsChanged({ balance: typeof balance === 'number' ? balance : undefined, spent: used });
+    } else if (typeof balance === 'number') {
+      notifyCreditsChanged({ balance });
+    }
+  };
+
   const handleGenerate = async () => {
     if (!aiForm.topic.trim()) return;
     setGenerating(true);
@@ -431,16 +449,27 @@ export default function BlogPage() {
       });
       const started = await res.json().catch(() => ({}) as Record<string, unknown>);
       if (!res.ok) {
-        setGenError(typeof started.error === 'string' ? started.error : 'Could not start generation.');
+        if (typeof started.creditsRequired === 'number' && typeof started.balance === 'number') {
+          notifyCreditsChanged({ balance: started.balance });
+          setGenError(`Not enough credits — a blog costs ${started.creditsRequired} credits and your balance is ${started.balance}. Top up or wait for next month's credit grant.`);
+        } else {
+          setGenError(typeof started.error === 'string' ? started.error : 'Could not start generation.');
+        }
         return;
       }
       if (started.pending && typeof started.jobId === 'string') {
         const outcome = await pollBlogJob(started.jobId);
-        if (outcome.status === 'completed' && outcome.result) setGenerated(outcome.result);
-        else setGenError(outcome.error || 'Generation failed.');
+        if (outcome.status === 'completed' && outcome.result) {
+          setGenerated(outcome.result);
+          announceCreditsUsed(outcome.result.creditsUsed, outcome.result.creditsBalance);
+        } else {
+          setGenError(outcome.error || 'Generation failed.');
+        }
       } else {
         // Fallback for a fully synchronous response (should not happen now).
-        setGenerated(started as unknown as GeneratedPost);
+        const syncResult = started as unknown as GeneratedPost;
+        setGenerated(syncResult);
+        announceCreditsUsed(syncResult.creditsUsed, syncResult.creditsBalance);
       }
     } catch (e) {
       console.error(e);
@@ -544,17 +573,21 @@ export default function BlogPage() {
   // Regenerate post content + image with AI
   const [regenerating, setRegenerating] = useState<string | null>(null);
   const handleRegenerate = async (id: string) => {
-    if (!confirm('Regenerate this blog with AI? Current content and image will be replaced.')) return;
+    if (!confirm(`Regenerate this blog with AI? Current content and image will be replaced. This uses ${BLOG_CREDIT_COST} credits.`)) return;
     setRegenerating(id);
     try {
       const res = await fetch(`/api/blog-posts/regenerate?id=${id}`, { method: 'POST' });
+      const d = await res.json().catch(() => null);
       if (res.ok) {
+        announceCreditsUsed(d?.creditsUsed, d?.creditsBalance);
         fetchPosts();
         if (expandedWebsiteId) fetchWebsiteBlogs(expandedWebsiteId);
         setShowReader(null);
+      } else if (d && typeof d.creditsRequired === 'number' && typeof d.balance === 'number') {
+        notifyCreditsChanged({ balance: d.balance });
+        toast.error(`Not enough credits — a blog costs ${d.creditsRequired} credits and your balance is ${d.balance}. Top up or wait for next month's credit grant.`);
       } else {
-        const d = await res.json().catch(() => null);
-        alert((d && d.error) || 'Regeneration failed — please try again.');
+        toast.error((d && d.error) || 'Regeneration failed — please try again.');
       }
     } catch (e) { console.error(e); }
     setRegenerating(null);
@@ -1129,10 +1162,13 @@ export default function BlogPage() {
                         </>
                       ) : (
                         <>
-                          <Star className="w-4 h-4" /> Generate SEO Blog Post
+                          <Star className="w-4 h-4" /> Generate SEO Blog Post · {BLOG_CREDIT_COST} credits
                         </>
                       )}
                     </button>
+                    {!generating && (
+                      <p className="text-[11px] text-gray-500 text-center -mt-1">Uses {BLOG_CREDIT_COST} credits from your monthly wallet. You are only charged if the blog is created.</p>
+                    )}
 
                     {generating && (
                       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}

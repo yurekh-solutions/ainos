@@ -131,21 +131,21 @@ const FINANCE_PLANS: PlanDef[] = [
   {
     tier: 'starter', name: 'Starter',
     monthlyUsd: 9, annualUsd: 90,
-    creditsIncluded: 500,
-    features: ['Invoicing & Quotes', 'Expenses Tracking', 'GST Reports', 'PDF Download', 'Payment Reminders', '500 credits/mo'],
+    creditsIncluded: 3000,
+    features: ['Invoicing & Quotes', 'Expenses Tracking', 'GST Reports', 'PDF Download', 'Payment Reminders', '3,000 credits/mo'],
   },
   {
     tier: 'professional', name: 'Professional',
     monthlyUsd: 29, annualUsd: 290,
-    creditsIncluded: 2000,
+    creditsIncluded: 3000,
     popular: true,
-    features: ['Everything in Starter', 'Payment Recovery Agent', 'Bank Reconciliation', 'Tally Export', 'Multi-currency', '2,000 credits/mo', 'Priority Support'],
+    features: ['Everything in Starter', 'Payment Recovery Agent', 'Bank Reconciliation', 'Tally Export', 'Multi-currency', '3,000 credits/mo', 'Priority Support'],
   },
   {
     tier: 'enterprise', name: 'Enterprise',
     monthlyUsd: 79, annualUsd: 790,
-    creditsIncluded: 10000,
-    features: ['Everything in Professional', 'Multi-branch Support', 'Custom GST Reports', 'API Access', 'Dedicated Manager', '10,000 credits/mo'],
+    creditsIncluded: 3000,
+    features: ['Everything in Professional', 'Multi-branch Support', 'Custom GST Reports', 'API Access', 'Dedicated Manager', '3,000 credits/mo'],
   },
 ];
 
@@ -153,21 +153,21 @@ const MARKETING_PLANS: PlanDef[] = [
   {
     tier: 'starter', name: 'Starter',
     monthlyUsd: 12, annualUsd: 120,
-    creditsIncluded: 300,
-    features: ['AI Blog Generator', 'Email Campaigns', 'SEO Audit', 'Social Captions', 'Invitations', '300 credits/mo'],
+    creditsIncluded: 3000,
+    features: ['AI Blog Generator', 'Email Campaigns', 'SEO Audit', 'Social Captions', 'Invitations', '3,000 credits/mo'],
   },
   {
     tier: 'professional', name: 'Professional',
     monthlyUsd: 39, annualUsd: 390,
-    creditsIncluded: 1500,
+    creditsIncluded: 3000,
     popular: true,
-    features: ['Everything in Starter', 'Competitor Analysis', 'Content Ideas', '1,500 credits/mo', 'Priority Support'],
+    features: ['Everything in Starter', 'Competitor Analysis', 'Content Ideas', '3,000 credits/mo', 'Priority Support'],
   },
   {
     tier: 'enterprise', name: 'Enterprise',
     monthlyUsd: 99, annualUsd: 990,
-    creditsIncluded: 8000,
-    features: ['Everything in Professional', 'White-label Reports', 'API Access', 'Custom Integrations', 'Dedicated Manager', '8,000 credits/mo'],
+    creditsIncluded: 3000,
+    features: ['Everything in Professional', 'White-label Reports', 'API Access', 'Custom Integrations', 'Dedicated Manager', '3,000 credits/mo'],
   },
 ];
 
@@ -175,24 +175,24 @@ const COMBO_PLANS: ComboDef[] = [
   {
     tier: 'starter', name: 'Starter Combo',
     monthlyUsd: 17, annualUsd: 170,
-    creditsIncluded: 800,
+    creditsIncluded: 3000,
     modules: ['Finance Starter', 'Marketing Starter'],
-    features: ['All Finance Starter features', 'All Marketing Starter features', '800 credits/mo', 'Save $4/mo vs separate'],
+    features: ['All Finance Starter features', 'All Marketing Starter features', '3,000 credits/mo', 'Save $4/mo vs separate'],
   },
   {
     tier: 'professional', name: 'Pro Combo',
     monthlyUsd: 55, annualUsd: 550,
-    creditsIncluded: 3500,
+    creditsIncluded: 3000,
     modules: ['Finance Professional', 'Marketing Professional'],
     popular: true,
-    features: ['All Finance Professional features', 'All Marketing Professional features', '3,500 credits/mo', 'Save $13/mo vs separate'],
+    features: ['All Finance Professional features', 'All Marketing Professional features', '3,000 credits/mo', 'Save $13/mo vs separate'],
   },
   {
     tier: 'enterprise', name: 'Enterprise Combo',
     monthlyUsd: 149, annualUsd: 1490,
-    creditsIncluded: 18000,
+    creditsIncluded: 3000,
     modules: ['Finance Enterprise', 'Marketing Enterprise'],
-    features: ['All Finance Enterprise features', 'All Marketing Enterprise features', '18,000 credits/mo', 'Save $28/mo vs separate'],
+    features: ['All Finance Enterprise features', 'All Marketing Enterprise features', '3,000 credits/mo', 'Save $28/mo vs separate'],
   },
 ];
 

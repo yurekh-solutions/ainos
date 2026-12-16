@@ -14,6 +14,10 @@ export async function GET(req: NextRequest) {
     }
 
     const balance = await getCreditBalance(user.companyId);
+    // The top-bar pill only needs the number; skip the ledger query for it.
+    if (req.nextUrl.searchParams.get('balanceOnly') === '1') {
+      return NextResponse.json({ balance });
+    }
     const history = await getCreditHistory(user.companyId);
 
     return NextResponse.json({ balance, history });
