@@ -6,6 +6,7 @@ import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
 import { sendEmail } from '@/lib/email';
+import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 90);
 
@@ -40,7 +41,11 @@ const aiGate = new Semaphore(GENERATION_CONCURRENCY);
 // The post goes live on client sites on its scheduled date (publishedAt is
 // the go-live time). Writing ahead never changes that date.
 // Shared by the daily cron (auto-generate) and the on-demand "Generate Now" endpoint.
-export async function generateScheduleNow(scheduleId: string, opts?: { force?: boolean }): Promise<{ status: string; blogPostId?: string; reason?: string; already?: boolean; liveAt?: string }> {
+// Every article costs the same 25 credits in the company wallet, whether it is
+// written by the calendar, "Generate Now" or a manual generate. Callers that
+// already assert and charge the run themselves (the regenerate route) pass
+// skipCreditCharge so the run is billed once.
+export async function generateScheduleNow(scheduleId: string, opts?: { force?: boolean; skipCreditCharge?: boolean }): Promise<{ status: string; blogPostId?: string; reason?: string; already?: boolean; liveAt?: string; creditsUsed?: number; creditsBalance?: number | null; insufficientCredits?: boolean }> {
   const schedule = await prisma.blogSchedule.findUnique({
     where: { id: scheduleId },
     include: {
@@ -68,6 +73,19 @@ export async function generateScheduleNow(scheduleId: string, opts?: { force?: b
   }
   if (future && opts?.force && targets.some(t => t !== 'ainos')) {
     return { status: 'pending', reason: 'External publishing waits until the scheduled time' };
+  }
+
+  // Affordability check before any AI work starts, so an empty wallet never
+  // burns a provider call or marks the row as generating.
+  if (!opts?.skipCreditCharge && schedule.companyId) {
+    const affordable = await assertToolCredits(schedule.companyId, 'ai-blog-generate');
+    if (!affordable.ok) {
+      return {
+        status: 'pending',
+        insufficientCredits: true,
+        reason: `Not enough credits — a blog costs ${affordable.cost} credits and your balance is ${affordable.balance}. Top up or wait for next month's credit grant.`,
+      };
+    }
   }
 
   try {
@@ -413,6 +431,18 @@ WRITING INSTRUCTIONS:
       }
       return post;
     }, { timeout: 15_000 });
+
+    // Billed only after the article exists — failed or rejected drafts stay uncharged.
+    let creditsUsed: number | undefined;
+    let creditsBalance: number | null | undefined;
+    if (!opts?.skipCreditCharge && schedule.companyId) {
+      const charge = await chargeToolRun(schedule.companyId, 'ai-blog-generate', 'Scheduled blog article');
+      if (charge.ok) {
+        creditsUsed = charge.cost;
+        creditsBalance = charge.balance;
+      }
+    }
+
     const liveDate = goLive.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     const notice = liveLater
       ? { title: 'Blog ready', text: `"${blogPost.title}" is written and scheduled for ${liveDate}.${siteLive ? '' : ' Add the embed code so visitors can see it on your website.'}` }
@@ -497,7 +527,7 @@ WRITING INSTRUCTIONS:
       });
     }
 
-    return { status: 'published', blogPostId: blogPost.id, liveAt: goLive.toISOString() };
+    return { status: 'published', blogPostId: blogPost.id, liveAt: goLive.toISOString(), ...(creditsUsed !== undefined ? { creditsUsed, creditsBalance } : {}) };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     console.error(`[blog-gen] schedule ${scheduleId}:`, message);
