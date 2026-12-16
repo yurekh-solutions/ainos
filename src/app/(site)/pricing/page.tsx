@@ -20,12 +20,12 @@ import { CHANGE_PLAN, CREDITS, CUSTOM_PLAN, PER_TOOL, PRICING, TRIAL } from '@/l
 export const metadata: Metadata = pageMetadata({
   title: 'Pricing — AINOS One, Single Workspaces and AI Studio',
   description:
-    'AINOS pricing: AINOS One includes every app and AI Studio in one subscription, or single workspaces from ₹499 per seat per month in India. 14-day trial.',
+    'AINOS pricing: AINOS One includes every app and AI Studio for ₹2,999 per month in India, and every single suite is ₹2,999 per seat per month. 14-day trial.',
   path: '/pricing',
   keywords: ['AINOS pricing', 'agentic business suite pricing', 'business software price India', 'GST billing software pricing', 'ERP subscription India', 'CRM price per month', 'accounting software per seat pricing', 'individual business app pricing'],
 });
 
-const ONE_PRICE = 3999;
+const ONE_PRICE = 2999;
 const TRIAL_DAYS = 14;
 
 const COMPARISON = [
@@ -192,13 +192,13 @@ export default function PricingPage() {
           <SectionHeading
             eyebrow="Single tools"
             title="Need one workspace first?"
-            description="Every workspace is available on its own, priced per seat per month in your currency — ₹499 to ₹1,499 in India. Annual billing charges 10 months for the year, and the 14-day trial opens whichever workspace you pick."
+            description="Every suite is available on its own at ₹2,999 per seat per month in India, the same monthly price as the full AINOS One suite. Annual billing charges 10 months for the year, and the 14-day trial opens whichever suite you pick."
           />
           <WorkspacePricingGrid />
           <p className="mt-6 text-sm leading-relaxed text-gray-600">
             AI actions are metered in credits: 1 credit = $0.01, with top-up packs from $1.50 for 100 credits to $60 for
-            10,000 credits. AINOS One includes every workspace above, so the full suite stays the best value for teams
-            using three or more.
+            10,000 credits. AINOS One includes every workspace above for the same ₹2,999 a month, so the full suite
+            carries the best value for any team.
           </p>
         </div>
       </section>

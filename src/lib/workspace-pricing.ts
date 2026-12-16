@@ -27,26 +27,24 @@ export const ANNUAL_MONTHS_CHARGED = 10;
 
 /** Curated workspace menu. Every key MUST be a real vertical key.
  *
- * India price points follow the local market (Zoho Books ₹749–₹2,999 per org,
- * Zoho CRM ₹800+ per user, Vyapar ₹3,399+ per YEAR), so the entry rungs stay
- * reachable for Indian SMBs while AINOS One (₹3,999 flat for the whole team)
- * remains the better deal from roughly four seats upwards.
+ * India pricing is flat: every individual suite is ₹2,999 per seat per month,
+ * the same monthly figure as AINOS One for the whole team. The USD price
+ * points are unchanged for other markets.
  */
 export const WORKSPACE_OFFERINGS: WorkspaceOffering[] = [
-  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29, monthlyInr: 999 },
-  { key: 'supply', label: 'AINOS Supply Chain', monthlyUsd: 25, monthlyInr: 799 },
-  { key: 'people', label: 'AINOS People', monthlyUsd: 20, monthlyInr: 799 },
-  { key: 'support', label: 'AINOS Support', monthlyUsd: 18, monthlyInr: 599 },
-  { key: 'workspace', label: 'AINOS Workspace', monthlyUsd: 15, monthlyInr: 499 },
-  { key: 'finance', label: 'AINOS Finance', monthlyUsd: 39, monthlyInr: 1299 },
-  { key: 'billing', label: 'AINOS Accounting', monthlyUsd: 29, monthlyInr: 999 },
-  // Launch offer (temporary): Marketing sells for ₹1 so the whole module can be
-  // tried end to end. List price to restore: monthlyUsd 45 / monthlyInr 1499.
-  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 1, monthlyInr: 1 },
-  { key: 'ecommerce', label: 'AINOS eCommerce', monthlyUsd: 29, monthlyInr: 999 },
-  { key: 'pos', label: 'AINOS Point of Sale', monthlyUsd: 15, monthlyInr: 499 },
-  { key: 'manufacturing', label: 'AINOS Manufacturing', monthlyUsd: 32, monthlyInr: 1499 },
-  { key: 'operations', label: 'AINOS Operations', monthlyUsd: 22, monthlyInr: 599 },
+  { key: 'crm', label: 'AINOS CRM', monthlyUsd: 29, monthlyInr: 2999 },
+  { key: 'supply', label: 'AINOS Supply Chain', monthlyUsd: 25, monthlyInr: 2999 },
+  { key: 'people', label: 'AINOS People', monthlyUsd: 20, monthlyInr: 2999 },
+  { key: 'support', label: 'AINOS Support', monthlyUsd: 18, monthlyInr: 2999 },
+  { key: 'workspace', label: 'AINOS Workspace', monthlyUsd: 15, monthlyInr: 2999 },
+  { key: 'finance', label: 'AINOS Finance', monthlyUsd: 39, monthlyInr: 2999 },
+  { key: 'billing', label: 'AINOS Accounting', monthlyUsd: 29, monthlyInr: 2999 },
+  // Marketing keeps its existing USD entry price; India is the flat suite price.
+  { key: 'marketing', label: 'AINOS Marketing', monthlyUsd: 1, monthlyInr: 2999 },
+  { key: 'ecommerce', label: 'AINOS eCommerce', monthlyUsd: 29, monthlyInr: 2999 },
+  { key: 'pos', label: 'AINOS Point of Sale', monthlyUsd: 15, monthlyInr: 2999 },
+  { key: 'manufacturing', label: 'AINOS Manufacturing', monthlyUsd: 32, monthlyInr: 2999 },
+  { key: 'operations', label: 'AINOS Operations', monthlyUsd: 22, monthlyInr: 2999 },
 ];
 
 export function getWorkspaceOffering(key: string): WorkspaceOffering | null {

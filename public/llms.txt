@@ -66,7 +66,7 @@ Every public URL, in order: https://ainossuite.com/sitemap.xml
 
 ## Pricing and evaluation
 
-- [Pricing](https://ainossuite.com/pricing): AINOS One (full app set) is INR 3,999 per month; individual apps start at INR 799 per month; AI Studio is INR 1,499 per month. New companies can start a 14-day AINOS One trial.
+- [Pricing](https://ainossuite.com/pricing): AINOS One (full app set) is INR 2,999 per month in India and every individual suite is INR 2,999 per seat per month. New companies can start a 14-day AINOS One trial.
 - [Integrations](https://ainossuite.com/integrations): Tally, payments, GST lookup, email.
 - [Security](https://ainossuite.com/security): access control, HTTPS, company-scoped data, exports, AI review, hosting.
 - [Book a walkthrough](https://ainossuite.com/demo): guided product tour.

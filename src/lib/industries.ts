@@ -367,7 +367,7 @@ export const INDUSTRIES: Industry[] = [
       {
         question: 'Do we have to buy the whole suite on day one?',
         answer:
-          'No — and you do not need to. AINOS One at ₹3,999 per month includes every app and AI Studio, so departments work on one connected set of records from day one.',
+          'No — and you do not need to. AINOS One at ₹2,999 per month includes every app and AI Studio, so departments work on one connected set of records from day one.',
       },
       {
         question: 'Can we start with one person and add the team later?',

@@ -24,7 +24,7 @@ const WHICH_APPS: FaqItem = {
 const INDIVIDUAL_APPS: FaqItem = {
   question: 'Can I choose individual apps instead of the full suite?',
   answer:
-    'Yes. Workspaces such as CRM, Finance, Accounting, People, Marketing and Point of Sale can be subscribed to separately — ₹499 to ₹1,499 per seat per month in India, $15 to $45 elsewhere. AINOS One remains the complete option: every app and AI Studio in one subscription, priced in your local currency.',
+    'Yes. Workspaces such as CRM, Finance, Accounting, People, Marketing and Point of Sale can be subscribed to separately — ₹2,999 per seat per month in India, $15 to $45 elsewhere. AINOS One remains the complete option: every app and AI Studio in one subscription for ₹2,999 per month in India, priced in your local currency elsewhere.',
 };
 
 const TALLY_IMPORT: FaqItem = {
@@ -126,7 +126,7 @@ export const PRICING: FaqItem = {
 export const PER_TOOL: FaqItem = {
   question: 'Can I buy a single tool instead of the full suite?',
   answer:
-    'Yes. Workspaces such as CRM, Finance, Accounting, People and Marketing are available individually — ₹499 to ₹1,499 per seat per month in India, $15 to $45 per seat per month elsewhere — with annual billing charging 10 months for the year. AI actions consume credits, and top-up packs start at $1.50 for 100 credits. AINOS One still includes every app and AI Studio in one subscription.',
+    'Yes. Workspaces such as CRM, Finance, Accounting, People and Marketing are available individually — ₹2,999 per seat per month in India, $15 to $45 per seat per month elsewhere — with annual billing charging 10 months for the year. AI actions consume credits, and top-up packs start at $1.50 for 100 credits. AINOS One still includes every app and AI Studio in one subscription for ₹2,999 per month in India.',
 };
 
 export const CREDITS: FaqItem = {

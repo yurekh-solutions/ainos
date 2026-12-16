@@ -12,7 +12,7 @@ export type CountryPricing = {
 };
 
 export const COUNTRY_PRICING: CountryPricing[] = [
-  { code: 'IN', flag: 'in', name: 'India', currency: 'INR', symbol: '₹', locale: 'en-IN', price: 3999 },
+  { code: 'IN', flag: 'in', name: 'India', currency: 'INR', symbol: '₹', locale: 'en-IN', price: 2999 },
   { code: 'US', flag: 'us', name: 'United States', currency: 'USD', symbol: '$', locale: 'en-US', price: 49 },
   { code: 'GB', flag: 'gb', name: 'United Kingdom', currency: 'GBP', symbol: '£', locale: 'en-GB', price: 39 },
   { code: 'EU', flag: 'eu', name: 'European Union', currency: 'EUR', symbol: '€', locale: 'en-IE', price: 45 },
@@ -60,7 +60,7 @@ export function billingCountryForCompany(
   return byCurrency ? byCurrency.code : DEFAULT_COUNTRY_CODE;
 }
 
-// "₹3,999" / "$49" / "AED 179" — no decimals on a marketing price point.
+// "₹2,999" / "$49" / "AED 179" — no decimals on a marketing price point.
 export function formatOnePrice(country: CountryPricing): string {
   return `${country.symbol}${country.price.toLocaleString(country.locale)}`;
 }

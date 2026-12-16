@@ -293,7 +293,7 @@ const ORG_JSON_LD = {
         {
           "@type": "Offer",
           name: "AINOS One — full app set",
-          price: "3999",
+          price: "2999",
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/pricing`,

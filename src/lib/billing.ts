@@ -289,7 +289,7 @@ export const ONE_BUNDLE = {
   key: 'one' as const,
   name: 'AINOS One',
   tagline: 'Every app. One price. The complete business OS.',
-  priceInr: 3999,
+  priceInr: 2999,
   apps: ALL_APP_KEYS,
 };
 

@@ -252,7 +252,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'How much does AINOS Business Suite cost?',
     answer:
-      'AINOS One, the full suite, is ₹3,999 per month and includes every app and AI Studio. New companies can start a 14-day AINOS One trial.',
+      'AINOS One, the full suite, is ₹2,999 per month and includes every app and AI Studio. Every individual suite is also ₹2,999 per seat per month. New companies can start a 14-day AINOS One trial.',
   },
   {
     question: 'Can I buy one module instead of the whole suite?',
