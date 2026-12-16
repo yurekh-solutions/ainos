@@ -16,8 +16,8 @@ interface Template {
   previewImage?: string;
   language: string;
   hasVideo: boolean;
-  price: number;
-  videoPrice: number;
+  price?: number;
+  videoPrice?: number;
   recommendedColor?: string;
   sampleText?: Record<string, string>;
 }
@@ -89,8 +89,8 @@ const TemplateCard = memo(({ template, index = 0, favourite = false, onToggleFav
               </p>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="text-[11px] font-bold text-[#800020] leading-tight">₹{template.price || 49}</p>
-              <p className="text-[9px] text-gray-400 leading-tight">video ₹{template.videoPrice || 99}</p>
+              <p className="text-[10px] font-semibold text-[#800020] leading-tight">Included</p>
+              <p className="text-[9px] text-gray-400 leading-tight">in your plan</p>
             </div>
           </div>
           {/* Color dots */}
@@ -102,7 +102,7 @@ const TemplateCard = memo(({ template, index = 0, favourite = false, onToggleFav
                 style={{ backgroundColor: color }}
               />
             ))}
-            <span className="ml-auto text-[9px] text-gray-400 uppercase tracking-wider">Image + Video</span>
+            <span className="ml-auto text-[9px] text-gray-400 uppercase tracking-wider">Image · PDF · Video</span>
           </div>
         </div>
       </Link>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NextImage from 'next/image';
 import {
-  Upload, Star, Copy, Check, CheckCircle2, AlertCircle, Share2, MessageCircle, Instagram, Youtube, Linkedin, Twitter, Facebook, Video, Hash, Workflow, TrendingUp, Loader2, X, RefreshCw, Image as ImageIcon, Camera, Film, Globe, Eye } from 'lucide-react';
+  Upload, Star, Copy, Check, CheckCircle2, AlertCircle, Share2, MessageCircle, Instagram, Youtube, Linkedin, Twitter, Facebook, Video, Hash, Workflow, TrendingUp, Loader2, X, RefreshCw, Image as ImageIcon, Camera, Film, Globe, Eye, CalendarClock, Trash2, Bookmark, Clock } from 'lucide-react';
 
 // Resize an image File down to max 768px on the long edge and re-encode as JPEG
 // at quality 0.7. Without this, big phone photos (3-8 MB) blow past Groq's
@@ -49,6 +49,35 @@ interface GeneratedContent {
   generalTips: string[];
 }
 
+interface SavedPost {
+  id: string;
+  topic: string;
+  tone?: string | null;
+  language: string;
+  platforms: PlatformCaption[];
+  generalTips?: string[] | null;
+  imageAnalysis?: string | null;
+  status: 'saved' | 'scheduled' | 'posted' | string;
+  scheduledAt?: string | null;
+  postedAt?: string | null;
+  createdAt: string;
+}
+
+// Local datetime value for a "datetime-local" input, rounded to the next hour
+function defaultScheduleValue(): string {
+  const d = new Date(Date.now() + 60 * 60 * 1000);
+  d.setMinutes(0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatWhen(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
 const platformConfig: Record<string, { icon: typeof Instagram; color: string; bgColor: string; maxChars: number; label: string }> = {
   instagram: { icon: Instagram, color: 'text-pink-600', bgColor: 'bg-pink-50 border-pink-200', maxChars: 2200, label: 'Instagram' },
   tiktok: { icon: Video, color: 'text-gray-900', bgColor: 'bg-gray-100 border-gray-300', maxChars: 300, label: 'TikTok' },
@@ -74,6 +103,26 @@ export default function SocialMediaPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [scanInfo, setScanInfo] = useState<{ niche?: string; mood?: string; detectedObjects?: string[] } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [savedPosts, setSavedPosts] = useState<SavedPost[]>([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [currentPlanId, setCurrentPlanId] = useState<string | null>(null);
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [savingPost, setSavingPost] = useState(false);
+
+  useEffect(() => {
+    setScheduleDate(defaultScheduleValue());
+    (async () => {
+      try {
+        const res = await fetch('/api/social-caption/posts');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.posts)) setSavedPosts(data.posts);
+        }
+      } catch { /* keep empty */ }
+      finally { setPostsLoading(false); }
+    })();
+  }, []);
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
@@ -293,8 +342,9 @@ export default function SocialMediaPage() {
           showToast('AI returned no captions — please regenerate', 'error');
         } else {
           setSelectedHooks({});
+          setCurrentPlanId(null);
           setGenerated(data);
-          showToast('Captions generated successfully!');
+          showToast('Captions generated!');
         }
       } else {
         const err = await res.json().catch(() => ({ error: 'Failed' }));
@@ -399,6 +449,115 @@ export default function SocialMediaPage() {
 
   const getFullLength = (p: PlatformCaption) => getFullCaption(p).length;
 
+  // Keep the saved list in sync after any create / update
+  const applyPostUpdate = (post: SavedPost) => {
+    setSavedPosts(prev => {
+      const idx = prev.findIndex(p => p.id === post.id);
+      if (idx === -1) return [post, ...prev];
+      const next = [...prev];
+      next[idx] = post;
+      return next;
+    });
+  };
+
+  const saveCurrentPost = async (status: 'saved' | 'scheduled') => {
+    if (!generated) return;
+    if (status === 'scheduled' && !scheduleDate) {
+      showToast('Pick a date and time to schedule this post', 'error');
+      return;
+    }
+    setSavingPost(true);
+    try {
+      const payload = {
+        topic: generated.topic || topic.trim() || 'Untitled post',
+        tone,
+        language,
+        platforms: generated.platforms,
+        generalTips: generated.generalTips,
+        imageAnalysis: generated.imageAnalysis,
+        status,
+        scheduledAt: status === 'scheduled' ? new Date(scheduleDate).toISOString() : null,
+      };
+      const url = currentPlanId ? `/api/social-caption/posts?id=${encodeURIComponent(currentPlanId)}` : '/api/social-caption/posts';
+      const res = await fetch(url, {
+        method: currentPlanId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.post) {
+        showToast(data.error || 'Could not save post', 'error');
+        return;
+      }
+      applyPostUpdate(data.post);
+      setCurrentPlanId(data.post.id);
+      showToast(status === 'scheduled' ? 'Post scheduled!' : 'Post saved!');
+    } catch {
+      showToast('Could not save post — please try again', 'error');
+    } finally {
+      setSavingPost(false);
+    }
+  };
+
+  const updatePostStatus = async (post: SavedPost, status: 'saved' | 'scheduled' | 'posted', scheduledAt?: string) => {
+    try {
+      const res = await fetch(`/api/social-caption/posts?id=${encodeURIComponent(post.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, scheduledAt }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.post) {
+        showToast(data.error || 'Could not update post', 'error');
+        return;
+      }
+      applyPostUpdate(data.post);
+      showToast(status === 'posted' ? 'Marked as posted' : status === 'scheduled' ? 'Schedule updated' : 'Moved to saved');
+    } catch {
+      showToast('Could not update post', 'error');
+    }
+  };
+
+  const deletePost = async (id: string) => {
+    try {
+      const res = await fetch(`/api/social-caption/posts?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Could not delete post', 'error');
+        return;
+      }
+      setSavedPosts(prev => prev.filter(p => p.id !== id));
+      if (currentPlanId === id) setCurrentPlanId(null);
+      showToast('Post deleted');
+    } catch {
+      showToast('Could not delete post', 'error');
+    }
+  };
+
+  const openSavedPost = (post: SavedPost) => {
+    setGenerated({
+      topic: post.topic,
+      imageAnalysis: post.imageAnalysis || undefined,
+      platforms: Array.isArray(post.platforms) ? post.platforms : [],
+      generalTips: Array.isArray(post.generalTips) ? post.generalTips : [],
+    });
+    setTopic(post.topic);
+    setSelectedHooks({});
+    setCurrentPlanId(post.id);
+    if (post.scheduledAt) {
+      const d = new Date(post.scheduledAt);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      setScheduleDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+    }
+    setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
+  const statusStyle: Record<string, string> = {
+    saved: 'bg-gray-100 text-gray-600',
+    scheduled: 'bg-purple-100 text-purple-700',
+    posted: 'bg-emerald-100 text-emerald-700',
+  };
+
   const tones = [
     { value: 'engaging', label: 'Engaging & Fun' },
     { value: 'professional', label: 'Professional' },
@@ -424,8 +583,8 @@ export default function SocialMediaPage() {
               <NextImage src="/ainos-alpha.png" alt="AINOS" width={28} height={28} className="w-6 h-6 sm:w-7 sm:h-7" priority />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight">Social Media Caption Generator</h1>
-              <p className="text-xs sm:text-sm mt-0.5 text-gray-600">Upload a reel or image. Get platform-optimized captions, hooks &amp; global hashtags.</p>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight">Social Media Captions</h1>
+              <p className="text-xs sm:text-sm mt-0.5 text-gray-600">Add a photo, reel or topic. Get ready-to-post captions for each platform.</p>
             </div>
           </div>
         </motion.div>
@@ -436,6 +595,10 @@ export default function SocialMediaPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Left: Inputs + Upload */}
             <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">1. What are you posting?</h2>
+                <p className="text-xs text-gray-500 mt-0.5">Upload a photo or reel, or just type a topic.</p>
+              </div>
               {/* Media Upload Area */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
@@ -589,8 +752,10 @@ export default function SocialMediaPage() {
 
             {/* Right: Platform Selection */}
             <div>
+              <h2 className="text-sm font-semibold text-gray-900">2. Where will you post?</h2>
+              <p className="text-xs text-gray-500 mt-0.5 mb-3">Pick the platforms you want captions for.</p>
               <label className="block text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-purple-500" /> Select Platforms
+                <Globe className="w-3.5 h-3.5 text-purple-500" /> Platforms
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(platformConfig).map(([key, config]) => {
@@ -613,14 +778,10 @@ export default function SocialMediaPage() {
                 })}
               </div>
 
-              {/* Global Reach Info */}
-              <div className="mt-4 bg-gradient-to-r from-violet-50 to-purple-50 rounded-xl p-4 border border-purple-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <Globe className="w-4 h-4 text-purple-600" />
-                  <p className="text-xs font-semibold text-purple-700">Global Reach Optimized</p>
-                </div>
-                <p className="text-[10px] text-purple-600/70 leading-relaxed">
-                  AI generates trending hashtags for USA, UK, India, UAE, Europe & more. Captions are optimized for global algorithm reach across all selected platforms.
+              {/* How it works note */}
+              <div className="mt-4 bg-gray-50 rounded-xl p-4 border border-gray-200">
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Each platform gets its own caption that fits the character limit, plus hook options and hashtags. You can save it or schedule it below the results.
                 </p>
               </div>
             </div>
@@ -640,14 +801,12 @@ export default function SocialMediaPage() {
               ) : generating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="truncate sm:hidden">Generating captions...</span>
-                  <span className="hidden sm:inline">AI is analyzing your media &amp; crafting viral captions...</span>
+                  <span className="truncate">Writing captions...</span>
                 </>
               ) : (
                 <>
                   <Star className="w-4 h-4 shrink-0" />
-                  <span className="truncate sm:hidden">Generate Viral Captions</span>
-                  <span className="hidden sm:inline">Generate Viral Captions with Global Hashtags</span>
+                  <span>3. Generate captions</span>
                 </>
               )}
             </button>
@@ -661,23 +820,14 @@ export default function SocialMediaPage() {
         {generating && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-purple-600/25 flex items-center justify-center">
-                <Star className="w-5 h-5 text-white animate-pulse" />
+                <Loader2 className="w-5 h-5 text-white animate-spin" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900">AI is working its magic...</p>
-                <p className="text-xs text-gray-500">Analyzing your content and crafting platform-specific captions</p>
+                <p className="text-sm font-semibold text-gray-900">Writing your captions...</p>
+                <p className="text-xs text-gray-500">One caption per platform, with hooks and hashtags</p>
               </div>
-            </div>
-            <div className="space-y-2">
-              {['Analyzing uploaded media with AI vision...', 'Detecting objects, mood & visual elements...', 'Researching trending hooks for each platform...', 'Writing optimized captions with viral CTAs...', 'Generating global trending hashtags...', 'Finalizing platform-specific formatting...'].map((step, i) => (
-                <motion.div key={step} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.6 }}
-                  className="flex items-center gap-2 text-xs text-gray-500">
-                  <div className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                  {step}
-                </motion.div>
-              ))}
             </div>
           </motion.div>
         )}
@@ -685,7 +835,7 @@ export default function SocialMediaPage() {
         {/* Generated Results */}
         <AnimatePresence>
           {generated && !generating && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
+            <motion.div ref={resultsRef} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
               {/* AI Vision Analysis — hidden per user request. To re-enable, replace this comment with the original block:
                   {generated?.imageAnalysis && (
                     <div className="...border-violet-200...">
@@ -710,7 +860,7 @@ export default function SocialMediaPage() {
                 <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200 p-4 sm:p-5 mb-4 sm:mb-6">
                   <div className="flex items-center gap-2 mb-3">
                     <TrendingUp className="w-4 h-4 text-amber-600" />
-                    <h3 className="text-sm font-bold text-amber-900">Pro Tips for Maximum Global Reach</h3>
+                    <h3 className="text-sm font-bold text-amber-900">Quick tips</h3>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {(generated.generalTips ?? []).map((tip, i) => (
@@ -793,7 +943,7 @@ export default function SocialMediaPage() {
                       {hashtags.length > 0 && (
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Global Hashtags</p>
+                            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Hashtags</p>
                             <button onClick={() => handleCopy(`${p.platform}-hashtags`, hashtags.join(' '))}
                               className="p-1 rounded-md hover:bg-white/70 transition-colors"
                               aria-label={`Copy ${config.label} hashtags only`} title="Copy hashtags only">
@@ -827,6 +977,37 @@ export default function SocialMediaPage() {
                 })}
               </div>
 
+              {/* Save or schedule */}
+              <div className="mt-6 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+                  <div className="flex items-center gap-2">
+                    <CalendarClock className="w-4 h-4 text-purple-600" />
+                    <h3 className="text-sm font-semibold text-gray-900">Save or schedule this post</h3>
+                  </div>
+                  {currentPlanId && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Saved to your account</span>
+                  )}
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="datetime-local"
+                    value={scheduleDate}
+                    onChange={e => setScheduleDate(e.target.value)}
+                    aria-label="Schedule date and time"
+                    className="flex-1 px-3 py-2.5 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                  />
+                  <button onClick={() => saveCurrentPost('scheduled')} disabled={savingPost}
+                    className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors">
+                    {savingPost ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />} Schedule post
+                  </button>
+                  <button onClick={() => saveCurrentPost('saved')} disabled={savingPost}
+                    className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors">
+                    <Bookmark className="w-4 h-4" /> Save for later
+                  </button>
+                </div>
+                <p className="text-[11px] text-gray-500 mt-2">Scheduling saves the captions with a reminder date; you post them from your own apps. Reopen or reschedule any time from Saved &amp; scheduled below.</p>
+              </div>
+
               {/* Regenerate */}
               <div className="mt-6 flex justify-center">
                 <button onClick={handleGenerate}
@@ -838,6 +1019,69 @@ export default function SocialMediaPage() {
           )}
         </AnimatePresence>
 
+        {/* Saved & scheduled */}
+        {!postsLoading && savedPosts.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 sm:mt-8">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base sm:text-lg font-bold text-gray-900">Saved &amp; scheduled</h2>
+              <span className="text-xs text-gray-500">{savedPosts.length} {savedPosts.length === 1 ? 'post' : 'posts'}</span>
+            </div>
+            <div className="space-y-3">
+              {savedPosts.map(post => {
+                const platforms = Array.isArray(post.platforms) ? post.platforms : [];
+                const statusLabel = post.status === 'posted' ? 'Posted' : post.status === 'scheduled' ? 'Scheduled' : 'Saved';
+                return (
+                  <div key={post.id} className="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold text-gray-900 truncate max-w-full">{post.topic}</p>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusStyle[post.status] || statusStyle.saved}`}>{statusLabel}</span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap mt-1.5 text-[11px] text-gray-500">
+                        {post.status === 'scheduled' && post.scheduledAt && (
+                          <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {formatWhen(post.scheduledAt)}</span>
+                        )}
+                        {post.status === 'posted' && post.postedAt && (
+                          <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-500" /> Posted {formatWhen(post.postedAt)}</span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          {platforms.slice(0, 4).map(p => platformConfig[p.platform]?.label || p.platform).join(' · ')}
+                          {platforms.length > 4 ? ` +${platforms.length - 4}` : ''}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                      {post.status === 'scheduled' && post.scheduledAt && (
+                        <input
+                          type="datetime-local"
+                          value={(() => { const d = new Date(post.scheduledAt); const pad = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; })()}
+                          onChange={e => { if (e.target.value) updatePostStatus(post, 'scheduled', new Date(e.target.value).toISOString()); }}
+                          aria-label={`Reschedule ${post.topic}`}
+                          className="px-2.5 py-1.5 rounded-lg text-xs bg-gray-50 border border-gray-200 text-gray-700"
+                        />
+                      )}
+                      <button onClick={() => openSavedPost(post)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors">
+                        Open
+                      </button>
+                      {post.status !== 'posted' && (
+                        <button onClick={() => updatePostStatus(post, 'posted')}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                          Mark posted
+                        </button>
+                      )}
+                      <button onClick={() => deletePost(post.id)} aria-label={`Delete ${post.topic}`}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
         {/* Empty State */}
         {!generated && !generating && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -845,9 +1089,9 @@ export default function SocialMediaPage() {
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-100 to-purple-100 ring-1 ring-violet-200 flex items-center justify-center mx-auto mb-4">
               <NextImage src="/ainos-alpha.png" alt="AINOS" width={40} height={40} className="w-9 h-9" />
             </div>
-            <p className="text-base sm:text-lg font-semibold text-gray-900 mb-1">Ready to go viral?</p>
+            <p className="text-base sm:text-lg font-semibold text-gray-900 mb-1">What are you posting today?</p>
             <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto px-4">
-              Upload an image or video, then generate captions with global hashtags optimized for every platform. Or enter a topic for text-based captions.
+              Add a photo or reel, or type a topic above. You&apos;ll get a caption, hooks and hashtags for every platform you pick.
             </p>
             <div className="flex items-center justify-center gap-4 mt-6">
               {[Instagram, Video, Youtube, Linkedin, Twitter, Facebook].map((Icon, i) => (

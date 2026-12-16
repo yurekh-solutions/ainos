@@ -107,10 +107,10 @@ export const WORKSPACE_TOOL_BLURBS: Record<string, string> = {
   '/finance/debit-notes': 'Issue debit notes.',
   // Marketing
   '/marketing/campaigns': 'Design and send email campaigns.',
-  '/marketing/social-media': 'Plan and publish social posts.',
-  '/marketing/seo': 'Rank higher with SEO insights.',
-  '/marketing/blog': 'Generate blogs and content.',
-  '/marketing/invitations': 'Send event invitations.',
+  '/marketing/social-media': 'Generate captions, hooks and hashtags for 6 platforms.',
+  '/marketing/seo': 'Audit your site, find keywords and study competitors.',
+  '/marketing/blog': 'Write and auto-publish SEO blogs to your website.',
+  '/marketing/invitations': 'Create branded festival and event invitations.',
   // eCommerce
   '/ecommerce/stores': 'Connect and run your stores.',
   '/ecommerce/products': 'Sync your product catalog.',

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NextImage from 'next/image';
 import {
-  Search, Store, Users, BarChart3, CheckCircle, AlertCircle, Loader2, Star, FileText, Clock, Copy, Shield, Lightbulb, ChevronRight, TrendingUp } from 'lucide-react';
+  Search, Store, Users, BarChart3, CheckCircle, AlertCircle, Loader2, Star, FileText, Clock, Copy, Shield, Lightbulb, ChevronRight, TrendingUp, ExternalLink } from 'lucide-react';
 
 const tabs = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
@@ -123,6 +123,21 @@ export default function SEODashboardPage() {
     : null;
   const auditScore = typeof result?.score === 'number' ? result.score : null;
   const auditAI = (result?.aiSummary ?? null) as { summary?: string; priorities?: Array<{ title: string; why: string; how: string }> } | null;
+  const failedChecks = auditChecks ? auditChecks.filter(c => c.status !== 'ok') : [];
+  const passedChecks = auditChecks ? auditChecks.filter(c => c.status === 'ok') : [];
+
+  const copyAuditReport = () => {
+    if (!auditChecks) return;
+    const lines = [
+      `SEO Audit — ${String(result?.url ?? websiteUrl)}`,
+      `Score: ${auditScore ?? '—'}/100`,
+      '',
+      ...failedChecks.map(c => `[${c.status === 'error' ? 'Fix' : 'Improve'}] ${c.name}: ${c.message}${c.fix ? ` — ${c.fix}` : ''}`),
+      '',
+      `Passed (${passedChecks.length}): ${passedChecks.map(c => c.name).join(', ')}`,
+    ];
+    copyText(lines.join('\n'));
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 pt-4 pb-6 md:px-6 lg:px-8 lg:pb-8">
@@ -214,7 +229,7 @@ export default function SEODashboardPage() {
                     </span>
                     <h3 className="text-lg font-bold text-gray-900">Quick Actions</h3>
                   </div>
-                  <p className="text-sm text-gray-500 mb-4">Get started with essential SEO and content tools.</p>
+                  <p className="text-sm text-gray-500 mb-4">New here? Start with a Site Audit. Pick any tool below.</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {[
                       { label: 'Run Site Audit', desc: 'Analyze on-page SEO issues', icon: Shield, ring: 'bg-violet-50 text-violet-600 ring-violet-100', action: () => setActiveTab('audit') },
@@ -245,7 +260,17 @@ export default function SEODashboardPage() {
             {/* SITE AUDIT */}
             {activeTab === 'audit' && (
               <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Site Audit</h3>
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900">Site Audit</h3>
+                        <p className="text-xs text-gray-500 mt-0.5">We open your live website and check 15 things Google looks at. Takes about 10 seconds.</p>
+                      </div>
+                      {auditChecks && (
+                        <button onClick={copyAuditReport} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors">
+                          <Copy className="w-3.5 h-3.5" /> Copy report
+                        </button>
+                      )}
+                    </div>
                 <div className="flex flex-col sm:flex-row gap-2 mb-6">
                   <input value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} placeholder="https://yourwebsite.com"
                     className="w-full min-w-0 px-4 py-3 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5b21b6]/40 focus:border-[#5b21b6] transition-colors" />
@@ -286,25 +311,50 @@ export default function SEODashboardPage() {
                       </div>
                     </div>
                     <div className="space-y-3">
-                      {auditChecks.map((check, i) => (
-                        <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-gray-50">
-                          {check.status === 'ok'
-                            ? <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-                            : <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${check.status === 'error' ? 'text-red-500' : 'text-amber-500'}`} />}
+                      {failedChecks.length > 0 && (
+                        <p className="text-xs font-semibold text-gray-700 uppercase tracking-wider">Fix these first ({failedChecks.length})</p>
+                      )}
+                      {failedChecks.map((check, i) => (
+                        <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                          <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${check.status === 'error' ? 'text-red-500' : 'text-amber-500'}`} />
                           <div>
                             <p className="text-sm font-semibold text-gray-900">{check.name}</p>
                             <p className="text-xs text-gray-500">{check.message}</p>
-                            {check.status !== 'ok' && check.fix && (
+                            {check.fix && (
                               <p className="text-xs text-purple-700 mt-1"><span className="font-semibold">Fix:</span> {check.fix}</p>
                             )}
                           </div>
                         </div>
                       ))}
+                      {failedChecks.length === 0 && (
+                        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 font-medium">
+                          All 15 checks passed — your on-page SEO looks healthy.
+                        </div>
+                      )}
+                      {passedChecks.length > 0 && (
+                        <details className="rounded-xl bg-white border border-gray-100">
+                          <summary className="px-4 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between text-xs font-semibold text-gray-600">
+                            <span className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-emerald-500" /> Passed ({passedChecks.length})</span>
+                            <span className="text-gray-400">Show</span>
+                          </summary>
+                          <div className="px-4 pb-3 space-y-2">
+                            {passedChecks.map((check, i) => (
+                              <div key={i} className="flex items-start gap-2.5">
+                                <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                <div>
+                                  <p className="text-xs font-semibold text-gray-800">{check.name}</p>
+                                  <p className="text-[11px] text-gray-500">{check.message}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </div>
                 )}
                 {!auditChecks && !loading && (
-                  <p className="text-sm text-gray-500 text-center py-8">Enter your website URL to run a comprehensive SEO audit.</p>
+                  <p className="text-sm text-gray-500 text-center py-8">Enter your website URL above and press Run Audit.</p>
                 )}
               </div>
             )}
@@ -312,7 +362,8 @@ export default function SEODashboardPage() {
             {/* KEYWORDS */}
             {activeTab === 'keywords' && (
               <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Keyword Research</h3>
+                <h3 className="text-lg font-bold text-gray-900">Keyword Research</h3>
+                <p className="text-xs text-gray-500 mt-0.5 mb-4">Type a seed keyword. We pull live suggestions from Google and add AI keyword ideas around them.</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                   <input value={keyword} onChange={e => setKeyword(e.target.value)} placeholder="Enter seed keyword e.g. digital marketing"
                     className="w-full px-4 py-3 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5b21b6]/40 focus:border-[#5b21b6] transition-colors" />
@@ -322,31 +373,50 @@ export default function SEODashboardPage() {
                 <button onClick={researchKeywords} disabled={loading || !keyword.trim()}
                   className="w-full py-3 px-4 rounded-xl text-white text-sm font-semibold bg-[#5b21b6] hover:bg-[#4c1d95] shadow-lg shadow-[#4c1d95]/25 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b21b6]/50 transition-colors flex items-center justify-center gap-2 mb-6">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Star className="w-4 h-4" />}
-                  Find High-Value Keywords
+                  Find keywords
                 </button>
                 {Array.isArray(result?.keywords) && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {(result.keywords as Array<{ keyword: string; difficulty: string; volume: string; intent: string; cpc?: string; trend?: string }>).map((k, i) => (
-                      <div key={i} className="p-4 rounded-xl bg-gray-50 border border-gray-100">
-                        <div className="flex items-center justify-between mb-2">
-                          <p className="text-sm font-semibold text-gray-900 min-w-0 break-words">{k.keyword}</p>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                            k.difficulty === 'Low' ? 'bg-emerald-100 text-emerald-700' : k.difficulty === 'Medium' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
-                          }`}>{k.difficulty}</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-                          <span>Vol: {k.volume}</span>
-                          <span>Intent: {k.intent}</span>
-                          {k.cpc && <span>CPC: {k.cpc}</span>}
-                          {k.trend && (
-                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
-                              k.trend === 'trending' ? 'bg-emerald-100 text-emerald-700' : k.trend === 'seasonal' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
-                            }`}>{k.trend}</span>
-                          )}
-                        </div>
+                  <>
+                    {typeof result?.dataNote === 'string' && (
+                      <div className="mb-4 p-3 rounded-xl bg-blue-50 border border-blue-100 text-[11px] text-blue-800 leading-relaxed">
+                        {result.dataNote as string}
                       </div>
-                    ))}
-                  </div>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {(result.keywords as Array<{ keyword: string; difficulty: string; volume: string; intent: string; cpc?: string; trend?: string; source?: string }>).map((k, i) => (
+                        <div key={i} className="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <p className="text-sm font-semibold text-gray-900 min-w-0 break-words">{k.keyword}</p>
+                            <button onClick={() => copyText(k.keyword)} aria-label={`Copy ${k.keyword}`} className="p-1 rounded-md hover:bg-white transition-colors shrink-0">
+                              <Copy className="w-3.5 h-3.5 text-gray-400" />
+                            </button>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                            {k.source === 'google-live' ? (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700">Live Google suggestion</span>
+                            ) : (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-gray-200 text-gray-600">AI idea · rough estimate</span>
+                            )}
+                            {k.difficulty && k.difficulty !== '—' && (
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                                k.difficulty === 'Low' ? 'bg-emerald-100 text-emerald-700' : k.difficulty === 'Medium' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
+                              }`}>{k.difficulty}</span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                            {k.volume && k.volume !== '—' && <span>Demand: {k.volume}</span>}
+                            <span>Intent: {k.intent}</span>
+                            {k.cpc && k.cpc !== '—' && <span>CPC: {k.cpc}</span>}
+                            {k.trend && k.trend !== 'live' && (
+                              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
+                                k.trend === 'trending' ? 'bg-emerald-100 text-emerald-700' : k.trend === 'seasonal' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                              }`}>{k.trend}</span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -354,7 +424,8 @@ export default function SEODashboardPage() {
             {/* COMPETITORS */}
             {activeTab === 'competitors' && (
               <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Competitor Analysis</h3>
+                <h3 className="text-lg font-bold text-gray-900">Competitor Analysis</h3>
+                <p className="text-xs text-gray-500 mt-0.5 mb-4">We read both websites live and compare what they do better and where you can win.</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                   <input value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} placeholder="Your website URL"
                     className="w-full px-4 py-3 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5b21b6]/40 focus:border-[#5b21b6] transition-colors" />
@@ -398,7 +469,8 @@ export default function SEODashboardPage() {
             {/* CONTENT IDEAS */}
             {activeTab === 'content' && (
               <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">AI Content Ideas</h3>
+                <h3 className="text-lg font-bold text-gray-900">AI Content Ideas</h3>
+                <p className="text-xs text-gray-500 mt-0.5 mb-4">Get blog titles and outlines you can write next. Press “Write this blog” to send one to the Blog Agent.</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                   <input value={niche} onChange={e => setNiche(e.target.value)} placeholder="Your niche"
                     className="w-full px-4 py-3 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5b21b6]/40 focus:border-[#5b21b6] transition-colors" />
@@ -426,10 +498,16 @@ export default function SEODashboardPage() {
                         <ul className="text-xs text-gray-600 space-y-0.5">
                           {(idea.outline ?? []).map((o, j) => <li key={j}>• {o}</li>)}
                         </ul>
-                        <button onClick={() => copyText(`${idea.title}\n\nTarget keywords: ${(idea.keywords ?? []).join(', ')}\n\nOutline:\n${(idea.outline ?? []).map(o => `- ${o}`).join('\n')}`)}
-                          className="mt-2 flex items-center gap-1 text-[11px] font-medium text-purple-600 hover:text-purple-700">
-                          <Copy className="w-3 h-3" /> Copy idea brief
-                        </button>
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                          <button onClick={() => copyText(`${idea.title}\n\nTarget keywords: ${(idea.keywords ?? []).join(', ')}\n\nOutline:\n${(idea.outline ?? []).map(o => `- ${o}`).join('\n')}`)}
+                            className="flex items-center gap-1 text-[11px] font-medium text-purple-600 hover:text-purple-700">
+                            <Copy className="w-3 h-3" /> Copy idea brief
+                          </button>
+                          <a href={`/marketing/blog?topic=${encodeURIComponent(idea.title)}${(idea.keywords ?? []).length ? `&keywords=${encodeURIComponent((idea.keywords ?? []).join(', '))}` : ''}`}
+                            className="flex items-center gap-1 text-[11px] font-semibold text-white bg-[#5b21b6] hover:bg-[#4c1d95] px-2.5 py-1 rounded-lg transition-colors">
+                            <ExternalLink className="w-3 h-3" /> Write this blog
+                          </a>
+                        </div>
                       </div>
                     ))}
                   </div>

@@ -20,11 +20,11 @@ async function probe(origin: string, path: string): Promise<boolean> {
   try {
     const res = await fetch(`${origin}${path}`, {
       method: 'GET',
-      redirect: 'follow',
+      redirect: 'manual',
       signal: AbortSignal.timeout(8000),
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AINOS-SEO-Audit/1.0)' },
     });
-    return res.ok;
+    return res.ok || (res.status >= 300 && res.status < 400);
   } catch {
     return false;
   }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       'HTTPS Security',
       normalizedUrl.startsWith('https') ? 'ok' : 'error',
       normalizedUrl.startsWith('https') ? 'Your site is served over HTTPS.' : 'Your site is not using HTTPS — Google ranks secure sites higher.',
-      'Install an SSL certificate (free via Let’s Encrypt) and redirect all HTTP traffic to HTTPS.',
+      'Install an SSL certificate (for example via Let’s Encrypt) and redirect all HTTP traffic to HTTPS.',
       2
     );
 

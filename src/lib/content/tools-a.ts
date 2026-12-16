@@ -560,12 +560,12 @@ export const TOOL_CONTENT_A: Record<string, ToolPageContent> = {
 
   'marketing/social-media': {
     answer:
-      'AI social post generation produces captions, hooks and hashtags for Instagram, LinkedIn, Facebook, X and other platforms from a short brief or an uploaded image, written against a stored brand tone. The output is an editable draft that can be posted or adjusted rather than a fixed template.',
+      'AI social post generation produces captions, hooks and hashtags for Instagram, LinkedIn, Facebook, X and other platforms from a short brief or an uploaded image, written against a stored brand tone. The output is an editable draft that can be saved or scheduled in the tool and posted from your own social apps.',
     bestFor: ['Businesses posting weekly without a copywriter', 'Teams keeping a consistent brand voice'],
     steps: [
       { title: 'Describe the post', body: 'A topic, product or uploaded image gives the generator its brief.' },
       { title: 'Generate options', body: 'Captions, hooks and hashtags are produced in the brand tone for the chosen platform.' },
-      { title: 'Edit and publish', body: 'The draft is adjusted by a person and then posted from the marketing screen.' },
+      { title: 'Edit and publish', body: 'The draft is edited, saved or scheduled, then posted from the social apps you already use.' },
     ],
     links: ['marketing/blog-content', 'ai-studio/ai-media-studio', 'marketing/email-campaigns'],
     faqs: [
@@ -632,12 +632,12 @@ export const TOOL_CONTENT_A: Record<string, ToolPageContent> = {
 
   'marketing/invitations': {
     answer:
-      'Invitation templates give a business branded festival, event and occasion creatives: choose a design, replace the text and logo, then download or share the result. It is aimed at the seasonal greeting a business sends customers without opening a design tool.',
+      'Invitation templates give a business branded festival, event and occasion creatives: choose a design, replace the text and logo, then download the result as an image, PDF or short video. It is aimed at the seasonal greeting a business sends customers without opening a design tool.',
     bestFor: ['Businesses sending festival greetings', 'Teams needing on-brand event invites quickly'],
     steps: [
       { title: 'Choose a design', body: 'Pick from the festival, event and occasion templates in the library.' },
       { title: 'Apply the brand', body: 'Logo, message and colours are replaced with the business identity.' },
-      { title: 'Download or share', body: 'The finished creative is exported or posted to social channels.' },
+      { title: 'Download or share', body: 'The finished invitation downloads as an image, PDF or short video.' },
     ],
     links: ['marketing/social-media', 'ai-studio/ai-media-studio', 'crm/contacts'],
     faqs: [
@@ -649,7 +649,7 @@ export const TOOL_CONTENT_A: Record<string, ToolPageContent> = {
       {
         question: 'Can the creative be shared on social media?',
         answer:
-          'The completed design can be downloaded for use elsewhere or shared to social channels, and a caption can be generated in the social media tool.',
+          'The completed design can be downloaded as an image, PDF or video and sent wherever you share updates, and a caption can be generated in the social media tool.',
       },
     ],
   },

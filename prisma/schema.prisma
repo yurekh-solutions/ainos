@@ -149,6 +149,7 @@ model Company {
   quotes                 Quote[]
   salesOrders            SalesOrder[]
   serviceRequests        ServiceRequest[]
+  socialPosts            SocialPost[]
   stockItems             StockItem[]
   subscriptions          Subscription[]
   tasks                  Task[]
@@ -2685,4 +2686,32 @@ model PlanGrantLog {
   @@unique([companyId, source, periodKey])
   @@index([companyId])
   @@map("plan_grant_logs")
+}
+
+// ══════════════════════════════════════════
+// SOCIAL MEDIA — saved and scheduled caption packs generated in the
+// Social Media tool. One row holds the whole generated pack (per-platform
+// captions, hooks, hashtags, tips) so the user can reopen, reschedule or
+// mark it as posted without calling AI again.
+// ══════════════════════════════════════════
+model SocialPost {
+  id            String    @id @default(uuid())
+  topic         String
+  tone          String?
+  language      String    @default("english")
+  platforms     Json
+  generalTips   Json?     @map("general_tips")
+  imageAnalysis String?   @map("image_analysis")
+  status        String    @default("saved") // saved | scheduled | posted
+  scheduledAt   DateTime? @map("scheduled_at")
+  postedAt      DateTime? @map("posted_at")
+  companyId     String?   @map("company_id")
+  createdBy     String?   @map("created_by")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  company       Company?  @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, status])
+  @@index([scheduledAt])
+  @@map("social_posts")
 }

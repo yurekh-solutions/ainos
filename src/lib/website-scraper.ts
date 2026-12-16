@@ -1,5 +1,7 @@
 // Universal Website Scraper - works with ANY tech stack
 // React, Next.js, HTML, PHP, WordPress, Shopify, Wix, etc.
+import { lookup } from 'node:dns/promises';
+import net from 'node:net';
 import { generateAIText } from '@/lib/ai-provider';
 
 interface ScrapedData {
@@ -152,13 +154,91 @@ const BROWSER_HEADERS = {
 
 // One fetch attempt. Returns the HTML if the response carries a real document,
 // even on a soft error code (some hosts return 403/503 alongside a full page).
+// SSRF guard: every hop (including redirects) must resolve to a public address.
+const PRIVATE_V4 = [
+  [10, 0, 0, 0, 255, 0, 0, 0],
+  [100, 64, 0, 0, 255, 192, 0, 0], // CGNAT
+  [127, 0, 0, 0, 255, 0, 0, 0], // loopback
+  [169, 254, 0, 0, 255, 255, 0, 0], // link-local / cloud metadata
+  [172, 16, 0, 0, 255, 240, 0, 0],
+  [192, 168, 0, 0, 255, 255, 0, 0],
+  [0, 0, 0, 0, 255, 0, 0, 0],
+  [224, 0, 0, 0, 224, 0, 0, 0], // multicast + reserved
+];
+
+function toV4Int(ip: string): number {
+  const p = ip.split('.').map(Number);
+  return ((p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]) >>> 0;
+}
+
+function isPrivateIp(ip: string): boolean {
+  if (net.isIPv4(ip)) {
+    const v = toV4Int(ip);
+    return PRIVATE_V4.some(([a, b, c, d, m1, m2, m3, m4]) => (v & toV4Int(`${m1}.${m2}.${m3}.${m4}`)) === toV4Int(`${a}.${b}.${c}.${d}`));
+  }
+  if (net.isIPv6(ip)) {
+    const lower = ip.toLowerCase();
+    if (lower === '::1' || lower === '::') return true;
+    if (lower.startsWith('fe80') || lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('ff')) return true;
+    if (lower.startsWith('::ffff:')) {
+      const mapped = lower.slice(7);
+      if (net.isIPv4(mapped)) return isPrivateIp(mapped);
+    }
+    return false;
+  }
+  return true;
+}
+
+export async function assertPublicUrl(raw: string): Promise<URL> {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error('Invalid URL');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Only http and https URLs are allowed');
+  if (parsed.username || parsed.password) throw new Error('URLs with credentials are not allowed');
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '') || parsed.hostname.toLowerCase();
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Private or local addresses are not allowed');
+  }
+  if (net.isIP(host)) {
+    if (isPrivateIp(host)) throw new Error('Private or local addresses are not allowed');
+    return parsed;
+  }
+  let addresses: Array<{ address: string }>;
+  try {
+    addresses = await lookup(host, { all: true });
+  } catch {
+    throw new Error('Could not resolve host');
+  }
+  if (!addresses.length) throw new Error('Could not resolve host');
+  for (const a of addresses) {
+    if (isPrivateIp(a.address)) throw new Error('Private or local addresses are not allowed');
+  }
+  return parsed;
+}
+
 async function fetchHtml(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, {
-      headers: BROWSER_HEADERS,
-      redirect: 'follow',
-      signal: AbortSignal.timeout(20000),
-    });
+    let current = url;
+    let res: Response | null = null;
+    for (let hop = 0; hop < 5; hop++) {
+      const safe = await assertPublicUrl(current);
+      res = await fetch(safe.toString(), {
+        headers: BROWSER_HEADERS,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20000),
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('location');
+        if (!loc) break;
+        current = new URL(loc, safe).toString();
+        continue;
+      }
+      break;
+    }
+    if (!res) return null;
     const html = await res.text();
     if (html && html.length > 300 && /<(?:!doctype|html|body|head)/i.test(html)) return html;
     if (res.ok && html) return html;

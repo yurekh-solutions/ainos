@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Video, Star, Search, X, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Video, Star, Search, X, Heart, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import CategoryFilter from './components/CategoryFilter';
 import TemplateCard from './components/TemplateCard';
 import { TEMPLATES, CATEGORIES, getGroup, getGroupIds, LANGUAGES } from '@/data/invitations/templates';
@@ -133,15 +133,15 @@ export default function InvitationsPage() {
                 Apno ko bulane ka naya tareeka. Hindi, English, Marathi — WhatsApp ready invites with Indian music.
               </p>
 
-              {/* Pricing Cards */}
+              {/* Included in your plan */}
               <div className="flex flex-col sm:flex-row gap-3 mb-6">
                 <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-[#e8dcc4] shadow-sm">
                   <div className="w-10 h-10 rounded-full bg-[#800020]/10 flex items-center justify-center text-[#800020]">
-                    <span className="font-bold text-sm">₹49</span>
+                    <Check className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-800">Clean Image</p>
-                    <p className="text-xs text-gray-500">PNG + PDF without watermark</p>
+                    <p className="text-sm font-semibold text-gray-800">Clean Image + PDF</p>
+                    <p className="text-xs text-gray-500">No watermark, ready to share</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-[#e8dcc4] shadow-sm">
@@ -149,11 +149,12 @@ export default function InvitationsPage() {
                     <Video className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-800">₹99 Image + Video</p>
-                    <p className="text-xs text-gray-500">Both files with Indian music</p>
+                    <p className="text-sm font-semibold text-gray-800">Image + Video</p>
+                    <p className="text-xs text-gray-500">Animated invite with Indian music</p>
                   </div>
                 </div>
               </div>
+              <p className="text-xs text-gray-500 mb-4">Included with AINOS Marketing — pick a design, add your details and download.</p>
 
               <a
                 href="#templates"
@@ -162,6 +163,11 @@ export default function InvitationsPage() {
                 Create your invitation
                 <span className="text-lg">→</span>
               </a>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-gray-500">
+                <span><b className="text-[#800020]">1.</b> Pick a design</span>
+                <span><b className="text-[#800020]">2.</b> Add your details</span>
+                <span><b className="text-[#800020]">3.</b> Download</span>
+              </div>
             </motion.div>
 
             {/* Right: Preview Cards Stack */}

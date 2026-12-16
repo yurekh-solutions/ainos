@@ -51,7 +51,7 @@ const lengths = [
 // Friendly, non-developer step-by-step guides per platform — one tag in <head>, like Google Analytics
 const platformSteps: Record<string, string[]> = {
   'WordPress': [
-    'Easiest: install a free “Insert Headers and Footers” (or WPCode) plugin.',
+    'Easiest: install an “Insert Headers and Footers” (or WPCode) plugin.',
     'Paste the tag into the “Header” box and Save.',
     'Or edit header.php and add it right after the opening <head> tag.',
   ],
@@ -199,9 +199,6 @@ export default function BlogPage() {
   // 'auto' = one tag, widget mounts a section itself (GA-style). 'manual' = script + <div>.
   const [embedPlacement, setEmbedPlacement] = useState<'auto' | 'manual'>('auto');
 
-  // ── Unified tab: 'blogs' | 'websites' ──
-  const [activeTab, setActiveTab] = useState<'blogs' | 'websites'>('blogs');
-
   // ── Blog Agent (Connected Websites) state ──
   const [websites, setWebsites] = useState<ConnectedWebsite[]>([]);
   const [sitesLoading, setSitesLoading] = useState(false);
@@ -296,6 +293,29 @@ export default function BlogPage() {
   }, [statusFilter, activeCategory, platformMode]);
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]); // eslint-disable-line
+
+  // Arriving from SEO Content Ideas ("Write this blog") — prefill and open the writer.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const topic = params.get('topic');
+    const keywords = params.get('keywords');
+    if (!topic && !keywords) return;
+    if (topic) {
+      setAiForm(prev => ({
+        ...prev,
+        topic,
+        keywords: keywords || prev.keywords,
+      }));
+      setGenerated(null);
+      setGenError(null);
+      setShowAI(true);
+    } else if (keywords) {
+      setAiForm(prev => ({ ...prev, keywords }));
+    }
+    // Clear the params so a refresh doesn't reopen the writer.
+    window.history.replaceState({}, '', window.location.pathname);
+  }, []);
 
   // ── Blog Agent: Connected Websites ──
   const fetchWebsites = useCallback(async (attempt = 0): Promise<void> => {
@@ -593,21 +613,6 @@ export default function BlogPage() {
     setRegenerating(null);
   };
 
-  const filtered = posts.filter(p => {
-    const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase())
-      || (p.excerpt || '').toLowerCase().includes(search.toLowerCase())
-      || (p.category || '').toLowerCase().includes(search.toLowerCase());
-    return matchSearch;
-  });
-
-  const totalViews = posts.reduce((s, p) => s + (p.views || 0), 0);
-  const publishedCount = posts.filter(p => p.status === 'published').length;
-  const draftCount = posts.filter(p => p.status === 'draft').length;
-  const scheduledCount = posts.filter(p => p.status === 'scheduled').length;
-
-  // All categories for tabs
-  const allCategories = ['All', ...categories];
-
   return (
     <div className="h-full overflow-auto bg-gray-50">
       {/* ═══════════ TOP ACTION BAR ═══════════ */}
@@ -636,76 +641,58 @@ export default function BlogPage() {
             </div>
           )}
         </div>
-        <div className="flex items-center gap-3">
-          {activeTab === 'blogs' ? (
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-              onClick={() => { setShowAI(true); setGenerated(null); setGenError(null); }}
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-white whitespace-nowrap bg-gradient-to-r from-purple-600 to-indigo-600 shadow-md shadow-purple-500/20 transition-all">
-              <Wand2 className="w-3.5 h-3.5" /> Generate with AI
-            </motion.button>
-          ) : (
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-              onClick={() => setShowConnect(true)}
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-white whitespace-nowrap bg-[#5b21b6] hover:bg-[#4c1d95] shadow-md shadow-purple-500/20 transition-all">
-              <Link2 className="w-3.5 h-3.5" /> Connect Website
-            </motion.button>
-          )}
+        <div className="flex items-center gap-2">
+          <button onClick={() => setShowConnect(true)}
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-[#5b21b6] whitespace-nowrap bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors">
+            <Link2 className="w-3.5 h-3.5" />
+            <span className="sm:hidden">Connect</span>
+            <span className="hidden sm:inline">Connect Website</span>
+          </button>
+          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+            onClick={() => { setShowAI(true); setGenerated(null); setGenError(null); }}
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-white whitespace-nowrap bg-gradient-to-r from-purple-600 to-indigo-600 shadow-md shadow-purple-500/20 transition-all">
+            <Wand2 className="w-3.5 h-3.5" /> Write a Blog
+          </motion.button>
         </div>
       </div>
 
       {/* ═══════════ HERO BANNER ═══════════ */}
       <div className="relative bg-gradient-to-br from-[#1a1040] via-[#2d1b69] to-[#3b1f8e] overflow-hidden">
-        {/* Wave decoration */}
-        <div className="absolute bottom-0 left-0 right-0 h-20">
-          <svg viewBox="0 0 1440 80" fill="none" className="absolute bottom-0 w-full h-full">
-            <path d="M0 40C240 10 480 70 720 40C960 10 1200 70 1440 40V80H0V40Z" fill="rgba(255,255,255,0.03)" />
-            <path d="M0 50C240 20 480 80 720 50C960 20 1200 80 1440 50V80H0V50Z" fill="rgba(255,255,255,0.02)" />
-          </svg>
-        </div>
-
-        <div className="relative px-4 py-8 sm:px-6 sm:py-10 md:px-10 md:py-14 max-w-[1400px] mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-            {/* Left content */}
-            <div className="max-w-lg">
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight leading-[1.2]">
-                  Your Content Engine<br />
-                  on Full <span className="text-purple-400">Autopilot</span>
-                </h1>
-                <p className="text-sm text-white/60 max-w-md leading-relaxed">
-                  AINOS writes blog posts for your business and publishes them to your website automatically.
-                </p>
-              </motion.div>
-            </div>
-
-          </div>
+        <div className="relative px-4 py-5 sm:px-6 sm:py-6 md:px-10 md:py-7 max-w-[1400px] mx-auto">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight leading-[1.2]">
+              Blog Agent
+            </h1>
+            <p className="text-sm text-white/70 mt-1.5 max-w-xl leading-relaxed">
+              Connect your website — AINOS plans 30 topics for the month, writes each SEO blog post and publishes it on schedule.
+            </p>
+          </motion.div>
         </div>
       </div>
 
-      {/* ═══════════ STATS CARDS (overlap hero) ═══════════ */}
-      <div className="px-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto -mt-8 relative z-10">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4"
+      {/* ═══════════ STATS CARDS ═══════════ */}
+      <div className="px-4 pt-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
           {[
-            { label: 'Connected Sites', value: websites.length, sub: 'Active Websites', icon: Store, iconBg: 'bg-purple-100', iconColor: 'text-purple-600', subColor: 'text-purple-500' },
+            { label: 'Connected Sites', value: websites.length, sub: 'Active websites', icon: Store, iconBg: 'bg-purple-100', iconColor: 'text-purple-600', subColor: 'text-purple-500' },
             { label: 'Blogs Planned', value: totalSiteBlogs, sub: 'On your calendar', icon: FileText, iconBg: 'bg-blue-100', iconColor: 'text-blue-600', subColor: 'text-blue-500' },
             { label: 'Blogs Written', value: totalSitePublished, sub: 'Ready or live', icon: CheckCircle, iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', subColor: 'text-emerald-500' },
-            { label: 'In Queue', value: totalSitePending, sub: 'Pending', icon: Clock, iconBg: 'bg-orange-100', iconColor: 'text-orange-600', subColor: 'text-orange-500' },
-            { label: 'Total Views', value: totalViews, sub: 'All Time', icon: Eye, iconBg: 'bg-pink-100', iconColor: 'text-pink-600', subColor: 'text-pink-500' },
+            { label: 'In Queue', value: totalSitePending, sub: 'Waiting to publish', icon: Clock, iconBg: 'bg-orange-100', iconColor: 'text-orange-600', subColor: 'text-orange-500' },
           ].map((s, i) => (
             <motion.div key={s.label}
-              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.08 }}
-              className="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow"
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.06 }}
+              className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className={`w-11 h-11 rounded-full ${s.iconBg} flex items-center justify-center flex-shrink-0`}>
+                <div className={`w-10 h-10 rounded-full ${s.iconBg} flex items-center justify-center flex-shrink-0`}>
                   <s.icon className={`w-5 h-5 ${s.iconColor}`} />
                 </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-500">{s.label}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-500 truncate">{s.label}</p>
                   <p className="text-2xl font-extrabold text-slate-900 leading-tight">{s.value}</p>
-                  <p className={`text-[11px] font-medium ${s.subColor}`}>{s.sub}</p>
+                  <p className={`text-[11px] font-medium truncate ${s.subColor}`}>{s.sub}</p>
                 </div>
               </div>
             </motion.div>
@@ -727,19 +714,17 @@ export default function BlogPage() {
       )}
 
       {/* ═══════════ HOW IT WORKS ═══════════ */}
-      <div className="px-4 py-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto">
+      <div className="px-4 pt-4 sm:px-6 md:px-10 max-w-[1400px] mx-auto">
         <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6">
           <h3 className="text-sm font-bold text-gray-900 mb-4">How it works</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { n: 1, title: 'Connect your website', desc: 'Add your site URL to get started.' },
-              { n: 2, title: 'Paste the embed code', desc: 'Copy a 2-line code into your site. We confirm the moment it goes live.' },
-              { n: 3, title: 'AI writes your blogs', desc: 'AINOS creates ready-to-post blogs for your business and puts them on a calendar.' },
-              { n: 4, title: 'They publish themselves', desc: 'Each blog goes live on its own date and page — nothing to do on your side.' },
-              { n: 5, title: 'We keep watch', desc: 'AINOS re-checks your site daily and alerts you if anything breaks.' },
+              { n: 1, title: 'Connect your website', desc: 'Add your site URL. AINOS reads it to learn your niche.' },
+              { n: 2, title: 'Paste one embed tag', desc: 'Copy a one-line tag into your site’s <head>. We confirm the moment it goes live.' },
+              { n: 3, title: 'Blogs write & publish themselves', desc: '30 SEO topics are planned for the month, written daily and published on schedule.' },
             ].map((s) => (
-              <div key={s.n} className="flex flex-col gap-2">
-                <span className="w-8 h-8 rounded-full bg-[#5b21b6] text-white text-sm font-bold flex items-center justify-center">{s.n}</span>
+              <div key={s.n} className="flex gap-3">
+                <span className="w-8 h-8 rounded-full bg-[#5b21b6] text-white text-sm font-bold flex items-center justify-center flex-shrink-0">{s.n}</span>
                 <div>
                   <p className="text-sm font-semibold text-gray-900">{s.title}</p>
                   <p className="text-xs text-gray-500 mt-1 leading-relaxed">{s.desc}</p>
@@ -757,16 +742,11 @@ export default function BlogPage() {
 
       {/* ═══════════ CONNECTED WEBSITES ═══════════ */}
       <div className="px-4 py-6 sm:px-6 sm:py-8 md:px-10 max-w-[1400px] mx-auto">
-        <div className="flex items-center justify-between mb-5">
+        <div className="mb-4">
           <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
             <Network className="w-5 h-5 text-purple-600" /> Connected Websites
           </h2>
-          {websites.length > 0 && (
-            <button onClick={() => setShowConnect(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#5b21b6] hover:bg-[#4c1d95] shadow-md shadow-purple-500/20 transition-all">
-              <Link2 className="w-3.5 h-3.5" /> Connect Website
-            </button>
-          )}
+          <p className="text-xs text-gray-500 mt-1">Every site gets its own blog calendar. Open a site to view its posts.</p>
         </div>
 
         {sitesLoading ? (
@@ -780,8 +760,8 @@ export default function BlogPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/ainos-alpha.png" alt="AINOS" className="w-8 h-8 object-contain" />
             </div>
-            <p className="text-lg font-semibold text-gray-900 mb-1">No websites connected</p>
-            <p className="text-sm text-gray-500 mb-6">Connect your website to start auto-generating blogs</p>
+            <p className="text-lg font-semibold text-gray-900 mb-1">No websites connected yet</p>
+            <p className="text-sm text-gray-500 mb-6">Add your website to let AINOS plan, write and publish blogs for you.</p>
             <button onClick={() => setShowConnect(true)}
               className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#5b21b6] hover:bg-[#4c1d95] transition-colors inline-flex items-center gap-2">
               <Link2 className="w-4 h-4" /> Connect Website
@@ -842,23 +822,22 @@ export default function BlogPage() {
                     </div>
 
                     {/* Right: Actions */}
-                    <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:items-end">
+                    <div className="grid w-full grid-cols-2 gap-2 sm:w-[320px] sm:flex-shrink-0">
                       <button onClick={() => toggleExpandWebsite(w.id)}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 px-4 py-2.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-50 sm:w-auto">
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 px-3 py-2 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-50">
                         <FileText className="w-3.5 h-3.5" /> {expandedWebsiteId === w.id ? 'Hide Blogs' : 'View Blogs'}
                         <ChevronDown className={`w-3 h-3 transition-transform ${expandedWebsiteId === w.id ? 'rotate-180' : ''}`} />
                       </button>
-                      <button onClick={() => { setAiForm({ topic: '', keywords: w.niche || '', tone: 'Professional', length: 'medium', industry: w.niche || 'General Business' }); setShowAI(true); }}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 px-4 py-2.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-50 sm:w-auto">
+                      <button onClick={() => { setAiForm({ topic: '', keywords: w.niche || '', tone: 'Professional', length: 'medium', industry: w.niche || 'General Business' }); setGenerated(null); setGenError(null); setShowAI(true); }}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-50">
                         <Wand2 className="w-3.5 h-3.5" /> Generate Blog
                       </button>
                       <button onClick={() => handleSchedule30(w.id)} disabled={schedulingId === w.id}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-purple-200 px-4 py-2.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-50 disabled:opacity-50 sm:w-auto">
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-200 px-3 py-2 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-50 disabled:opacity-50">
                         {schedulingId === w.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><Workflow className="w-3.5 h-3.5" /> Schedule 30 More</>}
-                        <ArrowRight className="w-3 h-3" />
                       </button>
                       <button onClick={() => handleDisconnectWebsite(w.id)} disabled={disconnectingId === w.id}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 sm:w-auto">
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50">
                         {disconnectingId === w.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><Trash2 className="w-3.5 h-3.5" /> Disconnect</>}
                       </button>
                     </div>
@@ -980,7 +959,7 @@ export default function BlogPage() {
                         ) : (websiteBlogs[w.id] || []).length === 0 ? (
                           <div className="text-center py-8 bg-gray-50 rounded-xl">
                             <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                            <p className="text-sm text-gray-500">No blogs yet. Click Schedule 30 More to generate blogs.</p>
+                            <p className="text-sm text-gray-500">No blogs yet. Use “Schedule 30 More” above to plan blogs for this site.</p>
                           </div>
                         ) : siteView === 'calendar' ? (
                           <BlogCalendar posts={websiteBlogs[w.id] || []} onOpen={(post) => setShowReader(post)} />
@@ -1103,8 +1082,8 @@ export default function BlogPage() {
                       <Wand2 className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold text-gray-900">AI Blog Agent</h2>
-                      <p className="text-xs text-gray-500">Research, write & publish SEO-optimized content</p>
+                      <h2 className="text-lg font-bold text-gray-900">Write a Blog</h2>
+                      <p className="text-xs text-gray-500">Enter a topic — AINOS researches, writes and formats a full SEO post.</p>
                     </div>
                   </div>
                   <button onClick={() => setShowAI(false)} disabled={generating}
@@ -1129,29 +1108,35 @@ export default function BlogPage() {
                         placeholder="e.g., AI for business, small business automation, business tools"
                         className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">Tone</label>
-                        <select value={aiForm.tone} onChange={e => setAiForm({ ...aiForm, tone: e.target.value })}
-                          className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
-                          {tones.map(t => <option key={t} value={t}>{t}</option>)}
-                        </select>
+                    <details className="rounded-xl border border-gray-200 bg-gray-50/60">
+                      <summary className="px-4 py-3 cursor-pointer flex items-center justify-between gap-2 text-xs font-semibold text-gray-700">
+                        <span>More options — tone, length, industry</span>
+                        <span className="text-[11px] font-normal text-gray-500 truncate">{aiForm.tone} · {lengths.find(l => l.value === aiForm.length)?.label.split(' (')[0]} · {aiForm.industry}</span>
+                      </summary>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 pb-4">
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Tone</label>
+                          <select value={aiForm.tone} onChange={e => setAiForm({ ...aiForm, tone: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                            {tones.map(t => <option key={t} value={t}>{t}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Length</label>
+                          <select value={aiForm.length} onChange={e => setAiForm({ ...aiForm, length: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                            {lengths.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Industry</label>
+                          <select value={aiForm.industry} onChange={e => setAiForm({ ...aiForm, industry: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                            {industries.map(ind => <option key={ind} value={ind}>{ind}</option>)}
+                          </select>
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">Length</label>
-                        <select value={aiForm.length} onChange={e => setAiForm({ ...aiForm, length: e.target.value })}
-                          className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
-                          {lengths.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">Industry</label>
-                        <select value={aiForm.industry} onChange={e => setAiForm({ ...aiForm, industry: e.target.value })}
-                          className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
-                          {industries.map(ind => <option key={ind} value={ind}>{ind}</option>)}
-                        </select>
-                      </div>
-                    </div>
+                    </details>
 
                     <button onClick={handleGenerate} disabled={!aiForm.topic.trim() || generating}
                       className="w-full py-3.5 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-purple-600/20 mt-2">
@@ -1249,48 +1234,55 @@ export default function BlogPage() {
                       <input value={generated.title} onChange={e => setGenerated({ ...generated, title: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">Slug</label>
-                        <input value={generated.slug} onChange={e => setGenerated({ ...generated, slug: e.target.value })}
-                          className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-500 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">Category</label>
-                        <input value={generated.category || ''} onChange={e => setGenerated({ ...generated, category: e.target.value })}
-                          className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">Meta Description (SEO)</label>
-                      <textarea value={generated.excerpt} onChange={e => setGenerated({ ...generated, excerpt: e.target.value })} rows={2}
-                        className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 resize-none" />
-                      <p className="text-[10px] text-gray-400 mt-1">{generated.excerpt.length}/160 characters</p>
-                    </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">Content (Markdown)</label>
                       <textarea value={generated.content} onChange={e => setGenerated({ ...generated, content: e.target.value })} rows={10}
                         className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 resize-y" />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">Tags</label>
-                      <div className="flex flex-wrap gap-2 mb-2">
-                        {generated.tags.map((tag, i) => (
-                          <span key={i} className="px-2.5 py-1 rounded-full text-xs bg-purple-50 text-purple-600 flex items-center gap-1">
-                            #{tag}
-                            <button onClick={() => setGenerated({ ...generated, tags: generated.tags.filter((_, j) => j !== i) })}
-                              className="hover:text-red-500"><X className="w-3 h-3" /></button>
-                          </span>
-                        ))}
+                    <details className="rounded-xl border border-gray-200 bg-gray-50/60">
+                      <summary className="px-4 py-3 cursor-pointer text-sm font-semibold text-gray-700">
+                        More options — URL, category, meta description, tags
+                      </summary>
+                      <div className="px-4 pb-4 space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Slug</label>
+                            <input value={generated.slug} onChange={e => setGenerated({ ...generated, slug: e.target.value })}
+                              className="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-500 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Category</label>
+                            <input value={generated.category || ''} onChange={e => setGenerated({ ...generated, category: e.target.value })}
+                              className="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Meta Description (SEO)</label>
+                          <textarea value={generated.excerpt} onChange={e => setGenerated({ ...generated, excerpt: e.target.value })} rows={2}
+                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 resize-none" />
+                          <p className="text-[10px] text-gray-400 mt-1">{generated.excerpt.length}/160 characters</p>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Tags</label>
+                          <div className="flex flex-wrap gap-2 mb-2">
+                            {generated.tags.map((tag, i) => (
+                              <span key={i} className="px-2.5 py-1 rounded-full text-xs bg-purple-50 text-purple-600 flex items-center gap-1">
+                                #{tag}
+                                <button onClick={() => setGenerated({ ...generated, tags: generated.tags.filter((_, j) => j !== i) })}
+                                  className="hover:text-red-500"><X className="w-3 h-3" /></button>
+                              </span>
+                            ))}
+                          </div>
+                          <input placeholder="Add tag and press Enter..." onKeyDown={e => {
+                            if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) {
+                              e.preventDefault();
+                              setGenerated({ ...generated, tags: [...generated.tags, (e.target as HTMLInputElement).value.trim()] });
+                              (e.target as HTMLInputElement).value = '';
+                            }
+                          }} className="w-full px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                        </div>
                       </div>
-                      <input placeholder="Add tag and press Enter..." onKeyDown={e => {
-                        if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) {
-                          e.preventDefault();
-                          setGenerated({ ...generated, tags: [...generated.tags, (e.target as HTMLInputElement).value.trim()] });
-                          (e.target as HTMLInputElement).value = '';
-                        }
-                      }} className="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
-                    </div>
+                    </details>
 
                     {/* Schedule Date */}
                     <div>
@@ -1304,7 +1296,7 @@ export default function BlogPage() {
 
                     <div className="flex gap-3 pt-4 border-t border-gray-200">
                       <button onClick={handleSaveDraft}
-                        className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50:bg-gray-800 transition-colors">
+                        className="flex-1 py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors">
                         Save Draft
                       </button>
                       {scheduleDate ? (
@@ -1415,7 +1407,7 @@ export default function BlogPage() {
               {/* Actions */}
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200">
                 <button onClick={() => setShowReader(null)}
-                  className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700:text-gray-300 transition-colors">
+                  className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
                   <ArrowLeft className="w-4 h-4" /> Back to articles
                 </button>
                 <div className="flex items-center gap-2">
@@ -1428,12 +1420,12 @@ export default function BlogPage() {
                   {!showReader.isSchedule && (
                     <button onClick={() => handleRegenerate(showReader.id)}
                       disabled={regenerating === showReader.id}
-                      className="px-4 py-2 rounded-xl text-sm font-semibold text-purple-600 border border-purple-200 hover:bg-purple-50:bg-purple-900/20 transition-colors flex items-center gap-2">
+                      className="px-4 py-2 rounded-xl text-sm font-semibold text-purple-600 border border-purple-200 hover:bg-purple-50 transition-colors flex items-center gap-2">
                       <RefreshCw className={`w-3.5 h-3.5 ${regenerating === showReader.id ? 'animate-spin' : ''}`} /> Regenerate
                     </button>
                   )}
                   <button onClick={() => { handleDelete(showReader.id); setShowReader(null); }}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50:bg-red-900/20 transition-colors flex items-center gap-2">
+                    className="px-4 py-2 rounded-xl text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition-colors flex items-center gap-2">
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </button>
                 </div>
@@ -1461,10 +1453,10 @@ export default function BlogPage() {
                     </div>
                     <div>
                       <h2 className="text-lg font-bold text-gray-900">Connect Your Website</h2>
-                      <p className="text-xs text-gray-500">One tag in your &lt;head&gt; — like Google Analytics. WordPress, Shopify, Wix, GTM & more</p>
+                      <p className="text-xs text-gray-500">Paste one tag before &lt;/head&gt;. Works with WordPress, Shopify, Wix, GTM and more.</p>
                     </div>
                   </div>
-                  <button onClick={() => setShowEmbed(false)} className="p-2 rounded-lg hover:bg-gray-100:bg-gray-800 transition-colors">
+                  <button onClick={() => setShowEmbed(false)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
                     <X className="w-5 h-5 text-gray-500" />
                   </button>
                 </div>
@@ -1474,7 +1466,7 @@ export default function BlogPage() {
                 {/* HOW IT WORKS - 3 Steps */}
                 <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-5 border border-emerald-200">
                   <h3 className="font-bold text-sm text-emerald-900 mb-4 flex items-center gap-2">
-                    <Workflow className="w-4 h-4" /> 3 Simple Steps — Done in 30 Seconds!
+                    <Workflow className="w-4 h-4" /> 3 simple steps
                   </h3>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="text-center">
@@ -1526,7 +1518,7 @@ export default function BlogPage() {
                       <span className="text-gray-500 font-medium">Layout:</span>
                       {(['grid', 'list'] as const).map(s => (
                         <button key={s} onClick={() => setEmbedStyle(s)}
-                          className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-colors ${embedStyle === s ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200:bg-gray-700'}`}>
+                          className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-colors ${embedStyle === s ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                           {s}
                         </button>
                       ))}
@@ -1535,7 +1527,7 @@ export default function BlogPage() {
                       <span className="text-gray-500 font-medium">Show:</span>
                       {[3, 6, 9].map(n => (
                         <button key={n} onClick={() => setEmbedLimit(n)}
-                          className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${embedLimit === n ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200:bg-gray-700'}`}>
+                          className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${embedLimit === n ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                           {n}
                         </button>
                       ))}
@@ -1543,7 +1535,7 @@ export default function BlogPage() {
                     <div className="flex items-center gap-1.5">
                       <span className="text-gray-500 font-medium">Color:</span>
                       <button onClick={() => setEmbedColor('')}
-                        className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${!embedColor ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200:bg-gray-700'}`}>
+                        className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${!embedColor ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                         Auto
                       </button>
                       {['#7c3aed', '#2563eb', '#059669', '#ea580c', '#d46f48'].map(c => (
@@ -1575,7 +1567,7 @@ export default function BlogPage() {
                 <div>
                   <h4 className="font-semibold text-sm text-gray-800 mb-1">Which website builder do you use?</h4>
                   <p className="text-[11px] text-gray-500 mb-3">
-                    Pick your platform and follow the 3 easy steps. Even if you paste in the wrong spot, the widget automatically finds its own place on your page.
+                    Pick your platform and follow the steps.
                   </p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {Object.keys(platformSteps).map(p => (
@@ -1621,33 +1613,11 @@ export default function BlogPage() {
                   );
                 })()}
 
-                {/* Auto Theme Matching — Highlight */}
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-4 border border-amber-200">
-                  <h4 className="font-bold text-xs text-amber-900 mb-2 flex items-center gap-2">
-                    <Palette className="w-3.5 h-3.5" /> Auto Theme Matching — Blogs Match Your Website Colors!
-                  </h4>
-                  <p className="text-[10px] text-amber-800 mb-3">
-                    Widget automatically detects your website{"'"}s primary color and adjusts blog card colors to match perfectly. No manual setup needed!
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="bg-white rounded-lg p-2 border border-amber-200">
-                      <code className="text-amber-700 text-[10px]">{'data-color="#ff6b35"'}</code>
-                      <p className="text-gray-500 mt-1 text-[10px]">Force specific color</p>
-                    </div>
-                    <div className="bg-white rounded-lg p-2 border border-amber-200">
-                      <code className="text-amber-700 text-[10px]">{'data-theme="dark"'}</code>
-                      <p className="text-gray-500 mt-1 text-[10px]">Force dark mode</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Auto design matching */}
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                  <h4 className="font-semibold text-xs text-gray-700 mb-1 flex items-center gap-2">
-                    <Shield className="w-3.5 h-3.5" /> Matches Your Website Automatically
-                  </h4>
-                  <p className="text-[11px] text-gray-500 leading-relaxed">
-                    The widget reads your website&apos;s own fonts, colors and card style, so your blog section looks like it was always part of your site. Articles open on YOUR website — readers never leave your domain, and Google counts every article for your ranking.
+                {/* Theme matching note */}
+                <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex items-start gap-2">
+                  <Palette className="w-3.5 h-3.5 text-gray-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-[11px] text-gray-600 leading-relaxed">
+                    The blog section matches your website&apos;s fonts and colours automatically. Articles open on your own domain, so every post counts for your SEO.
                   </p>
                 </div>
 
@@ -1736,21 +1706,21 @@ export default function BlogPage() {
                   </div>
                 </details>
 
-                {/* SEO Benefits */}
-                <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-4 border border-purple-200">
-                  <h3 className="font-bold text-xs text-purple-900 mb-2 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" /> What You Get — Zero Effort!
-                  </h3>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Google Rich Snippets (Schema.org)</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Social Media Sharing Cards</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Auto Keywords & Hashtags</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Mobile Responsive Design</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Daily Auto-Updated Content</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Traffic Back to Your Website</div>
-                    <div className="flex items-start gap-1.5 text-[10px] text-purple-700"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-purple-500" /> Auto Theme Color Matching</div>
+                {/* Widget features */}
+                <details className="bg-gray-50 rounded-xl border border-gray-200">
+                  <summary className="p-3.5 cursor-pointer font-semibold text-xs text-gray-700">
+                    What the blog widget includes
+                  </summary>
+                  <div className="px-3.5 pb-3.5 grid grid-cols-2 gap-1.5">
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Google Rich Snippets (Schema.org)</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Social sharing cards</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Keywords & tags included</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Mobile responsive</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Updates daily as blogs publish</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Traffic stays on your website</div>
+                    <div className="flex items-start gap-1.5 text-[10px] text-gray-600"><Check className="w-3 h-3 mt-0.5 flex-shrink-0 text-emerald-500" /> Matches your site colours</div>
                   </div>
-                </div>
+                </details>
               </div>
             </motion.div>
           </motion.div>
@@ -1775,11 +1745,11 @@ export default function BlogPage() {
                     </div>
                     <div>
                       <h2 className="text-lg font-bold text-gray-900">Connect Your Website</h2>
-                      <p className="text-xs text-gray-500">AI will analyze your site & auto-generate blogs</p>
+                      <p className="text-xs text-gray-500">AINOS reads your site and plans 30 blog topics.</p>
                     </div>
                   </div>
                   <button onClick={() => { setShowConnect(false); setConnectError(''); }}
-                    className="p-2 rounded-xl hover:bg-gray-100:bg-gray-800 transition-colors">
+                    className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
                     <X className="w-5 h-5 text-gray-500" />
                   </button>
                 </div>
@@ -1799,7 +1769,7 @@ export default function BlogPage() {
                     onKeyDown={e => e.key === 'Enter' && handleConnectWebsite()}
                     placeholder="https://yourwebsite.com"
                     className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
-                  <p className="text-[10px] text-gray-400 mt-1">We&apos;ll scrape your site, detect your niche &amp; tech stack</p>
+                  <p className="text-[10px] text-gray-400 mt-1">AINOS reads your public pages to learn your niche.</p>
                 </div>
 
                 <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
@@ -1822,7 +1792,7 @@ export default function BlogPage() {
                   {connecting ? (
                     <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing Website...</>
                   ) : (
-                    <><Wand2 className="w-4 h-4" /> Connect & Auto-Generate 30 Blogs</>
+                    <><Wand2 className="w-4 h-4" /> Connect & plan 30 blogs</>
                   )}
                 </button>
               </div>
