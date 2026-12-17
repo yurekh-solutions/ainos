@@ -104,7 +104,15 @@ export async function POST(req: NextRequest) {
       scheduledDate.setDate(scheduledDate.getDate() + dayOffset);
       scheduledDate.setHours(9 + (i % 3), 0, 0, 0); // Stagger times: 9AM, 10AM, 11AM
 
-      const previewImage = await getBlogImage(finalTopics[i], website.niche || undefined, usedImages, website.description || undefined);
+      // A photo is fetched only for blogs publishing within the next day; the
+      // daily cron images each later blog on its own day. Queuing thirty topics
+      // at once would otherwise burn the stock-photo quota in a single request
+      // and push the rest of the cards onto rate-limited placeholders.
+      const dueSoon = scheduledDate.getTime() <= Date.now() + 24 * 60 * 60 * 1000;
+
+      const previewImage = dueSoon
+        ? await getBlogImage(finalTopics[i], website.niche || undefined, usedImages, website.description || undefined)
+        : null;
       if (previewImage) usedImages.push(previewImage);
 
       const schedule = await prisma.blogSchedule.create({

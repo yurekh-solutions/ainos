@@ -201,8 +201,9 @@ QUALITY CHECKS:
   }
 
   result.tags = cleanBlogTags(result.tags);
-  // A failed image check is an error, never a successful blog with a broken URL.
-  // Skip photos already used by this company's other articles.
+  // Only a photo that actually loads is attached. When neither Pexels nor Unsplash
+  // has something relevant the article simply goes out without an image — the card
+  // shows the branded tile. Skip photos already used by this company's other posts.
   let usedImages: string[] = [];
   if (companyId) {
     const [existingPosts, existingSchedules] = await Promise.all([

@@ -135,8 +135,16 @@ export async function POST(req: NextRequest) {
         .slice(0, 6);
       const keywords = [aiAnalysis.niche, ...topicWords].filter(Boolean).join(', ');
 
+      // Only the blogs publishing now are given a photo at creation time. The
+      // rest are imaged by the daily cron on their own day, so connecting a site
+      // can never spend a month of stock-photo quota in one second, and a card
+      // that is still waiting shows the branded tile rather than a placeholder.
+      const dueSoon = scheduledDate.getTime() <= now.getTime() + 24 * 60 * 60 * 1000;
+
       // Skip photos already used by sibling blogs so cards never repeat
-      const previewImage = await getBlogImage(topics[i], aiAnalysis.niche || undefined, usedImages, keywords);
+      const previewImage = dueSoon
+        ? await getBlogImage(topics[i], aiAnalysis.niche || undefined, usedImages, keywords)
+        : null;
       if (previewImage) usedImages.push(previewImage);
 
       const schedule = await prisma.blogSchedule.create({

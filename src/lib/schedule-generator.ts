@@ -36,7 +36,7 @@ const GENERATION_CONCURRENCY = Number(process.env.BLOG_GEN_CONCURRENCY) || 2;
 const aiGate = new Semaphore(GENERATION_CONCURRENCY);
 
 // Generates ONE scheduled blog immediately: AI writes SEO/AEO content,
-// a verified featured image is attached (Pexels -> Unsplash -> Pollinations),
+// a verified featured image is attached (Pexels -> Unsplash),
 // the BlogPost is created and schedule + quota are updated.
 // The post goes live on client sites on its scheduled date (publishedAt is
 // the go-live time). Writing ahead never changes that date.
@@ -373,9 +373,10 @@ WRITING INSTRUCTIONS:
       return { status: 'failed', reason: qualityIssue };
     }
 
-    // Featured image: always a fresh topic-relevant image, checked to actually
-    // load before it is attached (Pexels -> Unsplash -> Pollinations). Skip
-    // photos already used by this company's other articles.
+    // Featured image: always a fresh topic-relevant photo, checked to actually
+    // load before it is attached (Pexels -> Unsplash). Empty when neither library
+    // has something relevant — the post then publishes without an image rather
+    // than with an unrelated one. Skip photos already used by this company.
     const usedImages = schedule.companyId
       ? (await prisma.blogPost.findMany({ where: { companyId: schedule.companyId }, select: { featuredImage: true }, take: 100 }))
           .map(p => p.featuredImage)
@@ -412,7 +413,7 @@ WRITING INSTRUCTIONS:
         slug,
         content: finalContent,
         excerpt,
-        featuredImage: imageUrl,
+        featuredImage: imageUrl || null,
         category: blogData.category || website.niche || 'General',
         status: 'published',
         publishedAt: goLive,
@@ -510,7 +511,7 @@ WRITING INSTRUCTIONS:
           excerpt,
           tags,
           category: blogData.category || '',
-          featuredImage: imageUrl,
+          featuredImage: imageUrl || null,
           publishedAt: goLive.toISOString(),
         },
         {

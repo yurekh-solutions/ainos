@@ -189,7 +189,9 @@ export async function POST(req: NextRequest) {
       excerpt: typeof raw.excerpt === 'string' ? raw.excerpt : null,
       category: typeof raw.category === 'string' ? raw.category : null,
       tags: raw.tags ?? null,
-      featuredImage: typeof raw.featuredImage === 'string' ? raw.featuredImage : null,
+      // An empty string means no provider found a relevant photo. Store null so
+      // the card renders the branded tile instead of an <img src="">.
+      featuredImage: typeof raw.featuredImage === 'string' && raw.featuredImage.trim() ? raw.featuredImage.trim() : null,
       language: typeof raw.language === 'string' ? raw.language : null,
       status: typeof raw.status === 'string' ? raw.status : 'draft',
       publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : (null as string | null),

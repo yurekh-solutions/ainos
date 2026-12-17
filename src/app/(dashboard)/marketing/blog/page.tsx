@@ -972,14 +972,20 @@ export default function BlogPage() {
                                 onClick={() => setShowReader(post)}
                                 className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-gray-50 transition-all hover:border-purple-300 hover:shadow-lg"
                               >
-                                {/* Featured Image — always show image or gradient placeholder */}
+                                {/* Featured Image — real photo, or the branded tile until its day */}
                                 <div className="h-32 overflow-hidden bg-gradient-to-br from-purple-600 via-indigo-600 to-indigo-800">
                                   {post.featuredImage ? (
                                     <img src={post.featuredImage} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center">
-                                      <FileText className="w-8 h-8 text-white/30" />
+                                    <div className="relative w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#4c1d95] via-[#5b21b6] to-[#1e1b4b] overflow-hidden">
+                                      <div aria-hidden className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: 'radial-gradient(circle at 22% 28%, #ffffff 0, transparent 42%), radial-gradient(circle at 78% 74%, #ffffff 0, transparent 38%)' }} />
+                                      <img src="/ainos-wordmark.png" alt="AINOS" className="relative h-4 w-auto opacity-90" />
+                                      <p className="relative text-[11px] font-semibold tracking-wide text-white/80">
+                                        {post.scheduledAt
+                                          ? `Publishes ${new Date(post.scheduledAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+                                          : 'Publishing soon'}
+                                      </p>
                                     </div>
                                   )}
                                 </div>

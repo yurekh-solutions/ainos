@@ -9,7 +9,7 @@ interface BlogPostData {
   excerpt: string;
   tags: string[];
   category: string;
-  featuredImage: string;
+  featuredImage: string | null;
   publishedAt: string;
   seoTitle?: string;
   seoDescription?: string;
