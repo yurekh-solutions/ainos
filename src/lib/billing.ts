@@ -140,8 +140,10 @@ export const TOOL_CREDIT_COSTS: Record<string, { credits: number; category: 'man
   'seo-keyword-research': { credits: 20, category: 'ai' },
   'seo-content-ideas':    { credits: 15, category: 'ai' },
   'seo-competitor':       { credits: 25, category: 'ai' },
-  'social-caption':       { credits: 10, category: 'ai' },
-  'social-caption-image': { credits: 20, category: 'ai' },
+  // Caption packs are billed per caption, not per pack: one generated caption
+  // costs 2 credits, or 4 when it is written from an uploaded image/video.
+  'social-caption-each':       { credits: 2, category: 'ai' },
+  'social-caption-image-each': { credits: 4, category: 'ai' },
   'social-caption-analyze': { credits: 3, category: 'ai' },
   'ai-media-image':       { credits: 5,  category: 'ai' },
   'ai-media-video':       { credits: 20, category: 'ai' },

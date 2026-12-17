@@ -3,7 +3,7 @@ import { getServerSession } from '@/lib/auth';
 import { generateAIText, analyzeMedia } from '@/lib/ai-provider';
 import { generateStudioCaptions } from '@/lib/content-studio';
 import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
-import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
+import { assertToolCredits, chargeToolRun, toolCreditCost } from '@/lib/tool-charge';
 import { isDeveloperEmail } from '@/lib/dev-access';
 
 // AI Social Media Caption Generator with Image/Video Analysis
@@ -154,31 +154,36 @@ export async function POST(req: NextRequest) {
     if (!gate.ok) return gateFailResponse(gate);
     pendingGate = gate;
 
-    // Credits are the wallet meter for a caption pack: 10 for text-only, 20 when
-    // an image/video is attached. Affordability is checked before the provider
-    // call and the debit only happens once a usable pack comes back, so a failed
-    // generation costs the customer nothing.
-    const costKey = frames.length > 0 ? 'social-caption-image' : 'social-caption';
-    const chargeLabel = frames.length > 0 ? 'Social captions (with media)' : 'Social captions';
-    const developer = isDeveloperEmail(session.user.email);
-    if (!developer) {
-      const affordable = await assertToolCredits(gate.companyId, costKey);
-      if (!affordable.ok) {
-        await pendingGate.rollback().catch(() => {});
-        pendingGate = null;
-        return NextResponse.json(
-          { error: affordable.error, creditsRequired: affordable.cost, balance: affordable.balance },
-          { status: 402 },
-        );
-      }
-    }
-
     // Guard against an empty platform selection silently meaning "no platforms"
     const selectedPlatforms: KnownPlatform[] = Array.isArray(platforms) && platforms.length > 0
       ? platforms.map(normalizePlatformKey).filter((p): p is KnownPlatform => p !== null)
       : ALL_PLATFORMS;
     const finalPlatforms = selectedPlatforms.length > 0 ? selectedPlatforms : ALL_PLATFORMS;
     const languageKey = typeof language === 'string' && LANGUAGE_INSTRUCTIONS[language] ? language : 'english';
+
+    // Credits are metered per caption, not per pack: 2 credits for a text-only
+    // caption, 4 when it is written from an uploaded image/video. Affordability
+    // is checked for every requested platform before the provider call, and the
+    // debit only covers the captions that actually came back.
+    const costKey = frames.length > 0 ? 'social-caption-image-each' : 'social-caption-each';
+    const perCaption = toolCreditCost(costKey);
+    const developer = isDeveloperEmail(session.user.email);
+    if (!developer) {
+      const affordable = await assertToolCredits(gate.companyId, costKey, finalPlatforms.length);
+      if (!affordable.ok) {
+        await pendingGate.rollback().catch(() => {});
+        pendingGate = null;
+        return NextResponse.json(
+          {
+            error: affordable.error,
+            creditsRequired: affordable.cost,
+            creditsPerCaption: perCaption,
+            balance: affordable.balance,
+          },
+          { status: 402 },
+        );
+      }
+    }
 
     // Self-hosted Content Studio fallback (local model when configured,
     // offline writer otherwise). Keeps captions working when cloud providers
@@ -405,8 +410,10 @@ CRITICAL RULES:
     await gate.commit();
     pendingGate = null;
 
-    // Charge after the pack is confirmed usable — never for a failed run.
-    const charged = developer ? null : await chargeToolRun(gate.companyId, costKey, chargeLabel);
+    // Charge after the captions are confirmed usable — never for a failed run,
+    // and only for the platforms that actually came back.
+    const chargeLabel = `Social captions × ${sanitized.length} (${perCaption} each)`;
+    const charged = developer ? null : await chargeToolRun(gate.companyId, costKey, chargeLabel, sanitized.length);
     const creditsUsed = charged?.ok ? charged.cost : 0;
     const creditsBalance = charged ? charged.balance : null;
 
@@ -423,6 +430,7 @@ CRITICAL RULES:
       generalTips,
       creditsUsed,
       creditsBalance,
+      creditsPerCaption: perCaption,
       usage: gate.usage,
     });
   } catch (error) {

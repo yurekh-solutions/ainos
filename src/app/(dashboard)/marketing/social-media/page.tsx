@@ -111,6 +111,12 @@ export default function SocialMediaPage() {
   const [scheduleDate, setScheduleDate] = useState('');
   const [savingPost, setSavingPost] = useState(false);
 
+  // Captions are billed per caption, not per pack: 2 credits each, or 4 when the
+  // caption is written from an attached image/video. Mirrors the server pricing.
+  const mediaAttached = !!uploadedMedia && (uploadedMedia.type === 'image' || (uploadedMedia.frames?.length ?? 0) > 0 || !!uploadedMedia.frame);
+  const creditsPerCaption = mediaAttached ? 4 : 2;
+  const creditsForRun = selectedPlatforms.length * creditsPerCaption;
+
   useEffect(() => {
     setScheduleDate(defaultScheduleValue());
     (async () => {
@@ -352,13 +358,17 @@ export default function SocialMediaPage() {
               balance: typeof data.creditsBalance === 'number' ? data.creditsBalance : undefined,
             });
           }
-          showToast('Captions generated!');
+          showToast(
+            data.creditsUsed > 0
+              ? `Captions generated — ${data.platforms.length} × ${data.creditsPerCaption ?? creditsPerCaption} = ${data.creditsUsed} credits`
+              : 'Captions generated!',
+          );
         }
       } else {
         const err = await res.json().catch(() => ({ error: 'Failed' }));
         showToast(
           res.status === 402 && err.creditsRequired
-            ? `Not enough credits — this pack needs ${err.creditsRequired}, you have ${err.balance ?? 0}`
+            ? `Not enough credits — ${err.creditsPerCaption ?? creditsPerCaption} per caption × ${selectedPlatforms.length} = ${err.creditsRequired} needed, you have ${err.balance ?? 0}`
             : (err.error || 'Failed to generate captions'),
           'error',
         );
@@ -825,6 +835,11 @@ export default function SocialMediaPage() {
             </button>
             {selectedPlatforms.length === 0 && (
               <p className="mt-2 text-center text-[11px] text-amber-600">Select at least one platform to generate captions</p>
+            )}
+            {selectedPlatforms.length > 0 && (
+              <p className="mt-2 text-center text-[11px] text-gray-500">
+                {selectedPlatforms.length} caption{selectedPlatforms.length === 1 ? '' : 's'} × {creditsPerCaption} credits = <span className="font-semibold text-gray-700">{creditsForRun} credits</span>
+              </p>
             )}
           </div>
         </motion.div>
