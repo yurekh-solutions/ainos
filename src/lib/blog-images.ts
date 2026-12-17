@@ -154,7 +154,7 @@ const SUBJECT_GROUPS: SubjectGroup[] = [
   { key: 'pattern', trigger: /\b(pattern|patterns|mixing|printed|print)\b/i, synonyms: ['pattern', 'patterns', 'patterned', 'printed', 'striped', 'plaid'], search: 'patterned pants' },
   { key: 'wideleg', trigger: /\b(wide[\s-]?leg|wide|flare|flared|width)\b/i, synonyms: ['wide', 'wide-leg', 'leg', 'legs', 'flared', 'flare'], search: 'wide leg pants' },
   { key: 'fabric', trigger: /\b(fabrics?|textiles?|cloth|blends?|cotton|linen|silk|wool|breathable|couture)\b/i, synonyms: ['fabric', 'fabrics', 'textile', 'cloth', 'cotton', 'linen', 'silk', 'wool'], search: 'fabric texture' },
-  { key: 'fit', trigger: /\b(fit|fitting|measure|measurement|body|size)\b/i, synonyms: ['fit', 'fitting', 'measuring', 'measure', 'tailor', 'tape'], search: 'fit measure' },
+  { key: 'fit', trigger: /\b(fit|fitting|measure|measurement|body|size)\b/i, synonyms: ['fit', 'fitting', 'tailored', 'tailoring', 'slim', 'fitted'], search: 'slim fit' },
   { key: 'pants', trigger: /\b(pants?|trousers?|trouser|slacks|chinos)\b/i, synonyms: ['pants', 'pant', 'trousers', 'trouser', 'slacks', 'chinos'], search: 'pants trousers' },
   { key: 'color', trigger: /\b(colorways?|colou?rs?|dark|black|blue)\b/i, synonyms: ['color', 'colors', 'colour', 'colours', 'colorful', 'colourful', 'dark', 'black', 'blue', 'navy'], search: 'colorful trousers' },
   { key: 'brand', trigger: /\b(brands?|label|shopping|buying|online|platforms?|store|shop)\b/i, synonyms: ['store', 'shop', 'shopping', 'boutique', 'label', 'brand', 'tags', 'retail'], search: 'jeans store' },
@@ -230,8 +230,8 @@ async function pexelsSearch(query: string, tries = 3): Promise<PexelsPhoto[]> {
 // Prefer photos whose alt text mentions the title's subjects (highest score
 // first), rotating from this topic's hash position and skipping photos already
 // used by sibling articles so blog cards never repeat.
-function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>): string | undefined {
-  const withUrl = photos.filter((p) => p.src?.landscape || p.src?.large);
+function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>, apparel = false): string | undefined {
+  const withUrl = photos.filter((p) => (p.src?.landscape || p.src?.large) && !isUnsuitableAlt(p.alt || '', apparel));
   if (groups.length) {
     const scored = withUrl
       .map((p) => ({ p, score: scoreAlt(p.alt || '', groups) }))
@@ -257,6 +257,124 @@ function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup
   return undefined;
 }
 
+// Product still-life imagery for apparel: stock searches on garment titles
+// returned faceless body crops (waist with a measuring tape, torso-only
+// mannequins), which look cheap on a client's blog cards. Prefer clean
+// flat-lay / folded / hanger catalogue shots and reject those alt patterns.
+interface GarmentSubject {
+  noun: string;
+  synonyms: string[];
+  generic?: boolean;
+}
+
+const GARMENT_SUBJECTS: Array<GarmentSubject & { re: RegExp }> = [
+  { re: /\b(jeans?|denim)\b/i, noun: 'jeans', synonyms: ['jeans', 'jean', 'denim'] },
+  { re: /\b(trousers?|pants?|slacks|chinos)\b/i, noun: 'pants', synonyms: ['pants', 'pant', 'trousers', 'trouser', 'slacks', 'chinos'] },
+  { re: /\b(skirts?)\b/i, noun: 'skirt', synonyms: ['skirt', 'skirts'] },
+  { re: /\b(dress(es)?|gown|frock)\b/i, noun: 'dress', synonyms: ['dress', 'dresses', 'gown', 'frock'] },
+  { re: /\b(blazers?|jackets?|coats?|trench)\b/i, noun: 'jacket', synonyms: ['jacket', 'jackets', 'blazer', 'blazers', 'coat', 'coats', 'trench'] },
+  { re: /\b(shirts?|blouses?|t-?shirts?|tshirts?|tops?|tunics?)\b/i, noun: 'shirt', synonyms: ['shirt', 'shirts', 'blouse', 'blouses', 't-shirt', 'tshirt', 'top', 'tops', 'tunic', 'tunics'] },
+  { re: /\b(kurtas?|kurtis?)\b/i, noun: 'kurta', synonyms: ['kurta', 'kurtas', 'kurti', 'kurtis'] },
+  { re: /\b(sarees?|saris?)\b/i, noun: 'saree', synonyms: ['saree', 'sarees', 'sari', 'saris'] },
+  { re: /\b(shoes?|footwear|sneakers?|boots?|heels?|sandals?|loafers?)\b/i, noun: 'shoes', synonyms: ['shoes', 'shoe', 'footwear', 'sneakers', 'boots', 'heels', 'sandals', 'loafers'] },
+  { re: /\b(jewel(le)?ry|necklace|earrings?|bracelets?|pendants?)\b/i, noun: 'jewelry', synonyms: ['jewelry', 'jewellery', 'necklace', 'earrings', 'ring', 'bracelet', 'pendant'] },
+];
+
+const GENERIC_GARMENT: GarmentSubject = {
+  noun: 'clothes',
+  synonyms: ['clothes', 'clothing', 'apparel', 'garment', 'garments', 'outfit', 'outfits', 'wardrobe'],
+  generic: true,
+};
+
+function detectGarmentSubject(topic: string, context?: string): GarmentSubject | undefined {
+  for (const text of [topic, context || '']) {
+    if (!text) continue;
+    const hit = GARMENT_SUBJECTS.find((s) => s.re.test(text));
+    if (hit) return { noun: hit.noun, synonyms: hit.synonyms };
+  }
+  if (APPAREL_RE.test(`${topic} ${context || ''}`)) return GENERIC_GARMENT;
+  return undefined;
+}
+
+const MEASURE_ALT_RE = /\b(measur(e|es|ed|ing|ement|ements)|tape|weight|diet|calorie|calories|obesity|slimming|centimet(er|re)s?|inch(es)?|ruler)\b/i;
+const GARMENT_LEG_PHRASE_RE = /\b(wide|straight|slim|skinny|flared|flare|tapered|boot[\s-]?cut|bootleg|loose|relaxed|baggy|cropped|capri|ankle)[\s-]?leg\w*|\bleg[\s-]?warmers?|\bleggings?\b|\bankle[\s-]?length\b|\bbodycon\b/gi;
+const BODY_PART_ALT_RE = /\b(waist|waistline|belly|stomach|torso|hips?|thighs?|butt|buttocks|chest|feet|foot|toes?|armpits?|legs?|knees?|calves|calf|abdomen|midriff|skin|navel)\b/i;
+
+function isUnsuitableAlt(alt: string, apparel: boolean): boolean {
+  if (!alt) return false;
+  if (MEASURE_ALT_RE.test(alt)) return true;
+  if (!apparel) return false;
+  return BODY_PART_ALT_RE.test(alt.replace(GARMENT_LEG_PHRASE_RE, ' '));
+}
+
+const PRODUCT_STYLE_CUES: RegExp[] = [
+  /\bflat[\s-]?lay\b/i,
+  /\bfold(ed|ing|s)?\b/i,
+  /\bhangers?\b/i,
+  /\bhang(ing|s)?\b/i,
+  /\bstack(ed|s)?\b/i,
+  /\bstill[\s-]?life\b/i,
+  /\bproduct\b/i,
+  /\b(on|over) (a |the )?(wooden |white |light |marble |linen |beige |grey |gray )?(table|bed|floor|surface|background|shelf|rack|plinth)\b/i,
+  /\b(white|plain|neutral|minimal|minimalist|beige|pastel|wooden) (background|backdrop|wall)\b/i,
+  /\bminimal(ist)?\b/i,
+  /\b(wardrobe|closet|drawer|storage)\b/i,
+  /\b(overhead|top[\s-]?view|from above)\b/i,
+  /\b(knolling|neatly|arranged|displayed)\b/i,
+];
+
+function productStyleScore(alt: string): number {
+  let score = 0;
+  for (const re of PRODUCT_STYLE_CUES) if (re.test(alt)) score++;
+  return score;
+}
+
+function matchesAny(alt: string, synonyms: string[]): boolean {
+  const a = alt.toLowerCase();
+  return synonyms.some((s) => new RegExp(`\\b${escapeRe(s.toLowerCase())}\\b`, 'i').test(a));
+}
+
+function productQueries(subject: GarmentSubject, hash: number): string[] {
+  const variants = subject.generic
+    ? ['folded clothes flat lay', 'clothes on hanger', 'folded clothes studio']
+    : [
+        `${subject.noun} flat lay`,
+        `folded ${subject.noun}`,
+        `${subject.noun} on hanger`,
+        `${subject.noun} still life`,
+      ];
+  const out: string[] = [];
+  for (let i = 0; i < variants.length && out.length < 3; i++) {
+    out.push(variants[(hash + i) % variants.length]);
+  }
+  return out;
+}
+
+function pickProductUrl(photos: PexelsPhoto[], hash: number, subject: GarmentSubject, avoid: Set<string>): string | undefined {
+  const scored: Array<{ url: string; score: number }> = [];
+  for (const p of photos) {
+    const url = p.src?.landscape || p.src?.large;
+    if (!url) continue;
+    const alt = p.alt || '';
+    if (isUnsuitableAlt(alt, true)) continue;
+    const style = productStyleScore(alt);
+    if (style <= 0) continue;
+    const subj = matchesAny(alt, subject.synonyms);
+    if (!subject.generic && !subj) continue;
+    scored.push({ url, score: (subj ? 2 : 0) + style });
+  }
+  if (!scored.length) return undefined;
+  const max = Math.max(...scored.map((s) => s.score));
+  for (let min = max; min >= 1; min--) {
+    const pool = scored.filter((s) => s.score === min);
+    for (let i = 0; i < pool.length; i++) {
+      const pick = pool[(hash + i) % pool.length];
+      if (!avoid.has(pick.url)) return pick.url;
+    }
+  }
+  return undefined;
+}
+
 export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
   // Search on a clean phrase built from the title's visual subjects (or its
   // niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
@@ -270,11 +388,23 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   for (const ch of topic) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const seed = hash % 100000;
 
-  // 1) Pexels — real high-quality photos, alt-text verified against the subject
+  const avoid = new Set(avoidUrls);
+  const apparel = APPAREL_RE.test(`${topic} ${context || ''}`);
+  const subject = detectGarmentSubject(topic, context);
+  const productQs = subject ? productQueries(subject, hash) : [];
+
+  // 1) Pexels — real high-quality photos. Apparel posts get product still-life
+  // searches first, then fall back to the subject-group search.
   if (process.env.PEXELS_API_KEY) {
+    for (const q of productQs) {
+      const photos = await pexelsSearch(q);
+      if (!photos.length || !subject) continue;
+      const pick = pickProductUrl(photos, hash, subject, avoid);
+      if (pick) return pick;
+    }
     const photos = await pexelsSearch(query);
     if (photos.length) {
-      const pickUrl = pickPexelsUrl(photos, hash, groups, new Set(avoidUrls));
+      const pickUrl = pickPexelsUrl(photos, hash, groups, avoid, apparel);
       if (pickUrl) return pickUrl;
     }
   }
@@ -282,8 +412,9 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   // 2) Unsplash — real high-quality photos
   if (process.env.UNSPLASH_ACCESS_KEY) {
     try {
+      const unsplashQuery = productQs[0] || query;
       const res = await fetch(
-        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
+        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(unsplashQuery)}&per_page=20&orientation=landscape`,
         { headers: { Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}` }, signal: AbortSignal.timeout(15_000) }
       );
       if (res.ok) {
