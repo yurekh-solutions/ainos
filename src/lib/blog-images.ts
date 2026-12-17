@@ -298,13 +298,24 @@ function detectGarmentSubject(topic: string, context?: string): GarmentSubject |
 
 const MEASURE_ALT_RE = /\b(measur(e|es|ed|ing|ement|ements)|tape|weight|diet|calorie|calories|obesity|slimming|centimet(er|re)s?|inch(es)?|ruler)\b/i;
 const GARMENT_LEG_PHRASE_RE = /\b(wide|straight|slim|skinny|flared|flare|tapered|boot[\s-]?cut|bootleg|loose|relaxed|baggy|cropped|capri|ankle)[\s-]?leg\w*|\bleg[\s-]?warmers?|\bleggings?\b|\bankle[\s-]?length\b|\bbodycon\b/gi;
-const BODY_PART_ALT_RE = /\b(waist|waistline|belly|stomach|torso|hips?|thighs?|butt|buttocks|chest|feet|foot|toes?|armpits?|legs?|knees?|calves|calf|abdomen|midriff|skin|navel)\b/i;
+const BODY_PART_ALT_RE = /\b(waist|waistline|belly|stomach|torso|hips?|thighs?|butt|buttocks|chest|feet|foot|toes?|armpits?|legs?|knees?|calves|calf|abdomen|midriff|skin|navel|hands?|fingers?|wrists?|arms?|elbows?)\b/i;
+// Product shots only: a person in frame, or laundry drying on a line, is not the
+// catalogue look we want on a client's blog card.
+const PEOPLE_ALT_RE = /\b(woman|women|man|men|person|people|girl|girls|boy|boys|model|models|portrait|posing|pose|faceless)\b/i;
+const LAUNDRY_ALT_RE = /\b(drying|dry|clothesline|clothes line|rope|wire|abstract|washing line)\b/i;
+// Blurry macro shots and garments photographed in a garden/street read as
+// amateur on a blog card, so they are skipped for product picks.
+const WEAK_SHOT_ALT_RE = /\b(blurred|blur|bokeh|out of focus|motion|garden|outdoor|outdoors|park|street|tree|trees|plants|grass|field|farm|beach|patio|balcony)\b/i;
 
 function isUnsuitableAlt(alt: string, apparel: boolean): boolean {
   if (!alt) return false;
   if (MEASURE_ALT_RE.test(alt)) return true;
   if (!apparel) return false;
   return BODY_PART_ALT_RE.test(alt.replace(GARMENT_LEG_PHRASE_RE, ' '));
+}
+
+function isNotProductShot(alt: string): boolean {
+  return !alt || PEOPLE_ALT_RE.test(alt) || LAUNDRY_ALT_RE.test(alt) || WEAK_SHOT_ALT_RE.test(alt);
 }
 
 const PRODUCT_STYLE_CUES: RegExp[] = [
@@ -334,20 +345,13 @@ function matchesAny(alt: string, synonyms: string[]): boolean {
   return synonyms.some((s) => new RegExp(`\\b${escapeRe(s.toLowerCase())}\\b`, 'i').test(a));
 }
 
-function productQueries(subject: GarmentSubject, hash: number): string[] {
-  const variants = subject.generic
-    ? ['folded clothes flat lay', 'clothes on hanger', 'folded clothes studio']
-    : [
-        `${subject.noun} flat lay`,
-        `folded ${subject.noun}`,
-        `${subject.noun} on hanger`,
-        `${subject.noun} still life`,
-      ];
-  const out: string[] = [];
-  for (let i = 0; i < variants.length && out.length < 3; i++) {
-    out.push(variants[(hash + i) % variants.length]);
-  }
-  return out;
+function productQueries(subject: GarmentSubject): string[] {
+  // Only queries that return real catalogue shots, best-looking first: flat
+  // lays, folded stacks, then hanger/rack displays. "<garment> still life"
+  // mostly returns people photos.
+  return subject.generic
+    ? ['folded clothes flat lay', 'folded clothes', 'clothes on hanger']
+    : [`${subject.noun} flat lay`, `folded ${subject.noun}`, `${subject.noun} on hanger`];
 }
 
 function pickProductUrl(photos: PexelsPhoto[], hash: number, subject: GarmentSubject, avoid: Set<string>): string | undefined {
@@ -356,7 +360,7 @@ function pickProductUrl(photos: PexelsPhoto[], hash: number, subject: GarmentSub
     const url = p.src?.landscape || p.src?.large;
     if (!url) continue;
     const alt = p.alt || '';
-    if (isUnsuitableAlt(alt, true)) continue;
+    if (isUnsuitableAlt(alt, true) || isNotProductShot(alt)) continue;
     const style = productStyleScore(alt);
     if (style <= 0) continue;
     const subj = matchesAny(alt, subject.synonyms);
@@ -391,7 +395,7 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   const avoid = new Set(avoidUrls);
   const apparel = APPAREL_RE.test(`${topic} ${context || ''}`);
   const subject = detectGarmentSubject(topic, context);
-  const productQs = subject ? productQueries(subject, hash) : [];
+  const productQs = subject ? productQueries(subject) : [];
 
   // 1) Pexels — real high-quality photos. Apparel posts get product still-life
   // searches first, then fall back to the subject-group search.
