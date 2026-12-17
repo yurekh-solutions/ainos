@@ -3,6 +3,8 @@ import { getServerSession } from '@/lib/auth';
 import { generateAIText, analyzeMedia } from '@/lib/ai-provider';
 import { generateStudioCaptions } from '@/lib/content-studio';
 import { beginAction, gateFailResponse, type GateOk } from '@/lib/usage/gate';
+import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
+import { isDeveloperEmail } from '@/lib/dev-access';
 
 // AI Social Media Caption Generator with Image/Video Analysis
 // Gemini (GEMINI_API_KEY) primary + Pollinations.ai fallback via ai-provider.
@@ -151,6 +153,25 @@ export async function POST(req: NextRequest) {
     const gate = await beginAction(session.user.email, 'marketing.caption_generate');
     if (!gate.ok) return gateFailResponse(gate);
     pendingGate = gate;
+
+    // Credits are the wallet meter for a caption pack: 10 for text-only, 20 when
+    // an image/video is attached. Affordability is checked before the provider
+    // call and the debit only happens once a usable pack comes back, so a failed
+    // generation costs the customer nothing.
+    const costKey = frames.length > 0 ? 'social-caption-image' : 'social-caption';
+    const chargeLabel = frames.length > 0 ? 'Social captions (with media)' : 'Social captions';
+    const developer = isDeveloperEmail(session.user.email);
+    if (!developer) {
+      const affordable = await assertToolCredits(gate.companyId, costKey);
+      if (!affordable.ok) {
+        await pendingGate.rollback().catch(() => {});
+        pendingGate = null;
+        return NextResponse.json(
+          { error: affordable.error, creditsRequired: affordable.cost, balance: affordable.balance },
+          { status: 402 },
+        );
+      }
+    }
 
     // Guard against an empty platform selection silently meaning "no platforms"
     const selectedPlatforms: KnownPlatform[] = Array.isArray(platforms) && platforms.length > 0
@@ -384,6 +405,11 @@ CRITICAL RULES:
     await gate.commit();
     pendingGate = null;
 
+    // Charge after the pack is confirmed usable — never for a failed run.
+    const charged = developer ? null : await chargeToolRun(gate.companyId, costKey, chargeLabel);
+    const creditsUsed = charged?.ok ? charged.cost : 0;
+    const creditsBalance = charged ? charged.balance : null;
+
     const generalTips = Array.isArray(result.generalTips)
       ? result.generalTips.map((t) => String(t ?? '').trim()).filter(Boolean).slice(0, 6)
       : [];
@@ -395,8 +421,8 @@ CRITICAL RULES:
       visionFailed: imageBase64 ? visionFailed : undefined,
       platforms: sanitized,
       generalTips,
-      creditsUsed: 0,
-      creditsBalance: null,
+      creditsUsed,
+      creditsBalance,
       usage: gate.usage,
     });
   } catch (error) {

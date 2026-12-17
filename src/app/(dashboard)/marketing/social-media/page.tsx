@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NextImage from 'next/image';
+import { notifyCreditsChanged } from '@/lib/credit-events';
 import {
   Upload, Star, Copy, Check, CheckCircle2, AlertCircle, Share2, MessageCircle, Instagram, Youtube, Linkedin, Twitter, Facebook, Video, Hash, Workflow, TrendingUp, Loader2, X, RefreshCw, Image as ImageIcon, Camera, Film, Globe, Eye, CalendarClock, Trash2, Bookmark, Clock } from 'lucide-react';
 
@@ -344,11 +345,23 @@ export default function SocialMediaPage() {
           setSelectedHooks({});
           setCurrentPlanId(null);
           setGenerated(data);
+          // Drop the top-bar credit pill the moment the wallet is charged.
+          if (typeof data.creditsUsed === 'number' && data.creditsUsed > 0) {
+            notifyCreditsChanged({
+              spent: data.creditsUsed,
+              balance: typeof data.creditsBalance === 'number' ? data.creditsBalance : undefined,
+            });
+          }
           showToast('Captions generated!');
         }
       } else {
         const err = await res.json().catch(() => ({ error: 'Failed' }));
-        showToast(err.error || 'Failed to generate captions', 'error');
+        showToast(
+          res.status === 402 && err.creditsRequired
+            ? `Not enough credits — this pack needs ${err.creditsRequired}, you have ${err.balance ?? 0}`
+            : (err.error || 'Failed to generate captions'),
+          'error',
+        );
       }
     } catch (e) {
       console.error(e);
