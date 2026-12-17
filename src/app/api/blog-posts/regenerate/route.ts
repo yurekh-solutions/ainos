@@ -117,7 +117,8 @@ Write a completely new, publish-ready version of this post.`;
     ]);
     const usedImages = [...usedPosts.map(p => p.featuredImage), ...usedSchedules.map(s => s.previewImage)]
       .filter((u): u is string => Boolean(u));
-    const featuredImage = await getVerifiedBlogImage(post.title, website?.niche || post.category || undefined, usedImages);
+    const imageContext = [typeof data.excerpt === 'string' ? data.excerpt : '', content.slice(0, 800)].filter(Boolean).join(' ');
+    const featuredImage = await getVerifiedBlogImage(post.title, website?.niche || post.category || undefined, usedImages, imageContext);
 
     const updated = await prisma.blogPost.update({
       where: { id: postId },

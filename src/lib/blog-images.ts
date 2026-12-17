@@ -6,13 +6,19 @@
 
 import { studioImageUrl, studioReady } from './content-studio';
 
-const fallbackImage = (topic: string, seed: number, context?: string) => {
-  const visualConcept = getVisualConcept(topic, context);
+const fallbackImage = (topic: string, seed: number, context?: string, subject?: GarmentSubject, attributeWord = '') => {
+  // An apparel post that found no catalogue photo still has to look like the
+  // product it is about — a generic "business concept" render on a trousers
+  // article is worse than no image at all.
+  const visualConcept = subject
+    ? apparelVisualConcept(subject, attributeWord, `${topic} ${context || ''}`)
+    : getVisualConcept(topic, context);
   const prompt = [
     visualConcept,
-    'professional editorial photography',
-    'shallow depth of field, bokeh background',
-    'natural warm lighting, golden hour',
+    subject ? 'professional product photography' : 'professional editorial photography',
+    subject
+      ? 'soft even studio lighting, clean white backdrop'
+      : 'shallow depth of field, bokeh background, natural warm lighting, golden hour',
     'clean minimalist composition',
     'high detail, sharp focus, 8K quality',
     'no text, no watermarks, no logos, no people faces',
@@ -88,6 +94,15 @@ function conceptWords(text: string): string[] {
     out.push(w);
   }
   return out;
+}
+
+// Prompt for the generated fallback when the article is about a garment: a
+// folded catalogue still life of the garment the article actually names.
+function apparelVisualConcept(subject: GarmentSubject, attributeWord: string, haystack: string): string {
+  const noun = subject.generic ? 'clothing' : subject.noun;
+  const who = WOMENS_RE.test(haystack) ? "women's " : '';
+  const cut = attributeWord ? `${attributeWord} ` : '';
+  return `flat lay product photograph of folded ${cut}${who}${noun} on a clean white surface, catalogue still life, detailed fabric texture`;
 }
 
 function getVisualConcept(topic: string, context?: string): string {
@@ -202,15 +217,23 @@ interface PexelsPhoto {
   src?: { large?: string; landscape?: string };
 }
 
-// Pexels throttles request bursts with 429 even when the daily quota is fine,
-// so back off briefly and retry instead of returning no photos.
-async function pexelsSearch(query: string, tries = 3): Promise<PexelsPhoto[]> {
+// Pexels throttles request bursts with 429 even when the quota is fine, so keep
+// a gap between searches, widen it after a throttle and retry instead of
+// returning no photos.
+let lastPexelsAt = 0;
+let pexelsGapMs = 400;
+const PEXELS_MAX_GAP_MS = 2_000;
+
+async function pexelsSearch(query: string, tries = 3, page = 1, perPage = 20): Promise<PexelsPhoto[]> {
   const key = process.env.PEXELS_API_KEY;
   if (!key) return [];
   for (let attempt = 0; attempt < tries; attempt++) {
+    const gap = lastPexelsAt + pexelsGapMs - Date.now();
+    if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+    lastPexelsAt = Date.now();
     try {
       const res = await fetch(
-        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
+        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${perPage}&page=${page}&orientation=landscape`,
         { headers: { Authorization: key }, signal: AbortSignal.timeout(15_000) }
       );
       if (res.ok) {
@@ -218,7 +241,9 @@ async function pexelsSearch(query: string, tries = 3): Promise<PexelsPhoto[]> {
         return data.photos || [];
       }
       if (res.status !== 429 || attempt === tries - 1) return [];
-      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      // A throttle means the gap was too tight — widen it for the rest of the run.
+      pexelsGapMs = Math.min(pexelsGapMs * 2, PEXELS_MAX_GAP_MS);
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
     } catch {
       if (attempt === tries - 1) return [];
       await new Promise((r) => setTimeout(r, 800));
@@ -230,8 +255,22 @@ async function pexelsSearch(query: string, tries = 3): Promise<PexelsPhoto[]> {
 // Prefer photos whose alt text mentions the title's subjects (highest score
 // first), rotating from this topic's hash position and skipping photos already
 // used by sibling articles so blog cards never repeat.
-function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>, apparel = false): string | undefined {
-  const withUrl = photos.filter((p) => (p.src?.landscape || p.src?.large) && !isUnsuitableAlt(p.alt || '', apparel));
+function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>, apparel = false, subjects: GarmentSubject[] = []): string | undefined {
+  // Apparel articles stay on product still-life shots even on this legacy path —
+  // a legs crop or a shopper in a store is exactly what clients complained about.
+  const withUrl = photos.filter((p) => {
+    const alt = p.alt || '';
+    if (!(p.src?.landscape || p.src?.large)) return false;
+    if (isUnsuitableAlt(alt, apparel)) return false;
+    if (!apparel) return true;
+    if (isOffTopicAlt(alt, subjects)) return false;
+    // Relevance floor: the photo has to name a garment the article is actually
+    // about. A shirt on a hanger is not a trousers article, and neither is a
+    // tidy stack of T-shirts.
+    return subjects.length
+      ? subjects.some((s) => matchesAny(alt, s.synonyms))
+      : matchesAny(alt, GENERIC_GARMENT.synonyms);
+  });
   if (groups.length) {
     const scored = withUrl
       .map((p) => ({ p, score: scoreAlt(p.alt || '', groups) }))
@@ -286,14 +325,74 @@ const GENERIC_GARMENT: GarmentSubject = {
   generic: true,
 };
 
-function detectGarmentSubject(topic: string, context?: string): GarmentSubject | undefined {
-  for (const text of [topic, context || '']) {
-    if (!text) continue;
-    const hit = GARMENT_SUBJECTS.find((s) => s.re.test(text));
-    if (hit) return { noun: hit.noun, synonyms: hit.synonyms };
+// "Top 10 …" / "Top five …" is a ranking word, not a garment — without this the
+// title "Top 10 Trending Pant Colorways" is read as an article about tops.
+const RANKING_TOP_RE = /\btop\s+(\d+|ten|five|three|seven|twenty|best|reasons|ways|tips|trends|mistakes)\b/gi;
+
+// Every garment the article names, primary first. "Primary" is the one that
+// appears earliest in the title, so a "pencil skirt with contemporary trousers"
+// post looks for a skirt before it settles for trousers.
+function detectGarmentSubjects(topic: string, context?: string, content?: string): GarmentSubject[] {
+  const hits: Array<{ subject: GarmentSubject; pos: number }> = [];
+  [topic, context || '', content || ''].forEach((text, source) => {
+    if (!text) return;
+    const cleaned = text.replace(RANKING_TOP_RE, ' ');
+    for (const s of GARMENT_SUBJECTS) {
+      const match = s.re.exec(cleaned);
+      if (match) hits.push({ subject: { noun: s.noun, synonyms: s.synonyms }, pos: source * 100_000 + (match.index || 0) });
+    }
+  });
+  hits.sort((a, b) => a.pos - b.pos);
+  const out: GarmentSubject[] = [];
+  const seen = new Set<string>();
+  for (const h of hits) {
+    if (seen.has(h.subject.noun)) continue;
+    seen.add(h.subject.noun);
+    out.push(h.subject);
   }
-  if (APPAREL_RE.test(`${topic} ${context || ''}`)) return GENERIC_GARMENT;
-  return undefined;
+  if (!out.length && APPAREL_RE.test(`${topic} ${context || ''} ${content || ''}`)) out.push(GENERIC_GARMENT);
+  return out;
+}
+
+// What the article is actually about beyond the garment: a wide-leg cut, a linen
+// fabric, a formal setting, a dark colourway. These drive both the search phrase
+// and the alt-text bonus, so a "wide-leg pants" post does not get a generic
+// skinny-jeans flat lay.
+interface ContentAttribute {
+  key: string;
+  re: RegExp;
+  /** Extra words for the stock search phrase. */
+  search: string;
+  /** Alt-text words that prove the photo shows this attribute. */
+  words: string[];
+  /** Safe word for the generated fallback prompt; empty when the attribute has no visual word. */
+  prompt?: string;
+}
+
+const CONTENT_ATTRIBUTES: ContentAttribute[] = [
+  { key: 'wideleg', re: /\b(wide[\s-]?leg|flared?|palazzo)\b/i, search: 'wide leg', prompt: 'wide-leg', words: ['wide', 'wide-leg', 'wide leg', 'flared', 'flare', 'palazzo'] },
+  { key: 'slim', re: /\b(slim[\s-]?fit|skinny|tapered|straight[\s-]?leg)\b/i, search: 'slim fit', prompt: 'slim-fit', words: ['slim', 'skinny', 'tapered', 'straight'] },
+  { key: 'highwaist', re: /\bhigh[\s-]?waist(ed)?\b/i, search: 'high waisted', prompt: 'high-waisted', words: ['high waist', 'high-waist', 'high waisted', 'high-waisted'] },
+  { key: 'fabric', re: /\b(linen|cotton|silk|wool|leather|canvas|denim|blends?|breathable|stretch)\b/i, search: 'linen', prompt: '', words: ['linen', 'cotton', 'silk', 'wool', 'leather', 'canvas', 'denim', 'stretch'] },
+  { key: 'formal', re: /\b(formal|office|workwear|boardroom|corporate)\b/i, search: 'formal', prompt: '', words: ['formal', 'office', 'workwear', 'business'] },
+  { key: 'dark', re: /\b(dark|black|navy|indigo|charcoal)\b/i, search: 'dark', prompt: 'dark', words: ['dark', 'black', 'navy', 'indigo', 'charcoal'] },
+  { key: 'colour', re: /\b(colou?rways?|colou?rs?|pastel|beige|cream)\b/i, search: 'colorful', prompt: '', words: ['colorful', 'colourful', 'color', 'colour', 'pastel', 'beige', 'cream'] },
+  { key: 'pattern', re: /\b(patterns?|printed|prints?|plaid|stripes?|striped|checks?)\b/i, search: 'patterned', prompt: 'patterned', words: ['pattern', 'patterned', 'printed', 'plaid', 'striped', 'stripes', 'check'] },
+  { key: 'ethnic', re: /\b(ethnic|festive|traditional)\b/i, search: 'ethnic', prompt: 'ethnic', words: ['ethnic', 'festive', 'traditional'] },
+];
+
+// A concrete material named by the article — the fallback prompt can say
+// "folded linen trousers" but not "folded breathable trousers".
+const MATERIAL_RE = /\b(linen|cotton|silk|wool|leather|canvas|denim)\b/i;
+
+function detectAttributes(text: string): ContentAttribute[] {
+  // Ordered by where the article first mentions them, so "Dark-Colored Jeans"
+  // treats the colourway as the attribute that matters most.
+  return CONTENT_ATTRIBUTES
+    .map((a) => ({ a, pos: a.re.exec(text)?.index ?? Number.MAX_SAFE_INTEGER }))
+    .filter((h) => h.pos !== Number.MAX_SAFE_INTEGER)
+    .sort((x, y) => x.pos - y.pos)
+    .map((h) => h.a);
 }
 
 const MEASURE_ALT_RE = /\b(measur(e|es|ed|ing|ement|ements)|tape|weight|diet|calorie|calories|obesity|slimming|centimet(er|re)s?|inch(es)?|ruler)\b/i;
@@ -301,11 +400,15 @@ const GARMENT_LEG_PHRASE_RE = /\b(wide|straight|slim|skinny|flared|flare|tapered
 const BODY_PART_ALT_RE = /\b(waist|waistline|belly|stomach|torso|hips?|thighs?|butt|buttocks|chest|feet|foot|toes?|armpits?|legs?|knees?|calves|calf|abdomen|midriff|skin|navel|hands?|fingers?|wrists?|arms?|elbows?)\b/i;
 // Product shots only: a person in frame, or laundry drying on a line, is not the
 // catalogue look we want on a client's blog card.
-const PEOPLE_ALT_RE = /\b(woman|women|man|men|person|people|girl|girls|boy|boys|model|models|portrait|posing|pose|faceless)\b/i;
+const PEOPLE_ALT_RE = /\b(woman|women|man|men|person|people|adult|adults|group|groups|crowd|couple|friends|family|child|children|kid|kids|baby|babies|toddler|lady|ladies|gentleman|gentlemen|guy|guys|individual|individuals|girl|girls|boy|boys|model|models|portrait|posing|pose|faceless|wearing|wears|worn|standing|walking|sitting|smiling|shopper|shoppers|browsing|customer|customers)\b/i;
 const LAUNDRY_ALT_RE = /\b(drying|dry|clothesline|clothes line|rope|wire|abstract|washing line)\b/i;
 // Blurry macro shots and garments photographed in a garden/street read as
 // amateur on a blog card, so they are skipped for product picks.
 const WEAK_SHOT_ALT_RE = /\b(blurred|blur|bokeh|out of focus|motion|garden|outdoor|outdoors|park|street|tree|trees|plants|grass|field|farm|beach|patio|balcony)\b/i;
+// Workshop and second-hand settings are not a client's catalogue either — a
+// pair of weathered work pants on a pipe in a derelict room is a real photo of
+// trousers, but it is the wrong photo for a premium womenswear blog.
+const GRIMY_ALT_RE = /\b(weathered|dirty|dusty|grimy|stained|ragged|torn|ripped|industrial|factory|workshop|abandoned|ruined|derelict|peeling|rusty|rust|rubble|thrift|second[\s-]?hand|mannequin|sewing|scissors|tailor|tailoring)\b/i;
 
 function isUnsuitableAlt(alt: string, apparel: boolean): boolean {
   if (!alt) return false;
@@ -315,7 +418,29 @@ function isUnsuitableAlt(alt: string, apparel: boolean): boolean {
 }
 
 function isNotProductShot(alt: string): boolean {
-  return !alt || PEOPLE_ALT_RE.test(alt) || LAUNDRY_ALT_RE.test(alt) || WEAK_SHOT_ALT_RE.test(alt);
+  return !alt || PEOPLE_ALT_RE.test(alt) || LAUNDRY_ALT_RE.test(alt) || WEAK_SHOT_ALT_RE.test(alt) || GRIMY_ALT_RE.test(alt);
+}
+
+// A third-party logo on a client's blog card is worse than no photo, and a
+// "flat lay" that is really a handbag, a skull ornament or a pair of shoes does
+// not illustrate a trousers article.
+const BRAND_ALT_RE = /\b(logo|logos|branded|trademark|brand name)\b/i;
+const FOREIGN_OBJECT_ALT_RE = /\b(bags?|backpack|purse|handbag|skull|bone|shoes?|sneakers?|boots?|heels?|sandals?|jewel(le)?ry|necklace|earrings?|bracelet|watch|phones?|smartphone|laptop|computer|books?|magazine|newspaper|coffee|cup|mug|flowers?|plants?|food|plate|guitar|camera|cars?|bicycle|bike|sunglasses|glasses|eyeglasses|spectacles|hat|hats|cap|perfume|cosmetics|makeup|comb|socks?|scarf|belt)\b/i;
+
+function hasForeignObject(alt: string, subjects: GarmentSubject[] = []): boolean {
+  // Every stray object counts, not just the first one the regex happens to hit —
+  // "jewelry next to a magazine" is still a magazine on the card.
+  const hits = alt.match(new RegExp(FOREIGN_OBJECT_ALT_RE.source, 'gi')) || [];
+  if (!hits.length) return false;
+  if (!subjects.length) return true;
+  return hits.some((hit) => {
+    const word = hit.toLowerCase();
+    return !subjects.some((s) => s.synonyms.some((syn) => syn.toLowerCase() === word));
+  });
+}
+
+function isOffTopicAlt(alt: string, subjects: GarmentSubject[] = []): boolean {
+  return isNotProductShot(alt) || BRAND_ALT_RE.test(alt) || hasForeignObject(alt, subjects);
 }
 
 const PRODUCT_STYLE_CUES: RegExp[] = [
@@ -334,6 +459,8 @@ const PRODUCT_STYLE_CUES: RegExp[] = [
   /\b(knolling|neatly|arranged|displayed)\b/i,
 ];
 
+const STRONG_PRODUCT_ALT_RE = /\b(flat[\s-]?lays?|folded|folding|hangers?|stacked|still[\s-]?life|knolling|top[\s-]?view|overhead|from above|product (photo|shot|photography|image)|neatly (arranged|displayed|folded|stacked)|(white|plain|neutral|minimal|minimalist|beige|pastel) (background|backdrop))\b/i;
+
 function productStyleScore(alt: string): number {
   let score = 0;
   for (const re of PRODUCT_STYLE_CUES) if (re.test(alt)) score++;
@@ -345,27 +472,46 @@ function matchesAny(alt: string, synonyms: string[]): boolean {
   return synonyms.some((s) => new RegExp(`\\b${escapeRe(s.toLowerCase())}\\b`, 'i').test(a));
 }
 
-function productQueries(subject: GarmentSubject): string[] {
-  // Only queries that return real catalogue shots, best-looking first: flat
-  // lays, folded stacks, then hanger/rack displays. "<garment> still life"
-  // mostly returns people photos.
-  return subject.generic
-    ? ['folded clothes flat lay', 'folded clothes', 'clothes on hanger']
-    : [`${subject.noun} flat lay`, `folded ${subject.noun}`, `${subject.noun} on hanger`];
+function productQueries(subject: GarmentSubject, attribute?: ContentAttribute): Array<{ query: string; strictWords: string[] }> {
+  // Only queries that return real catalogue shots: flat lays, hanger/rack
+  // displays and folded stacks. "<garment> still life" and a bare "<garment>"
+  // search are mostly people wearing it. The folded stack runs last — it only
+  // costs a request when the first two came back without a usable photo.
+  const noun = subject.noun;
+  const base = (subject.generic
+    ? ['folded clothes flat lay', 'clothes on hanger']
+    : [`${noun} flat lay`, `${noun} on hanger`, `folded ${noun}`]
+  ).map((query) => ({ query, strictWords: [] as string[] }));
+  if (!attribute || subject.generic) return base;
+  // The article's own cut / fabric / colourway goes first, and those results
+  // must actually show it — "dark jeans" must not settle for a light-blue pair.
+  return [{ query: `${attribute.search} ${noun} flat lay`, strictWords: attribute.words }, ...base];
 }
 
-function pickProductUrl(photos: PexelsPhoto[], hash: number, subject: GarmentSubject, avoid: Set<string>): string | undefined {
+function pickProductUrl(
+  photos: PexelsPhoto[],
+  hash: number,
+  subject: GarmentSubject,
+  avoid: Set<string>,
+  attributeWords: string[] = [],
+  strictWords: string[] = []
+): string | undefined {
   const scored: Array<{ url: string; score: number }> = [];
   for (const p of photos) {
     const url = p.src?.landscape || p.src?.large;
     if (!url) continue;
     const alt = p.alt || '';
-    if (isUnsuitableAlt(alt, true) || isNotProductShot(alt)) continue;
+    if (isUnsuitableAlt(alt, true) || isOffTopicAlt(alt, [subject])) continue;
     const style = productStyleScore(alt);
     if (style <= 0) continue;
     const subj = matchesAny(alt, subject.synonyms);
     if (!subject.generic && !subj) continue;
-    scored.push({ url, score: (subj ? 2 : 0) + style });
+    const lowerAlt = alt.toLowerCase();
+    // An attribute-qualified search only accepts photos that actually show the
+    // attribute — "dark jeans" must not settle for a light-blue pair.
+    if (strictWords.length && !strictWords.some((w) => new RegExp(`\\b${escapeRe(w.toLowerCase())}\\b`, 'i').test(lowerAlt))) continue;
+    const attrHits = attributeWords.filter((w) => new RegExp(`\\b${escapeRe(w.toLowerCase())}\\b`, 'i').test(lowerAlt)).length;
+    scored.push({ url, score: (subj ? 2 : 0) + style + Math.min(attrHits, 3) * 2 });
   }
   if (!scored.length) return undefined;
   const max = Math.max(...scored.map((s) => s.score));
@@ -379,7 +525,7 @@ function pickProductUrl(photos: PexelsPhoto[], hash: number, subject: GarmentSub
   return undefined;
 }
 
-export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
+export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
   // Search on a clean phrase built from the title's visual subjects (or its
   // niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
   // string + title word-fragments into the query — e.g. "Premium Real Estate and
@@ -393,41 +539,91 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   const seed = hash % 100000;
 
   const avoid = new Set(avoidUrls);
-  const apparel = APPAREL_RE.test(`${topic} ${context || ''}`);
-  const subject = detectGarmentSubject(topic, context);
-  const productQs = subject ? productQueries(subject) : [];
+  const apparel = APPAREL_RE.test(`${topic} ${context || ''} ${content || ''}`);
+  const subjects = detectGarmentSubjects(topic, context, content);
+  const attrs = detectAttributes(`${topic} ${content || ''}`);
+  const attributeWords = attrs.flatMap((a) => a.words);
+  // Word the generated fallback uses for the article's cut / fabric / colourway.
+  // Only what the title itself says counts — keywords must not turn a trousers
+  // article into "folded ethnic pants" — and a concrete material is preferred
+  // over attributes with no visual word ("formal", "colourways").
+  const apparelPromptWord =
+    (attrs[0]?.prompt && attrs[0].re.test(topic) ? attrs[0].prompt : '') ||
+    MATERIAL_RE.exec(topic)?.[0]?.toLowerCase() ||
+    MATERIAL_RE.exec(`${topic} ${content || ''}`)?.[0]?.toLowerCase() ||
+    '';
+  // The primary garment drives the catalogue search; any other garment named in
+  // the title is still accepted by the relevance floor below.
+  const productSearches = subjects.length ? productQueries(subjects[0], attrs[0]) : [];
 
   // 1) Pexels — real high-quality photos. Apparel posts get product still-life
   // searches first, then fall back to the subject-group search.
   if (process.env.PEXELS_API_KEY) {
-    for (const q of productQs) {
-      const photos = await pexelsSearch(q);
-      if (!photos.length || !subject) continue;
-      const pick = pickProductUrl(photos, hash, subject, avoid);
+    const productive: string[] = [];
+    for (const { query: q, strictWords } of productSearches) {
+      const photos = await pexelsSearch(q, 3, 1, 40);
+      if (!photos.length) continue;
+      productive.push(q);
+      const pick = pickProductUrl(photos, hash, subjects[0], avoid, attributeWords, strictWords);
       if (pick) return pick;
     }
-    const photos = await pexelsSearch(query);
-    if (photos.length) {
-      const pickUrl = pickPexelsUrl(photos, hash, groups, avoid, apparel);
-      if (pickUrl) return pickUrl;
+    // A site that already has several articles runs out of unused catalogue
+    // shots on page one, so take one deeper page on a query that had photos.
+    if (avoid.size >= 6 && productive.length) {
+      const deeper = productive[productive.length - 1];
+      const photos = await pexelsSearch(deeper, 3, 2, 40);
+      if (photos.length) {
+        const pick = pickProductUrl(photos, hash, subjects[0], avoid, attributeWords);
+        if (pick) return pick;
+      }
+    }
+    // The subject-group search is people-heavy, so it only serves articles that
+    // name no garment — apparel has already had its catalogue searches above.
+    if (!subjects.length) {
+      const photos = await pexelsSearch(query);
+      if (photos.length) {
+        const pickUrl = pickPexelsUrl(photos, hash, groups, avoid, apparel, subjects);
+        if (pickUrl) return pickUrl;
+      }
     }
   }
 
   // 2) Unsplash — real high-quality photos
   if (process.env.UNSPLASH_ACCESS_KEY) {
     try {
-      const unsplashQuery = productQs[0] || query;
+      const primary = productSearches[0];
+      const unsplashQuery = primary?.query || query;
+      const strictWords = primary?.strictWords || [];
       const res = await fetch(
         `https://api.unsplash.com/search/photos?query=${encodeURIComponent(unsplashQuery)}&per_page=20&orientation=landscape`,
         { headers: { Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}` }, signal: AbortSignal.timeout(15_000) }
       );
       if (res.ok) {
-        const data: { results?: Array<{ urls?: { regular?: string } }> } = await res.json();
-        const results = data.results || [];
+        const data: { results?: Array<{ urls?: { regular?: string }; alt_description?: string | null; description?: string | null }> } = await res.json();
+        let results = data.results || [];
+        if (apparel) {
+          // Same relevance floor as Pexels — no people shots, no stray objects,
+          // and the photo has to name a garment the article is about. Unsplash
+          // alt text is machine-written and happily calls a door curtain "a pair
+          // of pants hanging on a wall", so an explicit catalogue cue is required
+          // and an attribute-qualified search must actually show the attribute.
+          results = results.filter((r) => {
+            const alt = `${r.alt_description || ''} ${r.description || ''}`;
+            if (isUnsuitableAlt(alt, true) || isOffTopicAlt(alt, subjects)) return false;
+            if (!STRONG_PRODUCT_ALT_RE.test(alt)) return false;
+            if (strictWords.length && !strictWords.some((w) => new RegExp(`\\b${escapeRe(w.toLowerCase())}\\b`, 'i').test(alt))) return false;
+            return subjects.length
+              ? subjects.some((s) => matchesAny(alt, s.synonyms))
+              : matchesAny(alt, GENERIC_GARMENT.synonyms);
+          });
+        }
         if (results.length) {
-          const pick = results[hash % results.length];
-          const url = pick.urls?.regular;
-          if (url) return url;
+          // Same rotation + no-repeat rule as Pexels, so sibling articles never
+          // share a photo.
+          for (let i = 0; i < results.length; i++) {
+            const url = results[(hash + i) % results.length].urls?.regular;
+            if (url && !avoid.has(url)) return url;
+          }
         }
       }
     } catch { /* fall through to next provider */ }
@@ -437,7 +633,7 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   if (await studioReady()) return studioImageUrl(topic, seed);
 
   // 4) Pollinations generated image (no key required)
-  return fallbackImage(topic, seed, context);
+  return fallbackImage(topic, seed, context, subjects[0], apparelPromptWord);
 }
 
 // Studio covers are served by this app's own route. Verification runs against
@@ -466,12 +662,19 @@ async function imageLoads(url: string, timeoutMs: number): Promise<boolean> {
 
 // Verify the image before publishing. Providers may become unavailable later,
 // so the widget also handles loading errors. Retry generated images once.
-export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = []): Promise<string> {
-  const first = await getBlogImage(topic, context, avoidUrls);
+export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
+  const first = await getBlogImage(topic, context, avoidUrls, content);
   if (await imageLoads(first, 60_000)) return first;
+  const subjects = detectGarmentSubjects(topic, context, content);
+  const attrs = detectAttributes(`${topic} ${content || ''}`);
+  const promptWord =
+    (attrs[0]?.prompt && attrs[0].re.test(topic) ? attrs[0].prompt : '') ||
+    MATERIAL_RE.exec(topic)?.[0]?.toLowerCase() ||
+    MATERIAL_RE.exec(`${topic} ${content || ''}`)?.[0]?.toLowerCase() ||
+    '';
   const retry = first.includes('image.pollinations.ai')
     ? first.replace(/seed=(\d+)/, (_, s) => `seed=${(Number(s) + 7919) % 100000}`)
-    : fallbackImage(topic, Date.now() % 100000, context);
+    : fallbackImage(topic, Date.now() % 100000, context, subjects[0], promptWord);
   if (await imageLoads(retry, 60_000)) return retry;
   throw new Error('Featured image unavailable — retry generation later');
 }

@@ -381,7 +381,10 @@ WRITING INSTRUCTIONS:
           .map(p => p.featuredImage)
           .filter((u): u is string => Boolean(u))
       : [];
-    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined, usedImages);
+    // The article's own keywords, excerpt and opening paragraphs steer the photo,
+    // so a "wide-leg linen trousers" post never gets a generic skinny-jeans flat lay.
+    const imageContext = [schedule.keywords, blogData.excerpt, rawContent.slice(0, 800)].filter(Boolean).join(' ');
+    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined, usedImages, imageContext);
 
     const finalContent = rawContent;
 

@@ -212,7 +212,8 @@ QUALITY CHECKS:
     usedImages = [...existingPosts.map(p => p.featuredImage), ...existingSchedules.map(s => s.previewImage)]
       .filter((u): u is string => Boolean(u));
   }
-  result.featuredImage = await getVerifiedBlogImage(topic, industry, usedImages);
+  const imageContext = [keywords, result.excerpt, (result.content || '').slice(0, 800)].filter(Boolean).join(' ');
+  result.featuredImage = await getVerifiedBlogImage(topic, industry, usedImages, imageContext);
 
   const charge = await chargeToolRun(companyId, 'ai-blog-generate', 'AI blog article');
   return { ...result, creditsUsed: charge.cost, creditsBalance: charge.balance };

@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
       scheduledDate.setDate(scheduledDate.getDate() + dayOffset);
       scheduledDate.setHours(9 + (i % 3), 0, 0, 0); // Stagger times: 9AM, 10AM, 11AM
 
-      const previewImage = await getBlogImage(finalTopics[i], website.niche || undefined, usedImages);
+      const previewImage = await getBlogImage(finalTopics[i], website.niche || undefined, usedImages, website.description || undefined);
       if (previewImage) usedImages.push(previewImage);
 
       const schedule = await prisma.blogSchedule.create({

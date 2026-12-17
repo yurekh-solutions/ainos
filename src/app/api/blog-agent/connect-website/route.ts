@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
       const keywords = [aiAnalysis.niche, ...topicWords].filter(Boolean).join(', ');
 
       // Skip photos already used by sibling blogs so cards never repeat
-      const previewImage = await getBlogImage(topics[i], aiAnalysis.niche || undefined, usedImages);
+      const previewImage = await getBlogImage(topics[i], aiAnalysis.niche || undefined, usedImages, keywords);
       if (previewImage) usedImages.push(previewImage);
 
       const schedule = await prisma.blogSchedule.create({
