@@ -24,6 +24,37 @@ function parseStructured(raw: string): unknown | null {
   return null;
 }
 
+/**
+ * A parsed object is only usable when it actually carries the magnet. Providers
+ * answer with `{}` or `{ "items": [] }` when they run out of steam, and that is
+ * a failed generation — not something to store or bill.
+ */
+function hasUsableContent(type: string, value: unknown): boolean {
+  const text = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  if (Array.isArray(value)) {
+    return value.some(v => text(v) || (v && typeof v === 'object'));
+  }
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  if (type === 'cheatsheet') {
+    const sections = Array.isArray(record.sections) ? record.sections : [];
+    return sections.some(s => {
+      if (!s || typeof s !== 'object') return false;
+      const row = s as Record<string, unknown>;
+      return text(row.heading) || (Array.isArray(row.items) && row.items.some(text));
+    });
+  }
+  if (type === 'template') {
+    const fields = Array.isArray(record.fields) ? record.fields : [];
+    return fields.some(f => f && typeof f === 'object' && text((f as Record<string, unknown>).label));
+  }
+  // Checklist (default): a list of steps under any common key, or any content.
+  const list = [record.items, record.checklist, record.steps, record.data]
+    .find(Array.isArray) as unknown[] | undefined;
+  if (list) return list.some(v => text(v) || (v && typeof v === 'object'));
+  return Object.values(record).some(v => text(v) || (Array.isArray(v) && v.length > 0));
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(req);
@@ -98,7 +129,7 @@ Return as JSON: { "title": "...", "description": "...", "fields": [{ "label": ".
     // a fenced block. Check before billing: handing raw text to a caller that
     // expects structured data is a broken contract, and it must not cost 20 credits.
     const parsed = parseStructured(result);
-    if (parsed === null) {
+    if (parsed === null || !hasUsableContent(magnetType, parsed)) {
       return NextResponse.json(
         { error: 'The model did not return usable structured output. Nothing was charged - please try again.' },
         { status: 502 }

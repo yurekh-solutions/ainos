@@ -29,6 +29,11 @@ interface RelatedPost {
 // Enhanced markdown to HTML converter with images, blockquotes, HR, code blocks
 function renderMarkdown(md: string): string {
   return md
+    // Legacy rows can still carry {#anchor} fragments and model-written TOC
+    // links; the page renders its own TOC, so strip them before headings.
+    .replace(/[ \t]*\{#[^}\n]*\}/g, '')
+    .replace(/^##\s+Table of Contents\b[^\n]*\n[\s\S]*?(?=^##\s)/im, '')
+    .replace(/\[([^\]]+)\]\(#[^)]*\)/g, '$1')
     .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="bg-gray-900 text-gray-100 rounded-xl p-4 overflow-x-auto text-sm my-6"><code>$2</code></pre>')
     .replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" class="w-full rounded-xl my-6 shadow-md" loading="lazy" />')
     // Internal links stay in the tab. Opening the product pages in a new window made
@@ -59,7 +64,7 @@ function extractTOC(md: string): { id: string; text: string }[] {
   const matches = md.match(/^## (.+)$/gm);
   if (!matches) return [];
   return matches.map(m => {
-    const text = m.replace(/^## /, '').trim();
+    const text = m.replace(/^## /, '').replace(/\s*\{#[^}\n]*\}/g, '').trim();
     const id = text;
     return { id, text };
   }).filter(t => t.text.length > 0 && !/^(table of contents|faq|frequently asked)/i.test(t.text));

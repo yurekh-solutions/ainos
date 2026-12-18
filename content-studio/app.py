@@ -226,10 +226,19 @@ def captions_endpoint():
 # ─── Blog article ───────────────────────────────────────────────────────────
 
 LENGTH_WORDS = {
-    "short": "400-500",
-    "medium": "750-950",
-    "long": "1200-1500",
-    "extra-long": "1500-2000",
+    "short": "450-550",
+    "medium": "900-1200",
+    "long": "1500-1800",
+    "extra-long": "1800-2200",
+}
+
+# Minimum words / H2 sections per length, mirrored by the TypeScript gates in
+# src/lib/blog-generate-job.ts and src/lib/schedule-generator.ts.
+LENGTH_LIMITS = {
+    "short": (400, 3),
+    "medium": (800, 5),
+    "long": (1300, 7),
+    "extra-long": (1500, 8),
 }
 
 
@@ -240,6 +249,9 @@ def _tidy_markdown(value: str) -> str:
     text = re.sub(r"!\[[^\]]*\]\([^)]+\)\n?", "", text)
     text = re.sub(r"<img[^>]*>\n?", "", text, flags=re.IGNORECASE)
     text = re.sub(r"^\s*#\s+[^\n]+\n+", "", text)
+    text = re.sub(r"[ \t]*\{#[^}\n]*\}", "", text)
+    text = re.sub(r"^##\s+Table of Contents\b[^\n]*\n[\s\S]*?(?=^##\s)", "", text, flags=re.IGNORECASE | re.MULTILINE)
+    text = re.sub(r"\[([^\]]+)\]\(#[^)]*\)", r"\1", text)
     return text.strip()
 
 
@@ -256,13 +268,19 @@ def _llm_blog(payload: dict) -> dict | None:
     language = str(payload.get("language") or "english").strip().lower()
     lang_name = {"hi": "Hindi", "mr": "Marathi", "english": "English"}.get(language, "English")
 
+    min_words, min_sections = LENGTH_LIMITS.get(length, (800, 5))
+    faq_count = 3 if length == "short" else 5
+    year = time.gmtime().tm_year
     system_prompt = (
         "You are an expert SEO and AEO content writer. Write a genuinely useful, publication-ready blog article. "
         "Never invent statistics, citations, awards, prices, company claims or testimonials. Label hypothetical scenarios clearly. "
-        "No image URLs or markdown images. Use clean markdown with ## for H2 and ### for H3; do not include an H1. "
-        f"Write {LENGTH_WORDS[length]} words with at least 5 H2 sections (including Introduction, body sections, "
-        "Frequently Asked Questions with 4 questions, and Conclusion with a CTA). Start with a 40-60 word direct answer paragraph. "
-        'Respond with ONLY valid JSON: {"title":"50-60 char title","slug":"url-friendly-slug","excerpt":"140-160 char meta description",'
+        "No image URLs or markdown images, no HTML, no code fences, no {#anchor} syntax, and no Table of Contents section "
+        "(the site renders its own TOC). Never repeat generic headings like 'Practical Scenario 1/2/3', 'Pro Tip' or 'Industry Insight'. "
+        "Use clean markdown with ## for H2 and ### for H3; do not include an H1. "
+        f"Write {LENGTH_WORDS[length]} words with at least {min_sections} H2 sections of 180-280 words each "
+        f"(including Introduction, body sections, Frequently Asked Questions with {faq_count} questions, and Conclusion with a CTA). "
+        f"Use {year} for any present-day or trend reference. Start with a 40-60 word direct answer paragraph. "
+        'Respond with ONLY valid JSON: {"title":"50-60 char title","slug":"url-friendly-slug","excerpt":"140-155 char meta description",'
         '"content":"full markdown article","tags":["tag1","tag2","tag3","tag4","tag5"],"category":"category"}.'
     )
     user_prompt = (
@@ -275,8 +293,6 @@ def _llm_blog(payload: dict) -> dict | None:
     if not parsed:
         return None
     content = _tidy_markdown(parsed.get("content") or "")
-    min_words = 400 if length == "short" else 700
-    min_sections = 3 if length == "short" else 4
     issue = blog_writer.quality_issue(content, min_words=min_words, min_sections=min_sections)
     if issue:
         _log(f"Local LLM draft rejected ({issue}) - using offline composer")
@@ -349,8 +365,7 @@ def blog_endpoint():
         language=_clip(payload.get("language"), 20, "english"),
     )
     # Never return an article that fails AINOS's own quality gate.
-    min_words = 400 if length == "short" else 700
-    min_sections = 3 if length == "short" else 4
+    min_words, min_sections = LENGTH_LIMITS.get(length, (800, 5))
     issue = blog_writer.quality_issue(result["content"], min_words=min_words, min_sections=min_sections)
     if issue:
         _log(f"offline blog failed quality check: {issue}")

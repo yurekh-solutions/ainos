@@ -72,6 +72,17 @@ ${content}`;
 
     const translated = await generateAIText(systemPrompt, userPrompt);
 
+    // Nothing was actually translated: an empty reply, or the provider echoing
+    // the source back. Storing that would publish an English post labelled as
+    // the target language, and billing it would charge for a failed run.
+    const copy = typeof translated === 'string' ? translated.trim() : '';
+    if (!copy || copy === (content || '').trim()) {
+      return NextResponse.json(
+        { error: `The translator returned no ${langName} copy. Nothing was charged - please try again.` },
+        { status: 502 }
+      );
+    }
+
     // Check if translation already exists
     const existingSlug = `${post.slug}-${targetLang}`;
     const existing = await prisma.blogPost.findFirst({ where: { slug: existingSlug, ...scope } });
@@ -84,7 +95,7 @@ ${content}`;
       // Update existing translation
       await prisma.blogPost.update({
         where: { id: existing.id },
-        data: { content: translated, language: targetLang, publishedAt: new Date() },
+        data: { content: copy, language: targetLang, publishedAt: new Date() },
       });
       updated = true;
     } else {
@@ -93,7 +104,7 @@ ${content}`;
         data: {
           title: post.title,
           slug: existingSlug,
-          content: translated,
+          content: copy,
           excerpt: post.excerpt,
           category: post.category,
           tags: post.tags ?? undefined,

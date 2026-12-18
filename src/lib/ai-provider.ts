@@ -880,12 +880,24 @@ async function openrouterText(systemPrompt: string, userPrompt: string, options:
  * Fallback chain: Groq → Gemini → Mistral → OpenRouter → Cloudflare → HuggingFace → Pollinations.
  * Each step is only attempted if the provider is configured (keys present in
  * .env) — otherwise we skip directly to the next one.
+ *
+ * longForm: a full multi-section article in one JSON reply runs past Groq's
+ * 4096-token cap and gets cut off mid-JSON, so Gemini (65k output budget) is
+ * tried first and Groq becomes the fallback.
  */
 export async function generateAIText(
   systemPrompt: string,
   userPrompt: string,
-  options: { json?: boolean; timeoutMs?: number } = {}
+  options: { json?: boolean; timeoutMs?: number; longForm?: boolean } = {}
 ): Promise<string> {
+  if (options.longForm && geminiKey()) {
+    try {
+      return await callGemini([{ text: userPrompt }], { systemPrompt, json: options.json, timeoutMs: options.timeoutMs });
+    } catch (e) {
+      console.warn('Gemini long-form failed, trying Groq:', e instanceof Error ? e.message : e);
+    }
+  }
+
   // 1️⃣ Groq — fastest, free, but rate-limited
   if (groqKeys().length) {
     try {

@@ -391,7 +391,12 @@
   // Markdown to HTML converter (sanitized)
   function renderMarkdown(md) {
     if (!md) return '';
-    md = cleanBlogContent(md);
+    md = cleanBlogContent(md)
+      // Older stored articles can carry {#anchor} fragments and model-written
+      // TOC blocks with dead anchor links — strip them before headings render.
+      .replace(/[ \t]*\{#[^}\n]*\}/g, '')
+      .replace(/^##\s+Table of Contents\b[^\n]*\n[\s\S]*?(?=^##\s)/im, '')
+      .replace(/\[([^\]]+)\]\(#[^)]*\)/g, '$1');
     return md
       // Keep one featured image only, including older stored articles.
       .replace(/!\[[^\]]*\]\([^)]+\)/g, '')

@@ -6,7 +6,7 @@ import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
 import { generateScheduleNow } from '@/lib/schedule-generator';
 import { isAdmin } from '@/lib/admin';
-import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
+import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags, clampMetaDescription } from '@/lib/blog-quality';
 import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
 
 // POST /api/blog-posts/regenerate?id=xxx
@@ -55,11 +55,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const systemPrompt = `You are an expert SEO content writer. Completely rewrite the given blog post with a fresh angle, practical examples and better structure. Keep the same title. Write at least 700 words with at least 4 substantive H2 sections, H3 subsections, an engaging intro, a 5-question FAQ and a useful CTA. Write in markdown; no duplicate H1 or inline images. Never invent citations, statistics, testimonials, company facts or case studies; label hypothetical scenarios clearly.
+    const currentYear = new Date().getFullYear();
+    const systemPrompt = `You are an expert SEO content writer. Completely rewrite the given blog post with a fresh angle, concrete examples and better structure. Keep the same title. Write at least 1500 words with at least 7 substantive H2 sections (180-280 words each), H3 subsections named after specific subtopics, an engaging intro, a 5-question FAQ and a useful CTA. Do not write a Table of Contents (the site renders its own), do not use {#anchor} syntax, and never use generic headings like "Practical Scenario 1/2/3", "Pro Tip" or "Industry Insight" — put tips inside paragraphs and include at most one clearly-labelled example. Use ${currentYear} for any present-day or trend reference. Write in markdown; no duplicate H1 or inline images. Never invent citations, statistics, testimonials, company facts or case studies; label hypothetical scenarios clearly.
 
 Respond in this exact JSON format (no other text):
 {
-  "excerpt": "150-160 char meta description",
+  "excerpt": "140-155 char meta description",
   "content": "Full blog post in markdown",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
 }`;
@@ -72,7 +73,7 @@ Write a completely new, publish-ready version of this post.`;
 
     let data: { excerpt?: string; content?: string; tags?: string[] } | null = null;
     try {
-      const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+      const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000, longForm: true });
       try {
         data = JSON.parse(aiRaw);
       } catch {
@@ -83,8 +84,14 @@ Write a completely new, publish-ready version of this post.`;
       data = null;
     }
 
+    const qualityOpts = {
+      requireFaq: true,
+      minFaqQuestions: 4,
+      minSectionWords: 100,
+      noFillerHeadings: true,
+    };
     let content = data && typeof data.content === 'string' ? tidyBlogContent(data.content) : '';
-    let issue = data ? blogQualityIssue(content) : '';
+    let issue = data ? blogQualityIssue(content, 1400, 7, qualityOpts) : '';
     if (!data || issue) {
       // Self-hosted Content Studio fallback (local model when configured,
       // offline editorial composer otherwise). No paid API.
@@ -97,7 +104,7 @@ Write a completely new, publish-ready version of this post.`;
       });
       if (studio) {
         const studioContent = tidyBlogContent(studio.content);
-        if (!blogQualityIssue(studioContent)) {
+        if (!blogQualityIssue(studioContent, 1400, 7, qualityOpts)) {
           data = { excerpt: studio.excerpt, content: studioContent, tags: studio.tags };
           content = studioContent;
           issue = '';
@@ -124,8 +131,11 @@ Write a completely new, publish-ready version of this post.`;
     const updated = await prisma.blogPost.update({
       where: { id: postId },
       data: {
-        excerpt: typeof data.excerpt === 'string' && data.excerpt.trim().length >= 40
-          ? data.excerpt.trim().slice(0, 200) : blogExcerpt(content),
+        excerpt: clampMetaDescription(
+          typeof data.excerpt === 'string' && data.excerpt.trim().length >= 40
+            ? data.excerpt.trim()
+            : blogExcerpt(content)
+        ),
         content,
         tags: cleanBlogTags(data.tags?.length ? data.tags : post.tags),
         featuredImage: featuredImage || null,

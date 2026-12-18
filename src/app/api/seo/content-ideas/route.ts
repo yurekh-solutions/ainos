@@ -63,7 +63,16 @@ Make ideas:
       else throw new Error('Could not parse content ideas');
     }
 
-    const ideas = Array.isArray(data.ideas) ? data.ideas.slice(0, 10) : [];
+    const ideas = Array.isArray(data?.ideas)
+      ? data.ideas.filter((i: { title?: unknown }) => typeof i?.title === 'string' && i.title.trim()).slice(0, 10)
+      : [];
+    // An empty idea list is a failed generation — do not bill for it.
+    if (!ideas.length) {
+      return NextResponse.json(
+        { error: 'Content ideas came back empty — please retry' },
+        { status: 502 }
+      );
+    }
     const charge = await chargeToolRun(companyId, 'seo-content-ideas', 'SEO content ideas');
     return NextResponse.json({ ideas, creditsUsed: charge.cost, creditsBalance: charge.balance });
   } catch (error) {

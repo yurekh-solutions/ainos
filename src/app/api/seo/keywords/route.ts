@@ -145,6 +145,15 @@ Include a mix of:
       if (keywords.length >= 20) break;
     }
 
+    // Nothing usable came back — no live suggestions and no AI keywords. Never
+    // debit credits for an empty research run.
+    if (!keywords.length) {
+      return NextResponse.json(
+        { error: 'Keyword research returned no usable phrases — please retry' },
+        { status: 502 }
+      );
+    }
+
     const charge = await chargeToolRun(companyId, 'seo-keyword-research', 'SEO keyword research');
     return NextResponse.json({
       keywords,

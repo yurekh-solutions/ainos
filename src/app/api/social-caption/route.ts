@@ -13,6 +13,18 @@ type KnownPlatform = 'instagram' | 'tiktok' | 'youtube' | 'linkedin' | 'twitter'
 
 const ALL_PLATFORMS: KnownPlatform[] = ['instagram', 'tiktok', 'youtube', 'linkedin', 'twitter', 'facebook'];
 
+// Releases a reserved caption allowance without throwing back into the handler:
+// a rollback that fails, or returns nothing, must not turn a clean error
+// response into an unhandled rejection that loses the user's message.
+async function releaseAllowance(gate: GateOk | null): Promise<void> {
+  if (!gate) return;
+  try {
+    await Promise.resolve(gate.rollback());
+  } catch {
+    /* best effort — the reservation stays on the period counter */
+  }
+}
+
 const LANGUAGE_INSTRUCTIONS: Record<string, string> = {
   english: 'Write all hooks and captions in English.',
   hinglish: 'Write all hooks and captions in natural Hinglish (Roman-script Hindi + English mix, like urban Indian creators speak). Keep hashtags in English for maximum reach.',
@@ -112,23 +124,68 @@ function salvagePlatforms(raw: string): Record<string, unknown> | null {
   return platforms.length ? { platforms, generalTips: [] } : null;
 }
 
-// Normalize: known platform keys, sanitize fields, dedupe, exact char counts
-function buildSanitizedPlatforms(result: Record<string, unknown>) {
+// Hard publishing ceilings per platform. A caption longer than its platform's
+// limit cannot be posted, so the reply is trimmed to fit and flagged.
+const PLATFORM_LIMITS: Record<KnownPlatform, number> = {
+  instagram: 2200,
+  tiktok: 300,
+  youtube: 5000,
+  linkedin: 3000,
+  twitter: 280,
+  facebook: 5000,
+};
+
+// Cuts text down to `limit` characters, preferring a word boundary and then
+// sentence/line breaks so the trimmed caption still reads cleanly.
+function clampToLength(text: string, limit: number): string {
+  if (limit <= 0) return '';
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const byWord = cut.replace(/\s+\S*$/, '');
+  if (byWord.length >= Math.floor(limit * 0.6)) return byWord;
+  const byLine = cut.lastIndexOf('\n');
+  if (byLine >= Math.floor(limit * 0.5)) return cut.slice(0, byLine);
+  return cut.replace(/[\s,.:;\-]+$/, '');
+}
+
+// Normalize: known platform keys, sanitize fields, dedupe, exact char counts.
+// `allowed` is the platform set the customer actually asked for — anything else
+// the model volunteers is dropped instead of being billed as a delivered caption.
+function buildSanitizedPlatforms(result: Record<string, unknown>, allowed: Set<KnownPlatform> | null) {
   const seen = new Set<KnownPlatform>();
   return ((Array.isArray(result.platforms) ? result.platforms : []) as Array<Record<string, unknown>>)
     .map((p) => {
       const key = normalizePlatformKey(p.platform);
       if (!key || seen.has(key)) return null;
+      if (allowed && !allowed.has(key)) return null;
       seen.add(key);
       const hooks = Array.isArray(p.hooks)
         ? p.hooks.map((h) => String(h ?? '').trim()).filter(Boolean).slice(0, 3)
         : [];
-      const caption = String(p.caption ?? '').trim();
-      const hashtags = cleanHashtags(p.hashtags, key === 'instagram' ? 30 : 10);
+      let caption = String(p.caption ?? '').trim();
+      // A platform object with no caption and no hook is an empty shell — it is
+      // not a delivered caption and must not be stored or billed.
+      if (!caption && hooks.length === 0) return null;
+      let hashtags = cleanHashtags(p.hashtags, key === 'instagram' ? 30 : 10);
       const prefix = hooks[0] ? `${hooks[0]}\n\n` : '';
-      const suffix = hashtags.length ? `\n\n${hashtags.join(' ')}` : '';
+      let suffix = hashtags.length ? `\n\n${hashtags.join(' ')}` : '';
+      const limit = PLATFORM_LIMITS[key];
+      let trimmed = false;
+      // Shrink hashtags before touching the caption, then clamp the caption.
+      if (prefix.length + caption.length + suffix.length > limit && hashtags.length > 1) {
+        while (hashtags.length > 1 && prefix.length + caption.length + `\n\n${hashtags.slice(0, -1).join(' ')}`.length > limit) {
+          hashtags = hashtags.slice(0, -1);
+        }
+        suffix = hashtags.length ? `\n\n${hashtags.join(' ')}` : '';
+      }
+      const room = limit - prefix.length - suffix.length;
+      if (caption.length > room) {
+        caption = clampToLength(caption, Math.max(room, 0));
+        trimmed = true;
+      }
+      if (!caption && !prefix) return null;
       const fullLength = `${prefix}${caption}${suffix}`.length;
-      return { platform: key, caption, hooks, hashtags, characterCount: fullLength };
+      return { platform: key, caption, hooks, hashtags, characterCount: fullLength, limit, trimmed };
     })
     .filter((p): p is NonNullable<typeof p> => p !== null);
 }
@@ -171,7 +228,7 @@ export async function POST(req: NextRequest) {
     if (!developer) {
       const affordable = await assertToolCredits(gate.companyId, costKey, finalPlatforms.length);
       if (!affordable.ok) {
-        await pendingGate.rollback().catch(() => {});
+        await releaseAllowance(pendingGate);
         pendingGate = null;
         return NextResponse.json(
           {
@@ -386,15 +443,16 @@ CRITICAL RULES:
     }
 
     let result = parseJsonLoose(raw) ?? salvagePlatforms(raw);
-    let sanitized = result ? buildSanitizedPlatforms(result) : [];
+    const wanted = new Set<KnownPlatform>(finalPlatforms);
+    let sanitized = result ? buildSanitizedPlatforms(result, wanted) : [];
     if (sanitized.length === 0) {
-      // Cloud output was unreadable or used unknown platform keys — ask the
-      // self-hosted Content Studio for a complete, normalized set.
+      // Cloud output was unreadable, off-brief or used unknown platform keys —
+      // ask the self-hosted Content Studio for a complete, normalized set.
       const studioRaw = await studioCaptions();
       const studioResult = studioRaw ? (parseJsonLoose(studioRaw) ?? salvagePlatforms(studioRaw)) : null;
       if (studioResult) {
         result = studioResult;
-        sanitized = buildSanitizedPlatforms(studioResult);
+        sanitized = buildSanitizedPlatforms(studioResult, wanted);
         imageAnalysis = imageAnalysis || 'Generated with AINOS Content Studio';
       }
     }
@@ -435,7 +493,7 @@ CRITICAL RULES:
     });
   } catch (error) {
     if (pendingGate) {
-      await pendingGate.rollback().catch(() => {});
+      await releaseAllowance(pendingGate);
       pendingGate = null;
     }
     console.error('Social caption generation error:', error);

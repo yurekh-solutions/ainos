@@ -2,7 +2,7 @@ import { generateAIText } from '@/lib/ai-provider';
 import { prisma } from '@/lib/prisma';
 import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
-import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
+import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags, clampMetaDescription, refreshStaleYears } from '@/lib/blog-quality';
 import { chargeToolRun } from '@/lib/tool-charge';
 import { registerJobHandler } from '@/lib/job-queue';
 
@@ -41,7 +41,7 @@ CONTENT STRUCTURE (follow exactly):
    - Put the title only in the JSON title field, not an H1 inside content
    - ## Introduction (engaging hook + what reader will learn)
    - ## Main sections (H2) with ### subsections (H3) where needed
-   - ## FAQ section (3-5 questions with direct answers)
+   - ## FAQ section (4-5 questions with direct answers)
    - ## Conclusion with strong CTA
 
 RULES:
@@ -49,13 +49,17 @@ RULES:
 - Write in TONE tone
 - Target industry: INDUSTRY
 - Word count: WORDCOUNT words
-- Each H2 section should be 150-300 words with actionable, specific content
-- Use specific practical examples. Never fabricate statistics, citations, company claims, or testimonials. Label hypothetical scenarios clearly.
+- Each H2 section should be 180-280 words with actionable, specific content
+- Use specific practical examples. Never fabricate statistics, citations, company claims, or testimonials. Label hypothetical scenarios clearly, and include at most one clearly-labelled example in the whole article.
 - Include a DIRECT ANSWER (40-60 words) right after the intro for AEO
 - Optimize for primary keyword and LSI/related terms naturally
 - Use EEAT signals: cite expertise, experience, data sources
 - FAQ answers should be concise (2-3 sentences) for AI citation
 - Write in CLEAN MARKDOWN: ## for H2, ### for H3. Include at least MINH2 useful H2 sections.
+- Do NOT write a Table of Contents section — the site builds its own navigation from the H2 headings
+- Do NOT use {#anchor} syntax, HTML tags, or code fences
+- NEVER use generic headings like "Practical Scenario 1/2/3", "Pro Tip" or "Industry Insight" — put tips inside paragraphs as **Pro Tip:** lead-ins and name subsections after specific subtopics
+- Write CURRENTYEAR whenever you refer to the current year or a trend year; do not use an older year unless it is a real historical fact
 - Use bullet points and numbered lists where appropriate
 - Include a strong CTA at the end
 
@@ -65,7 +69,7 @@ You must respond in this exact JSON format (no other text):
 {
   "title": "SEO-optimized compelling title with primary keyword (50-60 chars)",
   "slug": "url-friendly-slug-with-keywords",
-  "excerpt": "Compelling meta description with primary keyword (150-160 chars)",
+  "excerpt": "Compelling meta description with primary keyword (140-155 chars)",
   "content": "Full blog post in clean markdown. NO image URLs. Start with direct answer paragraph, then ## sections.",
   "tags": ["primary-keyword", "related-term-1", "related-term-2", "related-term-3", "related-term-4"],
   "category": "Most relevant category",
@@ -77,14 +81,16 @@ registerJobHandler<BlogGenerateResult, BlogGeneratePayload>('blog_generate', asy
   const { companyId, topic, keywords, tone, length, industry, language } = payload;
 
   const langName = language === 'hi' ? 'Hindi' : language === 'mr' ? 'Marathi' : 'English';
-  const wordCount = length === 'short' ? '400-500' : length === 'long' ? '1200-1500' : length === 'extra-long' ? '2800-3200' : '700-900';
+  const currentYear = new Date().getFullYear();
+  const wordCount = length === 'short' ? '450-550' : length === 'long' ? '1500-1800' : length === 'extra-long' ? '2200-2600' : '900-1200';
 
   const systemPrompt = SYSTEM_PROMPT_BASE
     .replace('LANG', langName)
     .replace('TONE', tone || 'professional')
     .replace('INDUSTRY', industry || 'general business')
     .replace('WORDCOUNT', wordCount)
-    .replace('MINH2', length === 'short' ? '3' : '4');
+    .replace('MINH2', length === 'short' ? '3' : length === 'long' ? '7' : length === 'extra-long' ? '9' : '5')
+    .replace(/CURRENTYEAR/g, String(currentYear));
 
   const userPrompt = `Write an SEO and AEO optimized blog post about: "${topic}"
 ${keywords ? `Primary keywords: ${keywords}` : ''}
@@ -93,9 +99,9 @@ ${industry ? `Industry: ${industry}` : ''}
 PIPELINE:
 1. Research: Understand the topic deeply
 2. Direct Answer: Write a 40-60 word direct answer first (for AI citation)
-3. Outline: Create 4-6 H2 sections covering the topic comprehensively
-4. Content: Write 150-300 words per section with data, examples, actionable tips
-5. FAQ: Add 3-5 questions with concise answers
+3. Outline: Create the H2 outline that fits the requested word count (each H2 180-280 words)
+4. Content: Write each section with concrete, actionable tips specific to this topic
+5. FAQ: Add 4-5 questions with concise answers
 6. CTA: Strong conclusion with call-to-action
 
 QUALITY CHECKS:
@@ -103,13 +109,15 @@ QUALITY CHECKS:
 - Include practical examples; only include statistics with a reliable source, never invent them
 - Use real-world examples relevant to ${industry || 'the industry'}
 - FAQ answers must be direct (2-3 sentences max)
-- NO generic filler content
+- NO generic filler content, no repeated generic headings like "Practical Scenario 1/2/3"
+- Use ${currentYear} for any present-day or trend reference
+- NO Table of Contents section, NO {#anchor} syntax
 - NO image URLs in content`;
 
   // Generate blog content via unified AI provider (Gemini first, Pollinations fallback)
   let result: Record<string, unknown> & { content?: string; title?: string; tags?: string[]; excerpt?: string } | null = null;
   try {
-    const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+    const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000, longForm: length === 'long' || length === 'extra-long' });
     try {
       result = JSON.parse(aiRaw);
     } catch {
@@ -132,10 +140,16 @@ QUALITY CHECKS:
     result = null;
   }
 
-  const minWords = length === 'short' ? 400 : 700;
-  const minSections = length === 'short' ? 3 : 4;
+  const minWords = length === 'short' ? 400 : length === 'long' ? 1200 : length === 'extra-long' ? 1600 : 800;
+  const minSections = length === 'short' ? 3 : length === 'long' ? 6 : length === 'extra-long' ? 8 : 5;
+  const qualityOpts = {
+    requireFaq: length !== 'short',
+    minFaqQuestions: 4,
+    minSectionWords: 80,
+    noFillerHeadings: true,
+  };
   const candidateContent = result && typeof result.content === 'string' ? tidyBlogContent(result.content) : '';
-  if (!result || !candidateContent || blogQualityIssue(candidateContent, minWords, minSections)) {
+  if (!result || !candidateContent || blogQualityIssue(candidateContent, minWords, minSections, qualityOpts)) {
     // Self-hosted Content Studio: local open-source model when configured,
     // offline editorial composer otherwise. No paid API involved.
     const studio = await generateStudioBlog({
@@ -160,12 +174,15 @@ QUALITY CHECKS:
   if (!result) throw new Error('Article generation is unavailable right now. Please try again.');
 
   result.content = tidyBlogContent(result.content);
-  const issue = blogQualityIssue(result.content, minWords, minSections);
+  const issue = blogQualityIssue(result.content, minWords, minSections, qualityOpts);
   if (issue) throw new Error(`Article did not pass quality checks: ${issue}. Please retry.`);
   result.tags = cleanBlogTags(result.tags);
-  result.title = typeof result.title === 'string' && result.title.trim() ? result.title.trim() : topic;
-  result.excerpt = typeof result.excerpt === 'string' && result.excerpt.trim().length >= 40
-    ? result.excerpt.trim().slice(0, 200) : blogExcerpt(result.content);
+  result.title = refreshStaleYears(typeof result.title === 'string' && result.title.trim() ? result.title.trim() : topic) || topic;
+  result.excerpt = clampMetaDescription(
+    typeof result.excerpt === 'string' && result.excerpt.trim().length >= 40
+      ? result.excerpt.trim()
+      : blogExcerpt(result.content)
+  );
 
   // Structural checklist score, not a predicted search ranking.
   {

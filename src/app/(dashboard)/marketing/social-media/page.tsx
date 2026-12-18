@@ -40,6 +40,10 @@ interface PlatformCaption {
   hooks: string[];
   hashtags: string[];
   characterCount: number;
+  // Platform publishing ceiling, and whether the delivered caption had to be
+  // shortened to fit it.
+  limit?: number;
+  trimmed?: boolean;
 }
 
 interface GeneratedContent {
@@ -924,7 +928,12 @@ export default function SocialMediaPage() {
                             <h3 className={`text-sm font-bold ${config.color}`}>{config.label}</h3>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
+                          {p.limit ? (
+                            <span className={`text-[10px] font-semibold tabular-nums ${fullLength > p.limit ? 'text-amber-600' : 'text-gray-400'}`}>
+                              {fullLength}/{p.limit}
+                            </span>
+                          ) : null}
                           <button onClick={() => handleCopy(p.platform, fullCaption)}
                             className="p-1.5 rounded-lg bg-white hover:bg-gray-100 transition-colors"
                             aria-label={`Copy full ${config.label} caption`} title="Copy full caption">
@@ -965,6 +974,11 @@ export default function SocialMediaPage() {
                           )}
                         </div>
                         <p className="text-xs text-gray-700 bg-white/50 rounded-lg px-3 py-2 leading-relaxed whitespace-pre-wrap">{p.caption || '—'}</p>
+                        {p.trimmed && (
+                          <p className="mt-1.5 text-[10px] text-amber-600 leading-relaxed">
+                            Shortened to fit {config.label}'s character limit — read it through before posting.
+                          </p>
+                        )}
                       </div>
 
                       {/* Hashtags */}

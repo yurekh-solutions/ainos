@@ -4,7 +4,7 @@ import { publishBlog } from '@/lib/blog-publisher';
 import { generateAIText } from '@/lib/ai-provider';
 import { generateStudioBlog } from '@/lib/content-studio';
 import { getVerifiedBlogImage } from '@/lib/blog-images';
-import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags } from '@/lib/blog-quality';
+import { tidyBlogContent, blogQualityIssue, blogExcerpt, cleanBlogTags, clampMetaDescription, refreshStaleYears } from '@/lib/blog-quality';
 import { sendEmail } from '@/lib/email';
 import { assertToolCredits, chargeToolRun } from '@/lib/tool-charge';
 
@@ -158,33 +158,50 @@ export async function generateScheduleNow(scheduleId: string, opts?: { force?: b
       }
     } catch { /* skip if scrape fails */ }
 
-    // Generate blog content via unified AI provider (Gemini first, Pollinations fallback)
+    // Generate blog content via unified AI provider (Gemini first for long-form, then the rest)
+    // Cloud models cannot reliably deliver the 3,000-word schedule target in one
+    // JSON reply, so the prompt asks for the longest band that actually comes
+    // back complete and the quality gate enforces it: no thin 700-word drafts,
+    // no model-written TOC, no leftover {#anchor} markup, no filler headings.
+    const currentYear = new Date().getFullYear();
+    const targetWords = schedule.targetWordCount || 1800;
+    const [minTarget, maxTarget] = targetWords >= 2400 ? [1800, 2200]
+      : targetWords >= 1200 ? [1300, 1600] : [800, 1000];
+    const minWords = Math.max(700, Math.round(minTarget * 0.8));
+    const minSections = targetWords >= 2400 ? 8 : targetWords >= 1200 ? 6 : 4;
+    const qualityOpts = {
+      requireFaq: targetWords >= 1200,
+      minFaqQuestions: 4,
+      minSectionWords: targetWords >= 2400 ? 100 : 80,
+      noFillerHeadings: true,
+    };
+    const cleanTopic = refreshStaleYears(schedule.topic);
+
     const systemPrompt = `You are a senior SEO content strategist and expert writer with 15+ years of experience. You write premium, publication-quality long-form blog posts that rank on Google page 1 AND get cited by ChatGPT/Perplexity/Google AI Overviews.
 
 ABSOLUTE QUALITY RULES (MUST follow — articles failing these are rejected):
-- MINIMUM ${schedule.targetWordCount} words in the "content" field. Going under is a failure.
-- EXACTLY 8 to 12 H2 sections (## Heading) in the content. NOT 0, NOT 4 — at least 8.
-- Each H2 section MUST be 350-500 words. NO H2 under 250 words.
-- Each H2 section should have 2-3 H3 subsections (### Heading).
+- Write ${minTarget}-${maxTarget} words in the "content" field. Under ${minWords} words is a failure.
+- Write ${minSections} to ${minSections + 2} H2 sections (## Heading). Each H2 body must be 180-280 words of real substance — no thin sections.
+- Use 1-2 H3 subsections (### Heading) per H2 where they genuinely help. H3 titles must name specific subtopics. NEVER use generic labels like "Practical Scenario", "Hypothetical Scenario", "Pro Tip" or "Industry Insight" as headings — put tips inside paragraphs as **Pro Tip:** lead-ins, and include at most one clearly-labelled example in the whole article.
+- Do NOT write a "Table of Contents" section. The website builds its own TOC from your H2 headings.
+- Do NOT use {#anchor} syntax, HTML tags, or code fences. Plain markdown only: ##, ###, **bold**, - bullets, 1. numbered lists.
 - CRITICAL: Do NOT include any image URLs or ![markdown images] in the content. Images are handled separately by the publishing system.
+- Include a "Frequently Asked Questions" section with exactly 5 questions as ### headings, each with a direct 2-3 sentence answer.
+- End with a Conclusion section with a clear call to action. NEVER skip the CTA.
 - Include AT LEAST 5 tags in the "tags" array. NO empty tags.
-- Include a strong CTA in the conclusion. NEVER skip the CTA.
-- Include a "Table of Contents" section right after the intro listing all H2 headings.
-- Include a "Frequently Asked Questions" section with 5 questions and detailed answers.
-- Use ONLY markdown (## for H2, ### for H3, **bold**, - for bullets, 1. for numbered lists). NO image syntax.
+- Write ${currentYear} whenever you refer to the current year or a trend year. Do not use an older year unless it is a real historical fact.
 
 WRITING VOICE:
 - Conversational yet authoritative. Sound like a human expert, NOT a generic AI.
-- Use concrete, useful examples. Never invent statistics, citations, testimonials, prices, or company case studies. Only state business facts supported by the supplied website context; label hypothetical scenarios clearly.
+- Every section must teach the reader something specific: a decision rule, a checklist step, a number they can compute, or a mistake to avoid. Cut generic filler like "planning is important" or "communication is key".
+- Never invent statistics, citations, testimonials, prices, or company case studies. Only state business facts supported by the supplied website context; label illustrative examples clearly as hypothetical.
 - Reference the company's actual services, products, and target market where relevant.
-- Use "Pro Tip:" or "Industry Insight:" callouts in at least 3 sections.
 - Write for the reader who needs to make a buying decision — not for search engines.
 
 SEO & AEO STRUCTURE:
-- Title (50-60 chars), keyword-rich, compelling.
-- Excerpt: 150-160 chars meta description with a hook.
+- Title (50-60 chars), keyword-rich, compelling. Add ${currentYear} only when the topic is time-sensitive.
+- Excerpt: 140-155 chars meta description with a hook (hard limit 155 characters).
 - Start with a DIRECT ANSWER paragraph (40-60 words answering the main query — for AI citation).
-- 8-12 H2 sections covering the topic comprehensively.
 - FAQ answers must be self-contained and citable (each starts with a clear answer sentence).
 - Tags: 5-7 keywords mixing primary, secondary, long-tail, and intent terms.
 
@@ -193,16 +210,16 @@ JSON FORMAT (no other text, no markdown code fences):
   "title": "...",
   "slug": "url-friendly-slug",
   "excerpt": "...",
-  "content": "Full markdown with 8-12 H2 sections, 350-500 words each, table of contents, FAQ, CTA. NO image URLs.",
+  "content": "Full markdown with ${minSections}-${minSections + 2} H2 sections, 180-280 words each, FAQ, CTA. No Table of Contents, no {#anchor}, no image URLs.",
   "tags": ["tag1","tag2","tag3","tag4","tag5"],
   "category": "Most relevant category",
   "seoScore": 92,
   "seoTips": ["tip 1","tip 2","tip 3"]
 }`;
 
-    const userPrompt = `Write a premium, ${schedule.targetWordCount}+ word SEO and AEO optimized blog post about:
+    const userPrompt = `Write a premium, ${minTarget}-${maxTarget} word SEO and AEO optimized blog post about:
 
-"${schedule.topic}"
+"${cleanTopic}"
 
 WEBSITE CONTEXT:
 ${websiteContext}
@@ -217,12 +234,13 @@ WRITING INSTRUCTIONS:
 - Target audience: visitors to this specific website
 - The blog must feel like it was written BY this company FOR their customers
 - Reference the company's actual services, products, and location where relevant
-- Include 2-3 practical scenarios; label them hypothetical unless the website context verifies them
-- Every H2 section must have genuine depth (400+ words each)
-- NO fluff, NO repetitive content, NO generic advice that applies to any business
+- Each H2 must be 180-280 words; total body ${minTarget}-${maxTarget} words (anything under ${minWords} is rejected)
+- Every section must be specific to "${cleanTopic}" — no advice that would fit any business
+- NO fluff, NO repetitive content, NO generic advice
+- Use ${currentYear} for any present-day or trend reference; do not use an older year unless it is a real historical fact
 - Write for humans first, search engines second
 - The reader should finish feeling they got genuine expert value
-- NO image URLs or ![image] syntax in content — images are added automatically`;
+- NO Table of Contents section, NO {#anchor} syntax, NO image URLs or ![image] syntax`;
 
     // Self-hosted Content Studio fallback: local open-source model when
     // configured, offline editorial composer otherwise. No paid API.
@@ -238,7 +256,7 @@ WRITING INSTRUCTIONS:
 
     let aiRaw = '';
     try {
-      aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000 });
+      aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000, longForm: true });
     } catch (cloudErr) {
       console.warn(`[blog-gen] cloud generation failed (${cloudErr instanceof Error ? cloudErr.message : cloudErr}) — trying Content Studio`);
     }
@@ -345,13 +363,13 @@ WRITING INSTRUCTIONS:
     // go back to pending up to MAX_RETRIES) instead of being published.
     rawContent = tidyBlogContent(rawContent);
     blogData.content = rawContent;
-    let qualityIssue = blogQualityIssue(rawContent);
+    let qualityIssue = blogQualityIssue(rawContent, minWords, minSections, qualityOpts);
     if (qualityIssue) {
       // Cloud draft failed our quality gate — try the self-hosted studio before retrying later.
       const studio = await studioFallback();
       if (studio) {
         const studioContent = tidyBlogContent(studio.content);
-        if (!blogQualityIssue(studioContent)) {
+        if (!blogQualityIssue(studioContent, minWords, minSections, qualityOpts)) {
           blogData = {
             ...blogData,
             title: studio.title || blogData.title,
@@ -372,6 +390,9 @@ WRITING INSTRUCTIONS:
       await prisma.blogSchedule.update({ where: { id: schedule.id }, data: { status: 'failed', retryCount: (schedule.retryCount || 0) + 1 } });
       return { status: 'failed', reason: qualityIssue };
     }
+
+    // Titles only: a trend article carrying last year's date loses clicks.
+    blogData.title = refreshStaleYears(String(blogData.title || schedule.topic).trim()) || schedule.topic;
 
     // Featured image: always a fresh topic-relevant photo, checked to actually
     // load before it is attached (Pexels -> Unsplash). Empty when neither library
@@ -400,9 +421,11 @@ WRITING INSTRUCTIONS:
     const goLive = schedule.scheduledDate > now ? schedule.scheduledDate : now;
     const liveLater = goLive > now;
     const tags = cleanBlogTags(blogData.tags);
-    const excerpt = (typeof blogData.excerpt === 'string' && blogData.excerpt.trim().length >= 40)
-      ? blogData.excerpt.trim().slice(0, 200)
-      : blogExcerpt(finalContent);
+    const excerpt = clampMetaDescription(
+      (typeof blogData.excerpt === 'string' && blogData.excerpt.trim().length >= 40)
+        ? blogData.excerpt.trim()
+        : blogExcerpt(finalContent)
+    );
 
     // Article, schedule link, and quota commit together. A notification or
     // delivery failure must not create another article or charge quota twice.
