@@ -4,7 +4,7 @@
 // There is no AI-generated stand-in: free generation services answer a burst of
 // card requests with a "quota reached" placeholder picture, which looks broken on
 // a client's blog. When no relevant stock photo exists the article goes out
-// without one and the card shows the branded schedule tile instead.
+// without one.
 
 // Words that add no visual meaning — dropped so image search hits the real subject
 const STOPWORDS = new Set(['the','a','an','and','or','but','if','for','nor','on','in','of','to','from','by','at','with','about','into','over','after','before','between','under','during','through','how','what','when','where','why','which','who','whom','this','that','these','those','is','are','was','were','be','been','being','do','does','did','will','would','shall','should','may','might','must','can','could','vs','via','your','you','their','they','our','we','my','it','its','as','per','out','up','down','off','again','more','most','best','top','guide','checklist','complete','ultimate','essential','ways','tips']);
@@ -176,7 +176,37 @@ function buildGroupQuery(topic: string, context?: string): { query: string; grou
 
 interface PexelsPhoto {
   alt?: string;
-  src?: { large?: string; landscape?: string };
+  src?: { large2x?: string; large?: string; landscape?: string };
+}
+
+function parsePexelsImage(src: string): { id: string; url: URL } | undefined {
+  try {
+    const url = new URL(src);
+    if (url.protocol !== 'https:' || url.host !== 'images.pexels.com') return undefined;
+    const id = /^\/photos\/(\d+)\/[^/]+$/.exec(url.pathname)?.[1];
+    if (id) return { id, url };
+  } catch {
+    // Local and relative image paths are not Pexels URLs.
+  }
+}
+
+// Pexels landscape URLs stored by earlier jobs have a CDN crop. Ask for a
+// proportional resize of the same photo without rewriting stored posts.
+export function fullBlogImageUrl(src: string): string {
+  const url = parsePexelsImage(src)?.url;
+  if (!url || url.searchParams.get('fit') !== 'crop') return src;
+  url.search = 'auto=compress&cs=tinysrgb&w=1280';
+  return url.href;
+}
+
+function imageKey(src: string): string {
+  const id = parsePexelsImage(src)?.id;
+  return id ? `pexels:${id}` : src;
+}
+
+function pexelsImageUrl(photo: PexelsPhoto): string | undefined {
+  const src = photo.src?.large2x || photo.src?.large || photo.src?.landscape;
+  return src && fullBlogImageUrl(src);
 }
 
 // A batch of schedules asks the same questions thirty times over, and Pexels
@@ -278,7 +308,7 @@ function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup
   // a legs crop or a shopper in a store is exactly what clients complained about.
   const withUrl = photos.filter((p) => {
     const alt = p.alt || '';
-    if (!(p.src?.landscape || p.src?.large)) return false;
+    if (!pexelsImageUrl(p)) return false;
     if (isUnsuitableAlt(alt, apparel)) return false;
     if (!apparel) return true;
     if (isOffTopicAlt(alt, subjects)) return false;
@@ -299,17 +329,16 @@ function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup
         const pool = scored.filter((s) => s.score === min);
         for (let i = 0; i < pool.length; i++) {
           const c = pool[(hash + i) % pool.length];
-          // landscape is a 1200x627 crop — the exact blog card / OG ratio
-          const url = c.p.src?.landscape || c.p.src?.large;
-          if (url && !avoid.has(url)) return url;
+          const url = pexelsImageUrl(c.p);
+          if (url && !avoid.has(imageKey(url))) return url;
         }
       }
     }
   }
   for (let i = 0; i < withUrl.length; i++) {
     const c = withUrl[(hash + i) % withUrl.length];
-    const url = c.src?.landscape || c.src?.large;
-    if (url && !avoid.has(url)) return url;
+    const url = pexelsImageUrl(c);
+    if (url && !avoid.has(imageKey(url))) return url;
   }
   return undefined;
 }
@@ -525,8 +554,8 @@ function pickProductUrl(
 ): string | undefined {
   const scored: Array<{ url: string; score: number }> = [];
   for (const p of photos) {
-    const url = p.src?.landscape || p.src?.large;
-    if (!url) continue;
+    const url = pexelsImageUrl(p);
+    if (!url || avoid.has(imageKey(url))) continue;
     const alt = p.alt || '';
     if (isUnsuitableAlt(alt, true, allowWorn) || isOffTopicAlt(alt, [subject], allowWorn)) continue;
     const style = productStyleScore(alt);
@@ -540,18 +569,13 @@ function pickProductUrl(
     // attribute — "dark jeans" must not settle for a light-blue pair.
     if (strictWords.length && !strictWords.some((w) => new RegExp(`\\b${escapeRe(w.toLowerCase())}\\b`, 'i').test(lowerAlt))) continue;
     const attrHits = attributeWords.filter((w) => new RegExp(`\\b${escapeRe(w.toLowerCase())}\\b`, 'i').test(lowerAlt)).length;
-    scored.push({ url, score: (subj ? 2 : 0) + style + Math.min(attrHits, 3) * 2 });
+    const score = (subj ? 2 : 0) + style + Math.min(attrHits, 3) * 2;
+    if (score > 0) scored.push({ url, score });
   }
   if (!scored.length) return undefined;
   const max = Math.max(...scored.map((s) => s.score));
-  for (let min = max; min >= 1; min--) {
-    const pool = scored.filter((s) => s.score === min);
-    for (let i = 0; i < pool.length; i++) {
-      const pick = pool[(hash + i) % pool.length];
-      if (!avoid.has(pick.url)) return pick.url;
-    }
-  }
-  return undefined;
+  const best = scored.filter((s) => s.score === max);
+  return best[hash % best.length].url;
 }
 
 export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
@@ -565,7 +589,7 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   // made blogs created in the same loop pick the identical image)
   let hash = 7;
   for (const ch of topic) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const avoid = new Set(avoidUrls);
+  const avoid = new Set(avoidUrls.map(imageKey));
   const apparel = APPAREL_RE.test(`${topic} ${context || ''} ${content || ''}`);
   const subjects = detectGarmentSubjects(topic, context, content);
   const attrs = detectAttributes(`${topic} ${content || ''}`);
@@ -647,11 +671,10 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   // photo.
   for (let i = 0; i < results.length; i++) {
     const url = results[(hash + i) % results.length].urls?.regular;
-    if (url && !avoid.has(url)) return url;
+    if (url && !avoid.has(imageKey(url))) return url;
   }
 
-  // Nothing relevant found. Returning no image is deliberate — the card shows the
-  // branded schedule tile and this picker runs again when the article publishes.
+  // Nothing relevant found. Returning no image is deliberate.
   return '';
 }
 
@@ -681,7 +704,7 @@ async function imageLoads(url: string, timeoutMs: number): Promise<boolean> {
 
 // Verify the image before publishing so a dead hotlink never ships. An article is
 // never held up over its picture: if no provider serves a loadable photo, the post
-// publishes without one and the card keeps its branded tile.
+// publishes without one.
 export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
   const tried = new Set(avoidUrls);
   for (let attempt = 0; attempt < 2; attempt++) {

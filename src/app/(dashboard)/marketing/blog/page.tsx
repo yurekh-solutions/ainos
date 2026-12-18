@@ -6,9 +6,10 @@ import { isAdmin } from '@/lib/admin';
 import { SITE_URL } from '@/lib/seo';
 import { useToast } from '@/lib/toast';
 import { notifyCreditsChanged } from '@/lib/credit-events';
+import { fullBlogImageUrl } from '@/lib/blog-images';
 import BlogCalendar from '@/components/blog/BlogCalendar';
 import {
-  X, FileText, Eye, Calendar, Star, Wand2, Search, Clock, Trash2, Edit3, CheckCircle, Send, ArrowLeft, Layers, ExternalLink, Store, Network, CalendarRange, TrendingUp, Shield, Workflow, Code, Copy, Check, Map, Palette, RefreshCw, BarChart3, Share2, Target, Award, Link2, Loader2, AlertCircle, ArrowRight, ChevronDown, Radar, PlugZap, Unplug, CircleDashed, CalendarDays, LayoutGrid } from 'lucide-react';
+  X, FileText, Calendar, Star, Wand2, Search, Clock, Trash2, Edit3, CheckCircle, Send, ArrowLeft, Layers, ExternalLink, Store, Network, CalendarRange, TrendingUp, Shield, Workflow, Code, Copy, Check, Map, Palette, RefreshCw, BarChart3, Share2, Target, Award, Link2, Loader2, AlertCircle, ArrowRight, ChevronDown, Radar, PlugZap, Unplug, CircleDashed, CalendarDays, LayoutGrid } from 'lucide-react';
 
 interface BlogPost {
   id: string; title: string; slug: string; content: string; excerpt: string | null;
@@ -18,6 +19,29 @@ interface BlogPost {
   isSchedule?: boolean;
   company?: { name: string | null; id: string } | null;
 }
+function releaseTime(post: BlogPost): number {
+  return Date.parse(post.publishedAt ?? post.scheduledAt ?? post.createdAt);
+}
+
+function releasedWebsiteBlogs(posts: BlogPost[], now: number): BlogPost[] {
+  return posts
+    .filter(post => !post.isSchedule && post.status === 'published' && releaseTime(post) <= now)
+    .sort((a, b) => releaseTime(b) - releaseTime(a));
+}
+
+function WebsiteBlogPhoto({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
+  return (
+    <div className="aspect-[4/3] w-full border-b border-gray-100 bg-gray-100">
+      {/* eslint-disable-next-line @next/next/no-img-element -- use stock provider assets at their original aspect ratio */}
+      <img src={fullBlogImageUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)}
+        className="block h-full w-full object-contain" />
+    </div>
+  );
+}
+
 interface GeneratedPost {
   title: string; slug: string; excerpt: string; content: string;
   tags: string[]; category: string; featuredImage: string;
@@ -113,6 +137,11 @@ const rewriteRules: Record<string, { label: string; note: string; code: string }
 // Simple markdown to HTML converter — strips ALL inline images (only featured image on card)
 function renderMarkdown(md: string): string {
   return md
+    // Legacy rows can still carry {#anchor} fragments and model-written TOC
+    // links; the preview renders the article body without them.
+    .replace(/[ \t]*\{#[^}\n]*\}/g, '')
+    .replace(/^##\s+Table of Contents\b[^\n]*\n[\s\S]*?(?=^##\s)/im, '')
+    .replace(/\[([^\]]+)\]\(#[^)]*\)/g, '$1')
     // Remove ALL markdown images: ![alt](url)
     .replace(/!\[[^\]]*\]\([^)]+\)\n?/g, '')
     // Remove ALL HTML img tags
@@ -214,28 +243,72 @@ export default function BlogPage() {
   // ── Website blogs (expandable) ──
   const [expandedWebsiteId, setExpandedWebsiteId] = useState<string | null>(null);
   const [websiteBlogs, setWebsiteBlogs] = useState<Record<string, BlogPost[]>>({});
-  const [websiteBlogsLoading, setWebsiteBlogsLoading] = useState(false);
+  const [websiteBlogsLoading, setWebsiteBlogsLoading] = useState<string | null>(null);
+  const [websiteBlogsNow, setWebsiteBlogsNow] = useState(Date.now);
+  const websiteBlogRequests = useRef(new globalThis.Map<string, AbortController>());
 
-  const fetchWebsiteBlogs = useCallback(async (websiteId: string) => {
-    setWebsiteBlogsLoading(true);
+  const fetchWebsiteBlogs = useCallback(async (websiteId: string, background = false) => {
+    const requests = websiteBlogRequests.current;
+    if (background && requests.has(websiteId)) return;
+    requests.get(websiteId)?.abort();
+    const controller = new AbortController();
+    requests.set(websiteId, controller);
+    if (!background) setWebsiteBlogsLoading(websiteId);
     try {
-      const res = await fetch(`/api/blog-posts?websiteId=${websiteId}`);
+      const res = await fetch(`/api/blog-posts?websiteId=${websiteId}`, { cache: 'no-store', signal: controller.signal });
       if (res.ok) {
         const data = await res.json();
-        setWebsiteBlogs(prev => ({ ...prev, [websiteId]: data.posts || [] }));
+        if (!controller.signal.aborted) {
+          setWebsiteBlogs(prev => ({ ...prev, [websiteId]: data.posts || [] }));
+          setWebsiteBlogsNow(Date.now());
+        }
       }
-    } catch (e) { console.error(e); }
-    setWebsiteBlogsLoading(false);
+    } catch (e) {
+      if (!controller.signal.aborted) console.error(e);
+    } finally {
+      if (requests.get(websiteId) === controller) {
+        requests.delete(websiteId);
+        setWebsiteBlogsLoading(prev => prev === websiteId ? null : prev);
+      }
+    }
   }, []);
+
+  const expandedSite = websites.find(w => w.id === expandedWebsiteId);
+  const expandedSitePosts = expandedWebsiteId ? websiteBlogs[expandedWebsiteId] : undefined;
+  const expandedSiteActive = expandedSite?.isActive;
+  const expandedSiteConnected = expandedSite?.connectionStatus === 'connected';
+
+  useEffect(() => {
+    if (!expandedWebsiteId || !expandedSitePosts || !expandedSiteActive) return;
+    const refreshVisibleSite = () => {
+      if (document.hidden) return;
+      setWebsiteBlogsNow(Date.now());
+      void fetchWebsiteBlogs(expandedWebsiteId, true);
+    };
+    // Advance prepared articles locally; only refetch periodically if writing is due.
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      const now = Date.now();
+      setWebsiteBlogsNow(now);
+      const hasDueWork = expandedSitePosts.some(post => post.isSchedule && releaseTime(post) <= now);
+      if (hasDueWork && (expandedSiteConnected || releasedWebsiteBlogs(expandedSitePosts, now).length < 3)) {
+        void fetchWebsiteBlogs(expandedWebsiteId, true);
+      }
+    }, 60_000);
+    document.addEventListener('visibilitychange', refreshVisibleSite);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisibleSite);
+    };
+  }, [expandedWebsiteId, expandedSitePosts, expandedSiteActive, expandedSiteConnected, fetchWebsiteBlogs]);
 
   const toggleExpandWebsite = (websiteId: string) => {
     if (expandedWebsiteId === websiteId) {
       setExpandedWebsiteId(null);
     } else {
       setExpandedWebsiteId(websiteId);
-      if (!websiteBlogs[websiteId]) {
-        fetchWebsiteBlogs(websiteId);
-      }
+      setWebsiteBlogsNow(Date.now());
+      void fetchWebsiteBlogs(websiteId);
     }
   };
 
@@ -402,7 +475,10 @@ export default function BlogPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ websiteId, count: 30 }),
       });
-      if (res.ok) fetchWebsites();
+      if (res.ok) {
+        fetchWebsites();
+        if (expandedWebsiteId === websiteId) void fetchWebsiteBlogs(websiteId);
+      }
     } catch (e) { console.error(e); }
     setSchedulingId(null);
   };
@@ -777,6 +853,8 @@ export default function BlogPage() {
                 { label: 'Blogs scheduled', done: w.totalBlogs > 0 },
                 { label: 'Embed code detected on your site', done: w.connectionStatus === 'connected' },
               ];
+              const siteBlogs = websiteBlogs[w.id] || [];
+              const visibleSiteBlogs = expandedWebsiteId === w.id ? releasedWebsiteBlogs(siteBlogs, websiteBlogsNow) : [];
               return (
               <motion.div key={w.id}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
@@ -900,46 +978,14 @@ export default function BlogPage() {
                       className="overflow-hidden border-t border-gray-200"
                     >
                       <div className="p-5 sm:p-6">
-                        {/* On-your-site preview — how the widget looks to visitors */}
-                        {(() => {
-                          const live = (websiteBlogs[w.id] || []).filter(b => !b.isSchedule && b.featuredImage).slice(0, 3);
-                          if (!live.length) return null;
-                          const host = (() => { try { return new URL(w.url.startsWith('http') ? w.url : `https://${w.url}`).host; } catch { return w.url; } })();
-                          return (
-                            <div className="mb-5">
-                              <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5" /> How it looks on your website
-                              </p>
-                              <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-                                <div className="flex items-center gap-2 bg-gray-100 px-3 py-2 border-b border-gray-200">
-                                  <span className="flex gap-1"><span className="w-2.5 h-2.5 rounded-full bg-red-400" /><span className="w-2.5 h-2.5 rounded-full bg-yellow-400" /><span className="w-2.5 h-2.5 rounded-full bg-green-400" /></span>
-                                  <div className="flex-1 text-center min-w-0"><span className="inline-block text-[11px] text-gray-500 bg-white rounded-md px-3 py-0.5 max-w-full truncate">{host} · Blog</span></div>
-                                </div>
-                                <div className="bg-white p-4">
-                                  <h4 className="text-sm font-bold text-gray-900">Latest from Our Blog</h4>
-                                  <p className="text-[11px] text-gray-400 mb-3">Expert insights, tips and industry updates</p>
-                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    {live.map(b => (
-                                      <div key={b.id} className="rounded-lg border border-gray-100 overflow-hidden">
-                                        <img src={b.featuredImage || ''} alt="" className="w-full h-20 object-cover" />
-                                        <div className="p-2">
-                                          {b.category && <span className="text-[9px] font-bold text-purple-600 uppercase">{b.category}</span>}
-                                          <p className="text-[11px] font-semibold text-gray-900 line-clamp-2 mt-0.5">{b.title}</p>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })()}
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                           <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2 min-w-0">
                             <FileText className="w-4 h-4 text-purple-600 flex-shrink-0" /> <span className="break-all">Blogs for {w.name || w.url}</span>
                           </h4>
                           <div className="flex items-center gap-3">
-                            <span className="text-xs text-gray-500">{(websiteBlogs[w.id] || []).length} blogs</span>
+                            <span className="text-xs text-gray-500">
+                              {siteView === 'calendar' ? `${siteBlogs.length} planned or written` : `${visibleSiteBlogs.length} ${visibleSiteBlogs.length === 1 ? 'article' : 'articles'}`}
+                            </span>
                             <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
                               {([['cards', 'Cards', LayoutGrid], ['calendar', 'Calendar', CalendarDays]] as const).map(([v, label, Icon]) => (
                                 <button key={v} onClick={() => setSiteView(v)}
@@ -951,52 +997,36 @@ export default function BlogPage() {
                           </div>
                         </div>
 
-                        {websiteBlogsLoading ? (
+                        {websiteBlogsLoading === w.id && !websiteBlogs[w.id] ? (
                           <div className="text-center py-8">
                             <div className="w-6 h-6 border-2 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-2" />
                             <p className="text-xs text-gray-500">Loading blogs...</p>
                           </div>
-                        ) : (websiteBlogs[w.id] || []).length === 0 ? (
+                        ) : (siteView === 'calendar' ? siteBlogs : visibleSiteBlogs).length === 0 ? (
                           <div className="text-center py-8 bg-gray-50 rounded-xl">
                             <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                            <p className="text-sm text-gray-500">No blogs yet. Use “Schedule 30 More” above to plan blogs for this site.</p>
+                            <p className="text-sm text-gray-500">{siteBlogs.length > 0
+                              ? 'No articles ready yet. Upcoming posts are in the Calendar.'
+                              : 'No blogs yet. Use “Schedule 30 More” above to plan blogs for this site.'}</p>
                           </div>
                         ) : siteView === 'calendar' ? (
-                          <BlogCalendar posts={websiteBlogs[w.id] || []} onOpen={(post) => setShowReader(post)} />
+                          <BlogCalendar posts={siteBlogs} onOpen={(post) => setShowReader(post)} />
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {(websiteBlogs[w.id] || []).map((post) => (
+                            {visibleSiteBlogs.map((post) => (
                               <motion.div key={post.id}
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 onClick={() => setShowReader(post)}
                                 className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-gray-50 transition-all hover:border-purple-300 hover:shadow-lg"
                               >
-                                {/* Featured Image — real photo, or the branded tile until its day */}
-                                <div className="h-32 overflow-hidden bg-gradient-to-br from-purple-600 via-indigo-600 to-indigo-800">
-                                  {post.featuredImage ? (
-                                    <img src={post.featuredImage} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                                  ) : (
-                                    <div className="relative w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#4c1d95] via-[#5b21b6] to-[#1e1b4b] overflow-hidden">
-                                      <div aria-hidden className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: 'radial-gradient(circle at 22% 28%, #ffffff 0, transparent 42%), radial-gradient(circle at 78% 74%, #ffffff 0, transparent 38%)' }} />
-                                      <img src="/ainos-wordmark.png" alt="AINOS" className="relative h-4 w-auto opacity-90" />
-                                      <p className="relative text-[11px] font-semibold tracking-wide text-white/80">
-                                        {post.scheduledAt
-                                          ? `Publishes ${new Date(post.scheduledAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
-                                          : 'Publishing soon'}
-                                      </p>
-                                    </div>
-                                  )}
-                                </div>
+                                {post.featuredImage && <WebsiteBlogPhoto key={post.featuredImage} src={post.featuredImage} />}
                                 <div className="p-4">
                                   {/* Status */}
                                   <div className="flex items-center justify-between mb-2">
-                                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
-                                      post.status === 'published' ? 'bg-emerald-100 text-emerald-700' :
-                                      post.status === 'draft' ? 'bg-amber-100 text-amber-700' :
-                                      'bg-violet-100 text-violet-700'
-                                    }`}>{post.status}</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
+                                      {w.connectionStatus === 'connected' ? 'Published' : 'Ready'}
+                                    </span>
                                     {post.category && (
                                       <span className="text-[10px] font-medium text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">
                                         {post.category}
@@ -1031,19 +1061,11 @@ export default function BlogPage() {
                                       )}
                                     </div>
                                     <div className="flex items-center gap-1">
-                                      {post.status === 'published' && (
-                                        <a href={`/blog/${post.slug}/`} target="_blank" rel="noopener noreferrer"
-                                          onClick={(e) => e.stopPropagation()}
-                                          className="p-1.5 rounded-lg hover:bg-blue-50" title="View Public Post">
-                                          <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
-                                        </a>
-                                      )}
-                                      {post.status === 'draft' && (
-                                        <button onClick={(e) => { e.stopPropagation(); handleUpdateStatus(post.id, 'published'); }}
-                                          className="p-1.5 rounded-lg hover:bg-emerald-50" title="Publish">
-                                          <Send className="w-3.5 h-3.5 text-emerald-500" />
-                                        </button>
-                                      )}
+                                      <a href={`/blog/${post.slug}/`} target="_blank" rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="p-1.5 rounded-lg hover:bg-blue-50" title="View Article">
+                                        <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                      </a>
                                       <button onClick={(e) => { e.stopPropagation(); handleRegenerate(post.id); }}
                                         disabled={regenerating === post.id}
                                         className="p-1.5 rounded-lg hover:bg-purple-50" title="Regenerate with AI">
