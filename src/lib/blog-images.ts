@@ -820,16 +820,22 @@ async function photoMatchesArticle(url: string, topic: string, context?: string,
 // without one.
 export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string, options?: BlogImageOptions): Promise<string> {
   const tried = new Set(avoidUrls);
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const url = await getBlogImage(topic, context, [...tried], content, options);
-    if (!url) return '';
-    if (!(await imageLoads(url, 60_000))) {
+  // The article's photo brief runs first. If its candidate pool cannot produce a
+  // photo that passes the picture-editor check, fall back to the title-derived
+  // search instead of publishing the card with no image at all.
+  const passes: Array<BlogImageOptions | undefined> = options?.imageQuery ? [options, undefined] : [options];
+  for (const pass of passes) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const url = await getBlogImage(topic, context, [...tried], content, pass);
+      if (!url) break;
+      if (!(await imageLoads(url, 60_000))) {
+        tried.add(url);
+        continue;
+      }
+      const relevant = await photoMatchesArticle(url, topic, context, pass?.imageQuery);
+      if (relevant !== false) return url;
       tried.add(url);
-      continue;
     }
-    const relevant = await photoMatchesArticle(url, topic, context, options?.imageQuery);
-    if (relevant !== false) return url;
-    tried.add(url);
   }
   return '';
 }

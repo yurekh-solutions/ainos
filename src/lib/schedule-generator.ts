@@ -120,8 +120,16 @@ export async function generateScheduleNow(scheduleId: string, opts?: { force?: b
     // is actually connected — this saves AI credits on sites that add a URL but
     // never paste the tag, and turns "connect to unlock the rest" into a hook.
     if (!siteLive) {
+      // Allowance is per website: the 3 previews belong to this site's own
+      // calendar, so a second site connected in the same company still gets
+      // its first 3 articles written even if the first site already used them.
       const written = await prisma.blogSchedule.count({
-        where: { companyId: schedule.companyId, status: 'published' },
+        where: {
+          status: 'published',
+          ...(schedule.connectedWebsiteId
+            ? { connectedWebsiteId: schedule.connectedWebsiteId }
+            : { companyId: schedule.companyId }),
+        },
       });
       if (written >= 3) {
         await prisma.blogSchedule.update({ where: { id: schedule.id }, data: { status: 'pending' } });
@@ -605,6 +613,9 @@ export function startBackgroundGeneration(companyId: string): boolean {
   runningCompanies.add(companyId);
   (async () => {
     const attempted = new Set<string>();
+    // Websites whose 3-article preview allowance is used up: skip them so one
+    // blocked site never starves another site in the same company.
+    const blockedSites = new Set<string>();
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
     try {
       // recover rows stuck in 'generating' from an interrupted previous run
@@ -622,7 +633,13 @@ export function startBackgroundGeneration(companyId: string): boolean {
       for (;;) {
         // pending first (date order), skip schedules that exhausted retries
         const next = await prisma.blogSchedule.findFirst({
-          where: { companyId, status: 'pending', retryCount: { lt: MAX_RETRIES }, id: { notIn: [...attempted] } },
+          where: {
+            companyId,
+            status: 'pending',
+            retryCount: { lt: MAX_RETRIES },
+            id: { notIn: [...attempted] },
+            ...(blockedSites.size ? { connectedWebsiteId: { notIn: [...blockedSites] } } : {}),
+          },
           orderBy: { scheduledDate: 'asc' },
         });
         if (!next) break;
@@ -638,9 +655,17 @@ export function startBackgroundGeneration(companyId: string): boolean {
           aiGate.release();
         }
         console.log(`[Blog Gen] Result: ${result.status} - ${result.reason || 'ok'}`);
-        // quota exhausted on every provider — stop burning attempts; the
-        // remaining rows stay pending and retry on the next run/reset
-        if (result.status === 'pending') break;
+        // A website waiting on its embed code has used its 3 previews — keep
+        // going for any other site that still has allowance. Any other pending
+        // stop (quota exhausted on every provider) halts the batch; the
+        // remaining rows stay pending and retry on the next run/reset.
+        if (result.status === 'pending') {
+          if (next.connectedWebsiteId && /Preview limit reached/i.test(result.reason || '')) {
+            blockedSites.add(next.connectedWebsiteId);
+            continue;
+          }
+          break;
+        }
         // gentle pacing so AI rate limits never trip
         await sleep(result.status === 'failed' ? 6000 : 2500);
       }

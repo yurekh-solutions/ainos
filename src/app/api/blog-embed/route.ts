@@ -103,6 +103,12 @@ export async function GET(req: NextRequest) {
         if (!siteMatch || !post.companyId || post.companyId !== siteMatch.companyId) {
           return NextResponse.json({ error: 'Not found' }, { status: 404 });
         }
+        // An article written for another website of the same company stays on
+        // that website; it must not open through this site's embed.
+        const linkedSites = post.schedules.map(s => s.connectedWebsiteId).filter(Boolean);
+        if (linkedSites.length > 0 && !linkedSites.includes(siteMatch.id)) {
+          return NextResponse.json({ error: 'Not found' }, { status: 404 });
+        }
       }
 
       const website = post.schedules?.[0]?.subscription?.connectedWebsite;
@@ -167,6 +173,7 @@ export async function GET(req: NextRequest) {
     // get an empty list — one client's blogs never leak to another.
     const siteHint = searchParams.get('site') || req.headers.get('referer') || req.headers.get('origin') || '';
     const siteHost = normalizeHost(siteHint);
+    let siteScope: { companyId: string; schedules?: { some: { connectedWebsiteId: string } } };
     if (siteHost) {
       const websites = await prisma.connectedWebsite.findMany({
         where: { isActive: true },
@@ -179,13 +186,23 @@ export async function GET(req: NextRequest) {
           { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' } }
         );
       }
-      where.companyId = match.companyId;
+      // Every website has its own blog calendar. Once the site has articles of
+      // its own, serve only those — a second site in the same company must not
+      // show the first site's posts. Sites with no linked articles yet fall
+      // back to the company library.
+      const linkedCount = await prisma.blogSchedule.count({
+        where: { connectedWebsiteId: match.id, blogPostId: { not: null } },
+      });
+      siteScope = linkedCount > 0
+        ? { companyId: match.companyId, schedules: { some: { connectedWebsiteId: match.id } } }
+        : { companyId: match.companyId };
     } else {
       return NextResponse.json(
         { posts: [], categories: [], total: 0 },
         { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' } }
       );
     }
+    Object.assign(where, siteScope);
 
     if (category && category !== 'All') {
       where.category = category;
@@ -250,9 +267,9 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    // Get distinct categories (same tenant only)
+    // Get distinct categories (same tenant and same website scope)
     const allPublished = await prisma.blogPost.findMany({
-      where: { status: 'published', companyId: where.companyId as string, ...liveNow() },
+      where: { status: 'published', ...siteScope, ...liveNow() },
       select: { category: true },
     });
     const categories = [...new Set(allPublished.map((p: { category: string | null }) => p.category).filter(Boolean))] as string[];
