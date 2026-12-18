@@ -64,7 +64,7 @@ RULES:
 - Include a strong CTA at the end
 
 CRITICAL: Do NOT include any image URLs or ![markdown images] in the content. Images are handled separately.
-- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success.
+- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success. For clothing articles, describe a person wearing the garment in a real setting (e.g. "woman in tailored trousers walking through office lobby") — never a measuring tape, a body-part close-up or a plain folded stack.
 
 You must respond in this exact JSON format (no other text):
 {

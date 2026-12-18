@@ -31,7 +31,7 @@ const CLOUDFLARE_API_KEY = (process.env.CLOUDFLARE_API_KEY || '').trim();
 const CLOUDFLARE_ACCOUNT_ID = (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 const CLOUDFLARE_ACCOUNT_EMAIL = (process.env.CLOUDFLARE_ACCOUNT_EMAIL || '').trim();
 const CLOUDFLARE_TEXT_MODEL = process.env.CLOUDFLARE_TEXT_MODEL || '@cf/meta/llama-3.1-8b-instruct';
-const CLOUDFLARE_VISION_MODEL = process.env.CLOUDFLARE_VISION_MODEL || '@cf/llava-hf/llava-1.5-7b-hf';
+const CLOUDFLARE_VISION_MODEL = process.env.CLOUDFLARE_VISION_MODEL || '@cf/meta/llama-3.2-11b-vision-instruct';
 
 // HuggingFace Inference API — 1K req/day free (no card)
 const HUGGINGFACE_API_KEY = (process.env.HUGGINGFACE_API_KEY || '').trim();

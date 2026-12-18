@@ -304,15 +304,18 @@ async function unsplashSearch(query: string, perPage = 30, page = 1): Promise<Un
 // Prefer photos whose alt text mentions the title's subjects (highest score
 // first), rotating from this topic's hash position and skipping photos already
 // used by sibling articles so blog cards never repeat.
-function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>, apparel = false, subjects: GarmentSubject[] = []): string | undefined {
-  // Apparel articles stay on product still-life shots even on this legacy path —
-  // a legs crop or a shopper in a store is exactly what clients complained about.
+function pickPexelsUrl(photos: PexelsPhoto[], hash: number, groups: SubjectGroup[], avoid: Set<string>, apparel = false, subjects: GarmentSubject[] = [], allowWorn = false, requireGarment = true): string | undefined {
+  // Catalogue searches stay on product still-life shots — a legs crop or a
+  // shopper in a store is exactly what clients complained about. The article's
+  // own photo brief may use a worn-garment scene instead (allowWorn), and the
+  // vision gate confirms the final photo matches the article.
   const withUrl = photos.filter((p) => {
     const alt = p.alt || '';
     if (!pexelsImageUrl(p)) return false;
-    if (isUnsuitableAlt(alt, apparel)) return false;
+    if (isUnsuitableAlt(alt, apparel, allowWorn)) return false;
     if (!apparel) return true;
-    if (isOffTopicAlt(alt, subjects)) return false;
+    if (isOffTopicAlt(alt, subjects, allowWorn)) return false;
+    if (!requireGarment) return true;
     // Relevance floor: the photo has to name a garment the article is actually
     // about. A shirt on a hanger is not a trousers article, and neither is a
     // tidy stack of T-shirts.
@@ -603,16 +606,25 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   // The primary garment drives the catalogue search; any other garment named in
   // the title is still accepted by the relevance floor below.
   const productSearches = subjects.length ? productQueries(subjects[0], attrs[0]) : [];
-  // General articles use the photo brief the article model wrote (it knows the
-  // finished article), falling back to the keyword-derived phrase.
-  const hint = !subjects.length
-    ? (options?.imageQuery || '').replace(/[^a-zA-Z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)
-    : '';
+  // The photo brief the article model wrote (it knows the finished article) is
+  // searched first so every post gets its own dynamic, on-topic photo; the
+  // keyword-derived phrase is the fallback.
+  const hint = (options?.imageQuery || '').replace(/[^a-zA-Z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
   const generalQueries = hint && hint.toLowerCase() !== query.toLowerCase() ? [hint, query] : [query];
 
-  // 1) Pexels — real high-quality photos. Apparel posts get product still-life
-  // searches first, then fall back to the subject-group search.
+  // 1) Pexels — real high-quality photos. The article's own photo brief runs
+  // first (dynamic per-blog image, may show a person wearing the garment);
+  // apparel then falls back to catalogue still-life searches and the
+  // subject-group search.
   if (process.env.PEXELS_API_KEY) {
+    if (hint && hint.toLowerCase() !== query.toLowerCase()) {
+      const briefPhotos = await pexelsSearch(hint, 3, 1, 40);
+      if (briefPhotos.length) {
+        const pickUrl = pickPexelsUrl(briefPhotos, hash, groups, avoid, apparel, subjects, true)
+          || pickPexelsUrl(briefPhotos, hash, groups, avoid, apparel, subjects, true, false);
+        if (pickUrl) return pickUrl;
+      }
+    }
     for (const { query: q, strictWords } of productSearches) {
       const photos = await pexelsSearch(q, 3, 1, 80);
       if (!photos.length) continue;
@@ -762,12 +774,30 @@ async function imageAsDataUrl(url: string, timeoutMs: number): Promise<string | 
 async function photoMatchesArticle(url: string, topic: string, context?: string, imageQuery?: string): Promise<boolean | null> {
   const dataUrl = await imageAsDataUrl(url, 30_000);
   if (!dataUrl) return null;
+  // Apparel posts now follow the article's own photo brief too (a person
+  // wearing the garment in a real setting), so the editor checks the photo
+  // against that scene and the garment instead of a stock catalogue look.
+  const apparel = APPAREL_RE.test(`${topic} ${context || ''}`);
+  const subjects = apparel ? detectGarmentSubjects(topic, context) : [];
+  let brief: string;
+  if (imageQuery) {
+    brief = `Editor's photo brief: ${imageQuery}`;
+  } else if (apparel && subjects.length) {
+    brief = `Expected photo: a real photograph showing ${subjects[0].noun} in the context the article describes.`;
+  } else {
+    brief = '';
+  }
+  const apparelRule = imageQuery
+    ? 'The photo must show what this specific article is about — the garment (worn by a person or clearly displayed) in the scene the brief describes. Reject a generic flat lay or folded stack that ignores the brief, a different garment, stray accessories (shoes, bags, jewelry), a visible brand label, logo or watermark, a measuring tape or body-part close-up, laundry, blurry frames or an unrelated scene.'
+    : 'The photo must DIRECTLY show the garment the article is about. Reject it if it shows a different garment, stray accessories (shoes, bags, jewelry), a visible brand label, logo or watermark, a measuring tape or body-part close-up, laundry, blurry frames or an unrelated scene.';
   const instruction = [
     'You are the picture editor of a business blog. Decide whether the attached stock photo is the right featured image for this article.',
     `Article title: ${topic}`,
     context ? `Article context: ${context.slice(0, 400)}` : '',
-    imageQuery ? `Editor's photo brief: ${imageQuery}` : '',
-    'The photo must DIRECTLY show what the article is about — the same product, task, place or activity a reader expects. Reject it if it shows a different subject, a generic mood shot, a visible brand name, logo or watermark, measuring tapes or body-part close-ups for clothing-fit articles, screens full of unreadable text, blurry frames, or unrelated street or night snapshots.',
+    brief,
+    apparel
+      ? apparelRule
+      : 'The photo must DIRECTLY show what the article is about — the same product, task, place or activity a reader expects. Reject it if it shows a different subject, a generic mood shot, a visible brand name, logo or watermark, screens full of unreadable text, blurry frames, or unrelated street or night snapshots.',
     'Reply with JSON only: {"relevant": true} or {"relevant": false, "reason": "short reason"}',
   ].filter(Boolean).join('\n');
   try {

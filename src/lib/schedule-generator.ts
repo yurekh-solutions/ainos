@@ -186,7 +186,7 @@ ABSOLUTE QUALITY RULES (MUST follow — articles failing these are rejected):
 - Do NOT write a "Table of Contents" section. The website builds its own TOC from your H2 headings.
 - Do NOT use {#anchor} syntax, HTML tags, or code fences. Plain markdown only: ##, ###, **bold**, - bullets, 1. numbered lists.
 - CRITICAL: Do NOT include any image URLs or ![markdown images] in the content. Images are handled separately by the publishing system.
-- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success.
+- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success. For clothing articles, describe a person wearing the garment in a real setting (e.g. "woman in tailored trousers walking through office lobby") — never a measuring tape, a body-part close-up or a plain folded stack.
 - Include a "Frequently Asked Questions" section with exactly 5 questions as ### headings, each with a direct 2-3 sentence answer.
 - End with a Conclusion section with a clear call to action. NEVER skip the CTA.
 - Include AT LEAST 5 tags in the "tags" array. NO empty tags.
