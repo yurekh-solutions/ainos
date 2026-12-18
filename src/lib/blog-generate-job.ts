@@ -64,6 +64,7 @@ RULES:
 - Include a strong CTA at the end
 
 CRITICAL: Do NOT include any image URLs or ![markdown images] in the content. Images are handled separately.
+- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success.
 
 You must respond in this exact JSON format (no other text):
 {
@@ -73,6 +74,7 @@ You must respond in this exact JSON format (no other text):
   "content": "Full blog post in clean markdown. NO image URLs. Start with direct answer paragraph, then ## sections.",
   "tags": ["primary-keyword", "related-term-1", "related-term-2", "related-term-3", "related-term-4"],
   "category": "Most relevant category",
+  "imageQuery": "4-8 word stock-photo search phrase for the featured image — the concrete scene, object or people a real photo should show (no brand names, no abstract words)",
   "seoScore": 85,
   "seoTips": ["Specific actionable tip 1", "Specific actionable tip 2", "Specific actionable tip 3"]
 }`;
@@ -231,7 +233,8 @@ QUALITY CHECKS:
       .filter((u): u is string => Boolean(u));
   }
   const imageContext = [keywords, result.excerpt, (result.content || '').slice(0, 800)].filter(Boolean).join(' ');
-  result.featuredImage = await getVerifiedBlogImage(topic, industry, usedImages, imageContext);
+  const imageQuery = typeof result.imageQuery === 'string' ? result.imageQuery : undefined;
+  result.featuredImage = await getVerifiedBlogImage(topic, industry, usedImages, imageContext, { imageQuery });
 
   const charge = await chargeToolRun(companyId, 'ai-blog-generate', 'AI blog article');
   return { ...result, creditsUsed: charge.cost, creditsBalance: charge.balance };

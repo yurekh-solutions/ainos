@@ -58,11 +58,14 @@ export async function POST(req: NextRequest) {
     const currentYear = new Date().getFullYear();
     const systemPrompt = `You are an expert SEO content writer. Completely rewrite the given blog post with a fresh angle, concrete examples and better structure. Keep the same title. Write at least 1500 words with at least 7 substantive H2 sections (180-280 words each), H3 subsections named after specific subtopics, an engaging intro, a 5-question FAQ and a useful CTA. Do not write a Table of Contents (the site renders its own), do not use {#anchor} syntax, and never use generic headings like "Practical Scenario 1/2/3", "Pro Tip" or "Industry Insight" — put tips inside paragraphs and include at most one clearly-labelled example. Use ${currentYear} for any present-day or trend reference. Write in markdown; no duplicate H1 or inline images. Never invent citations, statistics, testimonials, company facts or case studies; label hypothetical scenarios clearly.
 
+The "imageQuery" field is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success.
+
 Respond in this exact JSON format (no other text):
 {
   "excerpt": "140-155 char meta description",
   "content": "Full blog post in markdown",
-  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
+  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
+  "imageQuery": "4-8 word stock-photo search phrase for the featured image — the concrete scene, object or people a real photo should show (no brand names, no abstract words)"
 }`;
 
     const userPrompt = `Blog title: "${post.title}"
@@ -71,7 +74,7 @@ Existing tags: ${Array.isArray(post.tags) ? (post.tags as string[]).join(', ') :
 
 Write a completely new, publish-ready version of this post.`;
 
-    let data: { excerpt?: string; content?: string; tags?: string[] } | null = null;
+    let data: { excerpt?: string; content?: string; tags?: string[]; imageQuery?: string } | null = null;
     try {
       const aiRaw = await generateAIText(systemPrompt, userPrompt, { json: true, timeoutMs: 180_000, longForm: true });
       try {
@@ -126,7 +129,8 @@ Write a completely new, publish-ready version of this post.`;
     const usedImages = [...usedPosts.map(p => p.featuredImage), ...usedSchedules.map(s => s.previewImage)]
       .filter((u): u is string => Boolean(u));
     const imageContext = [typeof data.excerpt === 'string' ? data.excerpt : '', content.slice(0, 800)].filter(Boolean).join(' ');
-    const featuredImage = await getVerifiedBlogImage(post.title, website?.niche || post.category || undefined, usedImages, imageContext);
+    const imageQuery = typeof data.imageQuery === 'string' ? data.imageQuery : undefined;
+    const featuredImage = await getVerifiedBlogImage(post.title, website?.niche || post.category || undefined, usedImages, imageContext, { imageQuery });
 
     const updated = await prisma.blogPost.update({
       where: { id: postId },

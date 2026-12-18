@@ -186,6 +186,7 @@ ABSOLUTE QUALITY RULES (MUST follow — articles failing these are rejected):
 - Do NOT write a "Table of Contents" section. The website builds its own TOC from your H2 headings.
 - Do NOT use {#anchor} syntax, HTML tags, or code fences. Plain markdown only: ##, ###, **bold**, - bullets, 1. numbered lists.
 - CRITICAL: Do NOT include any image URLs or ![markdown images] in the content. Images are handled separately by the publishing system.
+- "imageQuery" is a photo search phrase for a stock library, written the way a photographer would describe ONE photograph that directly illustrates this exact article (e.g. "shop owner checking phone at billing counter"). Describe what is visible, never the topic label; no brand names, no logos, no abstract words like guide, tips or success.
 - Include a "Frequently Asked Questions" section with exactly 5 questions as ### headings, each with a direct 2-3 sentence answer.
 - End with a Conclusion section with a clear call to action. NEVER skip the CTA.
 - Include AT LEAST 5 tags in the "tags" array. NO empty tags.
@@ -213,6 +214,7 @@ JSON FORMAT (no other text, no markdown code fences):
   "content": "Full markdown with ${minSections}-${minSections + 2} H2 sections, 180-280 words each, FAQ, CTA. No Table of Contents, no {#anchor}, no image URLs.",
   "tags": ["tag1","tag2","tag3","tag4","tag5"],
   "category": "Most relevant category",
+  "imageQuery": "4-8 word stock-photo search phrase for the featured image — the concrete scene, object or people a real photo should show (no brand names, no abstract words)",
   "seoScore": 92,
   "seoTips": ["tip 1","tip 2","tip 3"]
 }`;
@@ -406,7 +408,8 @@ WRITING INSTRUCTIONS:
     // The article's own keywords, excerpt and opening paragraphs steer the photo,
     // so a "wide-leg linen trousers" post never gets a generic skinny-jeans flat lay.
     const imageContext = [schedule.keywords, blogData.excerpt, rawContent.slice(0, 800)].filter(Boolean).join(' ');
-    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined, usedImages, imageContext);
+    const imageQuery = typeof blogData.imageQuery === 'string' ? blogData.imageQuery : undefined;
+    const imageUrl = await getVerifiedBlogImage(blogData.title || schedule.topic, website.niche || undefined, usedImages, imageContext, { imageQuery });
 
     const finalContent = rawContent;
 

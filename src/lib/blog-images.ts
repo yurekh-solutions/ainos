@@ -5,6 +5,7 @@
 // card requests with a "quota reached" placeholder picture, which looks broken on
 // a client's blog. When no relevant stock photo exists the article goes out
 // without one.
+import { analyzeMedia } from '@/lib/ai-provider';
 
 // Words that add no visual meaning — dropped so image search hits the real subject
 const STOPWORDS = new Set(['the','a','an','and','or','but','if','for','nor','on','in','of','to','from','by','at','with','about','into','over','after','before','between','under','during','through','how','what','when','where','why','which','who','whom','this','that','these','those','is','are','was','were','be','been','being','do','does','did','will','would','shall','should','may','might','must','can','could','vs','via','your','you','their','they','our','we','my','it','its','as','per','out','up','down','off','again','more','most','best','top','guide','checklist','complete','ultimate','essential','ways','tips']);
@@ -578,7 +579,12 @@ function pickProductUrl(
   return best[hash % best.length].url;
 }
 
-export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
+export interface BlogImageOptions {
+  /** Concrete photo-search phrase written by the article model for this post. */
+  imageQuery?: string;
+}
+
+export async function getBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string, options?: BlogImageOptions): Promise<string> {
   // Search on a clean phrase built from the title's visual subjects (or its
   // niche via TOPIC_VISUAL_MAP). The old approach dumped the entire niche
   // string + title word-fragments into the query — e.g. "Premium Real Estate and
@@ -597,6 +603,12 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   // The primary garment drives the catalogue search; any other garment named in
   // the title is still accepted by the relevance floor below.
   const productSearches = subjects.length ? productQueries(subjects[0], attrs[0]) : [];
+  // General articles use the photo brief the article model wrote (it knows the
+  // finished article), falling back to the keyword-derived phrase.
+  const hint = !subjects.length
+    ? (options?.imageQuery || '').replace(/[^a-zA-Z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)
+    : '';
+  const generalQueries = hint && hint.toLowerCase() !== query.toLowerCase() ? [hint, query] : [query];
 
   // 1) Pexels — real high-quality photos. Apparel posts get product still-life
   // searches first, then fall back to the subject-group search.
@@ -625,10 +637,12 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
     // The subject-group search is people-heavy, so it only serves articles that
     // name no garment — apparel has already had its catalogue searches above.
     if (!subjects.length) {
-      const photos = await pexelsSearch(query);
-      if (photos.length) {
-        const pickUrl = pickPexelsUrl(photos, hash, groups, avoid, apparel, subjects);
-        if (pickUrl) return pickUrl;
+      for (const q of generalQueries) {
+        const photos = await pexelsSearch(q);
+        if (photos.length) {
+          const pickUrl = pickPexelsUrl(photos, hash, groups, avoid, apparel, subjects);
+          if (pickUrl) return pickUrl;
+        }
       }
     }
   }
@@ -638,8 +652,12 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
   //    because a crowded site has usually exhausted the narrow one.
   const primary = productSearches[0];
   const strictWords = primary?.strictWords || [];
-  const pool = [...await unsplashSearch(primary?.query || query)];
-  if (query !== primary?.query) pool.push(...await unsplashSearch(query));
+  const pool: UnsplashPhoto[] = [];
+  if (primary?.query) pool.push(...await unsplashSearch(primary.query));
+  for (const q of generalQueries) {
+    if (q === primary?.query) continue;
+    pool.push(...await unsplashSearch(q));
+  }
 
   const altOk = (r: UnsplashPhoto, words: string[], allowWorn: boolean) => {
     const alt = `${r.alt_description || ''} ${r.description || ''}`;
@@ -663,7 +681,10 @@ export async function getBlogImage(topic: string, context?: string, avoidUrls: s
     // of each search.
     const wide = [...pool];
     if (primary?.query) wide.push(...await unsplashSearch(primary.query, 30, 2));
-    if (query !== primary?.query) wide.push(...await unsplashSearch(query, 30, 2));
+    for (const q of generalQueries) {
+      if (q === primary?.query) continue;
+      wide.push(...await unsplashSearch(q, 30, 2));
+    }
     results = wide.filter((r) => altOk(r, strictWords, true));
   }
 
@@ -702,17 +723,82 @@ async function imageLoads(url: string, timeoutMs: number): Promise<boolean> {
   }
 }
 
-// Verify the image before publishing so a dead hotlink never ships. An article is
-// never held up over its picture: if no provider serves a loadable photo, the post
-// publishes without one.
-export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string): Promise<string> {
+// Downscale stock URLs before sending them to the vision model — the library
+// renditions are 1-3 MB and overflow free vision token limits.
+function visionSizedUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.host === 'images.pexels.com') {
+      u.search = 'auto=compress&cs=tinysrgb&w=600';
+      return u.href;
+    }
+    if (u.host === 'images.unsplash.com') {
+      u.searchParams.set('w', '600');
+      u.searchParams.set('q', '60');
+      return u.href;
+    }
+  } catch {
+    // Not a stock-library URL — send it as is.
+  }
+  return url;
+}
+
+async function imageAsDataUrl(url: string, timeoutMs: number): Promise<string | null> {
+  try {
+    const res = await fetch(visionSizedUrl(url), { signal: AbortSignal.timeout(timeoutMs) });
+    const type = (res.headers.get('content-type') || '').split(';')[0].trim();
+    if (!res.ok || !type.startsWith('image/')) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength < 4_000 || buf.byteLength > 4_000_000) return null;
+    return `data:${type};base64,${buf.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+// Picture-editor check: ask the vision model whether a candidate photo really
+// illustrates this article. Returns null when no vision backend answers, so a
+// photo is never withheld just because the checker is unavailable.
+async function photoMatchesArticle(url: string, topic: string, context?: string, imageQuery?: string): Promise<boolean | null> {
+  const dataUrl = await imageAsDataUrl(url, 30_000);
+  if (!dataUrl) return null;
+  const instruction = [
+    'You are the picture editor of a business blog. Decide whether the attached stock photo is the right featured image for this article.',
+    `Article title: ${topic}`,
+    context ? `Article context: ${context.slice(0, 400)}` : '',
+    imageQuery ? `Editor's photo brief: ${imageQuery}` : '',
+    'The photo must DIRECTLY show what the article is about — the same product, task, place or activity a reader expects. Reject it if it shows a different subject, a generic mood shot, a visible brand name, logo or watermark, measuring tapes or body-part close-ups for clothing-fit articles, screens full of unreadable text, blurry frames, or unrelated street or night snapshots.',
+    'Reply with JSON only: {"relevant": true} or {"relevant": false, "reason": "short reason"}',
+  ].filter(Boolean).join('\n');
+  try {
+    const answer = await analyzeMedia(dataUrl, instruction);
+    if (!answer) return null;
+    const verdict = /"relevant"\s*:\s*(true|false)/i.exec(answer);
+    if (verdict) return verdict[1].toLowerCase() === 'true';
+    if (/\b(not relevant|irrelevant|unrelated)\b/i.test(answer)) return false;
+    if (/\brelevant\b/i.test(answer)) return true;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Verify the image before publishing so a dead hotlink never ships. Each
+// candidate must both load and pass the picture-editor check; a rejected photo
+// is excluded and the next-best pick gets its turn. An article is never held up
+// over its picture: if no provider serves a matching photo, the post publishes
+// without one.
+export async function getVerifiedBlogImage(topic: string, context?: string, avoidUrls: string[] = [], content?: string, options?: BlogImageOptions): Promise<string> {
   const tried = new Set(avoidUrls);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const url = await getBlogImage(topic, context, [...tried], content);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const url = await getBlogImage(topic, context, [...tried], content, options);
     if (!url) return '';
-    if (await imageLoads(url, 60_000)) return url;
-    // The provider served a URL that does not load — ask again with it excluded
-    // so the next candidate photo is picked instead.
+    if (!(await imageLoads(url, 60_000))) {
+      tried.add(url);
+      continue;
+    }
+    const relevant = await photoMatchesArticle(url, topic, context, options?.imageQuery);
+    if (relevant !== false) return url;
     tried.add(url);
   }
   return '';
