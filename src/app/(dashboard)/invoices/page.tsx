@@ -66,6 +66,7 @@ interface Company {
   upiId?: string;
   upiPayeeName?: string;
   logoUrl?: string;
+  website?: string;
 }
 
 // Format currency in Indian Rupees
@@ -215,12 +216,32 @@ export default function InvoicesPage() {
     doc.setTextColor(80, 80, 80);
     doc.setFont(fontFamily, 'normal');
     let compY = y + 12;
-    if (company?.address) { doc.text(company.address.substring(0, 70), compX, compY); compY += 4; }
-    if (company?.city || company?.pincode) { doc.text(`${company.city || ''}${company.pincode ? ' - ' + company.pincode : ''}`, compX, compY); compY += 4; }
-    if (company?.state) { doc.text(company.state, compX, compY); compY += 4; }
-    if (company?.phone) { doc.text(`+91 ${company.phone}`, compX, compY); compY += 4; }
-    if (company?.email) { doc.text(company.email, compX, compY); compY += 4; }
-    if (company?.gstNumber) { doc.text(`GSTIN: ${company.gstNumber}`, compX, compY); }
+    // Letterhead lines read from the uploaded sample invoice (tagline, branch
+    // addresses, phone/email/website) are printed under the company name.
+    const letterheadLines = (template?.headerText || '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (letterheadLines.length) {
+      const letterheadW = contentW - 78;
+      letterheadLines.forEach((line) => {
+        const wrapped = doc.splitTextToSize(line, letterheadW);
+        wrapped.forEach((part: string) => {
+          if (compY <= y + 31) { doc.text(part, compX, compY); compY += 3.9; }
+        });
+      });
+      if (company?.gstNumber && compY <= y + 31) {
+        doc.text(`GSTIN: ${company.gstNumber}`, compX, compY);
+      }
+    } else {
+      if (company?.address) { doc.text(company.address.substring(0, 70), compX, compY); compY += 4; }
+      if (company?.city || company?.pincode) { doc.text(`${company.city || ''}${company.pincode ? ' - ' + company.pincode : ''}`, compX, compY); compY += 4; }
+      if (company?.state) { doc.text(company.state, compX, compY); compY += 4; }
+      if (company?.phone) { doc.text(`+91 ${company.phone}`, compX, compY); compY += 4; }
+      if (company?.email) { doc.text(company.email, compX, compY); compY += 4; }
+      if (company?.website) { doc.text(company.website, compX, compY); compY += 4; }
+      if (company?.gstNumber) { doc.text(`GSTIN: ${company.gstNumber}`, compX, compY); }
+    }
 
     // Document Info Box (right)
     const boxX = W - M - 70;
@@ -336,8 +357,28 @@ export default function InvoicesPage() {
 
     // ─ ITEMS TABLE ──
     const tableHeaderH = 8;
-    const rowH = 7;
     const templateCols = template?.tableColumns;
+    const numericKeys = new Set(['qty', 'quantity', 'rate', 'price', 'amount', 'total']);
+
+    // One column layout shared by the header and every row. Widths come from
+    // the uploaded template and are scaled so they fill the page width.
+    const tableCols = (templateCols && templateCols.length > 0)
+      ? (() => {
+          const raw = templateCols.map((col) => ({
+            key: (col.key || col.label || '').toLowerCase().replace(/[^a-z]/g, ''),
+            label: col.label || col.key || '',
+            w: Math.max(parseFloat(col.width || '20') || 20, 2),
+          }));
+          const totalW = raw.reduce((s, c) => s + c.w, 0);
+          let cx = M;
+          return raw.map((c, idx) => {
+            const w = (c.w / totalW) * contentW;
+            const entry = { key: c.key, label: c.label, x: cx, w, isLast: idx === raw.length - 1 };
+            cx += w;
+            return entry;
+          });
+        })()
+      : [];
 
     // Table header background
     doc.setFillColor(accentColor.r, accentColor.g, accentColor.b);
@@ -347,14 +388,13 @@ export default function InvoicesPage() {
     doc.setTextColor(255, 255, 255);
     doc.setFont(fontFamily, 'bold');
 
-    if (templateCols && templateCols.length > 0) {
+    if (tableCols.length) {
       // Dynamic columns from template
-      let colX = M;
-      templateCols.forEach((col, idx) => {
-        const colWidth = (contentW * (parseFloat(col.width || '20') / 100));
-        const isLast = idx === templateCols.length - 1;
-        doc.text((col.label || col.key || '').toUpperCase(), isLast ? colX + colWidth - 2 : colX + 2, y + 5, isLast ? { align: 'right' } : undefined);
-        if (!isLast) colX += colWidth;
+      tableCols.forEach((col) => {
+        const rightAlign = col.isLast || numericKeys.has(col.key);
+        const tx = rightAlign ? col.x + col.w - 2 : col.x + 2;
+        const labelLines = doc.splitTextToSize((col.label || '').toUpperCase(), Math.max(col.w - 4, 8));
+        doc.text(labelLines[0], tx, y + 5, rightAlign ? { align: 'right' } : undefined);
       });
     } else {
       // Default columns
@@ -382,35 +422,49 @@ export default function InvoicesPage() {
     doc.setTextColor(50, 50, 50);
     doc.setFontSize(8);
     invoice.items.forEach((item, index) => {
+      const itemValues: Record<string, string> = {
+        'sr.no': `${index + 1}`, 'srno': `${index + 1}`, 'sno': `${index + 1}`,
+        'description': item.description || 'Item', 'desc': item.description || 'Item',
+        'qty': item.quantity.toString(), 'quantity': item.quantity.toString(),
+        'rate': item.price.toFixed(2), 'price': item.price.toFixed(2),
+        'amount': item.total.toFixed(2), 'total': item.total.toFixed(2),
+        'hsn': item.hsnCode || '-', 'hsncode': item.hsnCode || '-',
+        'itemcode': '-', 'item': item.description || 'Item',
+      };
+
+      let rowH = 7;
+      let cells: Array<{ key: string; lines: string[]; x: number; w: number; isLast: boolean }> = [];
+      if (tableCols.length) {
+        cells = tableCols.map((col) => {
+          const val = itemValues[col.key] || itemValues[col.key.split('.')[0]] || '-';
+          const lines = doc.splitTextToSize(val, Math.max(col.w - 4, 8)).slice(0, 4);
+          return { key: col.key, lines, x: col.x, w: col.w, isLast: col.isLast };
+        });
+        const maxLines = Math.max(1, ...cells.map((c) => c.lines.length));
+        rowH = Math.max(7, maxLines * 3.8 + 3.2);
+      }
+
+      // Long item descriptions get room; start a new page before the footer.
+      if (y + rowH > H - 32) {
+        doc.addPage();
+        y = 20;
+      }
+
       const rowBg = index % 2 === 0 ? [252, 252, 252] as [number, number, number] : [255, 255, 255] as [number, number, number];
       doc.setFillColor(rowBg[0], rowBg[1], rowBg[2]);
       doc.rect(M, y, contentW, rowH, 'F');
 
-      if (templateCols && templateCols.length > 0) {
-        // Dynamic column rendering
-        let colX = M;
-        const itemValues: Record<string, string> = {
-          'sr.no': `${index + 1}`, 'srno': `${index + 1}`, 'sno': `${index + 1}`,
-          'description': item.description || 'Item', 'desc': item.description || 'Item',
-          'qty': item.quantity.toString(), 'quantity': item.quantity.toString(),
-          'rate': item.price.toFixed(2), 'price': item.price.toFixed(2),
-          'amount': item.total.toFixed(2), 'total': item.total.toFixed(2),
-          'hsn': item.hsnCode || '-', 'hsncode': item.hsnCode || '-',
-          'itemcode': '-', 'item': item.description || 'Item',
-        };
-        templateCols.forEach((col, idx) => {
-          const colWidth = (contentW * (parseFloat(col.width || '20') / 100));
-          const isLast = idx === templateCols.length - 1;
-          const key = (col.key || col.label || '').toLowerCase().replace(/[^a-z]/g, '');
-          const val = itemValues[key] || itemValues[key.split('.')[0]] || '-';
-          doc.setTextColor(key === 'amount' || key === 'total' || key === 'rate' || key === 'price' ? 50 : 80, key === 'amount' || key === 'total' || key === 'rate' || key === 'price' ? 50 : 80, key === 'amount' || key === 'total' || key === 'rate' || key === 'price' ? 50 : 80);
-          if (key === 'amount' || key === 'total') doc.setFont(fontFamily, 'bold');
-          const textX = isLast ? colX + colWidth - 2 : colX + 2;
-          const maxW = colWidth - 4;
-          const textContent = doc.splitTextToSize(val, maxW);
-          doc.text(textContent[0], textX, y + 5, isLast ? { align: 'right' } : undefined);
+      if (tableCols.length) {
+        // Dynamic column rendering — wraps each cell up to 4 lines.
+        cells.forEach((cell) => {
+          const rightAlign = cell.isLast || numericKeys.has(cell.key);
+          const tx = rightAlign ? cell.x + cell.w - 2 : cell.x + 2;
+          doc.setTextColor(50, 50, 50);
+          doc.setFont(fontFamily, cell.key === 'amount' || cell.key === 'total' ? 'bold' : 'normal');
+          cell.lines.forEach((line, li) => {
+            doc.text(line, tx, y + 5 + li * 3.8, rightAlign ? { align: 'right' } : undefined);
+          });
           doc.setFont(fontFamily, 'normal');
-          if (!isLast) colX += colWidth;
         });
       } else {
         // Default column rendering
@@ -446,7 +500,7 @@ export default function InvoicesPage() {
     y += 8;
 
     // ── TOTALS ──
-    const actualSubtotal = invoice.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const actualSubtotal = invoice.items.reduce((sum, item) => sum + (item.total - item.taxAmount), 0);
     const actualTaxTotal = invoice.items.reduce((sum, item) => sum + item.taxAmount, 0);
     const actualTotal = invoice.items.reduce((sum, item) => sum + item.total, 0);
     const discount = 0;
@@ -526,8 +580,12 @@ export default function InvoicesPage() {
       const termsText = template?.terms || 'Payment due within 30 days.';
       const termsNumbering = template?.termsNumbering || 'numbered';
       
-      // Split terms by newlines or numbers
-      const termsArray = termsText.split(/\n|\d+\)[\s]*/).filter(t => t.trim());
+      // Split terms by newlines or numbers, and strip any numbering the
+      // uploaded template already printed ("1.", "2)") so it is not doubled.
+      const termsArray = termsText
+        .split(/\n|\d+\)[\s]*/)
+        .map((t) => t.trim().replace(/^\d+[.)]\s*/, ''))
+        .filter(Boolean);
       
       if (termsNumbering === 'numbered') {
         // Numbered format: 1), 2), 3)...
@@ -970,6 +1028,7 @@ export default function InvoicesPage() {
                   background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
                   boxShadow: '0 10px 30px -10px hsl(var(--primary) / 0.4)'
                 }}
+                title="Create a new invoice — upload a raw bill or fill it in"
               >
                 <Plus className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:rotate-90" />
                 <span>New Invoice</span>

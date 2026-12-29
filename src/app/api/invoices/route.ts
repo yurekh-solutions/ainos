@@ -124,7 +124,11 @@ export async function POST(req: NextRequest) {
       const qty = Number(item.quantity ?? 1);
       const price = Number(item.price ?? 0);
       const costPrice = Number(item.costPrice ?? 0);
-      const itemSubtotal = price * qty;
+      // Some raw bills print an Amount column that differs from qty × rate
+      // (e.g. 2 days × 2 units). When the caller passes that printed row total
+      // it is the taxable value of the line.
+      const printedAmount = Number(item.amount ?? 0);
+      const itemSubtotal = Number.isFinite(printedAmount) && printedAmount > 0 ? printedAmount : price * qty;
       const itemTax = itemRate > 0 ? (itemSubtotal * itemRate) / 100 : 0;
       const itemTotal = itemSubtotal + itemTax;
       const profit = (price - costPrice) * qty;
@@ -145,8 +149,10 @@ export async function POST(req: NextRequest) {
       };
     });
 
+    // Sum each line's taxable value (total − tax) so a printed-amount override
+    // is included in the invoice subtotal too.
     const subtotal = items.reduce((sum: number, item: Record<string, unknown>) =>
-      sum + (Number(item.price) * Number(item.quantity)), 0);
+      sum + (Number(item.total) - Number(item.taxAmount)), 0);
     const taxTotal = items.reduce((sum: number, item: Record<string, unknown>) =>
       sum + Number(item.taxAmount), 0);
     const profitAmount = items.reduce((sum: number, item: Record<string, unknown>) =>
