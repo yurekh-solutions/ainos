@@ -80,27 +80,30 @@ jobs:
           scp -q -i ~/.ssh/deploy_key /tmp/ainos-mail-key "$VM_USER@$VM_HOST:/tmp/ainos-mail-key"
           rm -f /tmp/ainos-mail-key
           ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'bash -s' <<'EOS'
-            set -e
-            f=/srv/ainos/.env
-            line=$(cat /tmp/ainos-mail-key)
+            set -euo pipefail
+            keyline=$(cat /tmp/ainos-mail-key)
             rm -f /tmp/ainos-mail-key
-            [ -f "$f" ] || { echo 'env file missing - skipped'; exit 0; }
-            sudo -n bash -c '
-              set -e
+            case "$keyline" in
+              BREVO_API_KEY=?*) ;;
+              *) echo key-line-empty-or-malformed; exit 1 ;;
+            esac
+            printf '%s\n' "$keyline" | sudo -n bash -c '
+              set -euo pipefail
               f=/srv/ainos/.env
-              line=$1
-              if grep -q "^BREVO_API_KEY=" "$f"; then
-                grep -v "^BREVO_API_KEY=" "$f" > "$f.tmp"
-                printf "%s\n" "$line" >> "$f.tmp"
-                mv "$f.tmp" "$f"
-              else
-                [ -z "$(tail -c1 "$f")" ] || echo >> "$f"
-                printf "%s\n" "$line" >> "$f"
-              fi
+              [ -s "$f" ] || { echo env-file-missing-skipped; exit 0; }
+              line=$(cat)
+              case "$line" in
+                BREVO_API_KEY=?*) ;;
+                *) echo bad-key-line; exit 1 ;;
+              esac
+              grep -v "^BREVO_API_KEY=" "$f" > "$f.tmp" || true
+              printf "%s\n" "$line" >> "$f.tmp"
+              mv "$f.tmp" "$f"
               chown ainos:ainos "$f"
               chmod 600 "$f"
-              echo 'BREVO_API_KEY ensured on VM env'
-            ' _ "$line"
+              grep -q "^BREVO_API_KEY=.\+" "$f" || { echo key-check-failed; exit 1; }
+              echo key-synced
+            '
           EOS
 
       - name: Verify BUILD_ID, sync schema, regenerate Prisma client, swap in, restart PM2
