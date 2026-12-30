@@ -27,6 +27,7 @@ jobs:
     env:
       VM_HOST: ${{ secrets.VM_HOST }}
       VM_USER: ${{ secrets.VM_USER }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -65,6 +66,42 @@ jobs:
           tar -czf - --exclude "./cache" --exclude "./trace" -C .next . \
             | ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" \
               "sudo -n bash -c 'rm -rf /srv/ainos/.next.new && mkdir -p /srv/ainos/.next.new && tar -xzf - -C /srv/ainos/.next.new && chown -R ainos:ainos /srv/ainos/.next.new'"
+
+      # The VM's .env was uploaded once from a laptop and is not in the repo, so
+      # keys added later never reach production - that is how the mail transport
+      # key went missing and every signup OTP failed with a 502. Mirror the
+      # repository secret into the VM env on each deploy so it cannot drift.
+      - name: Ensure email transport key on the VM
+        if: env.BREVO_API_KEY != ''
+        run: |
+          set -euo pipefail
+          printf 'BREVO_API_KEY=%s\n' "$BREVO_API_KEY" > /tmp/ainos-mail-key
+          chmod 600 /tmp/ainos-mail-key
+          scp -q -i ~/.ssh/deploy_key /tmp/ainos-mail-key "$VM_USER@$VM_HOST:/tmp/ainos-mail-key"
+          rm -f /tmp/ainos-mail-key
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'bash -s' <<'EOS'
+            set -e
+            f=/srv/ainos/.env
+            line=$(cat /tmp/ainos-mail-key)
+            rm -f /tmp/ainos-mail-key
+            [ -f "$f" ] || { echo 'env file missing - skipped'; exit 0; }
+            sudo -n bash -c '
+              set -e
+              f=/srv/ainos/.env
+              line=$1
+              if grep -q "^BREVO_API_KEY=" "$f"; then
+                grep -v "^BREVO_API_KEY=" "$f" > "$f.tmp"
+                printf "%s\n" "$line" >> "$f.tmp"
+                mv "$f.tmp" "$f"
+              else
+                [ -z "$(tail -c1 "$f")" ] || echo >> "$f"
+                printf "%s\n" "$line" >> "$f"
+              fi
+              chown ainos:ainos "$f"
+              chmod 600 "$f"
+              echo 'BREVO_API_KEY ensured on VM env'
+            ' _ "$line"
+          EOS
 
       - name: Verify BUILD_ID, sync schema, regenerate Prisma client, swap in, restart PM2
         run: |
